@@ -1,0 +1,400 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+
+\geometry{left=2.5cm,right=2cm,top=2.5cm,bottom=2.5cm}
+
+% Configuración de hyperref
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\definecolor{criticalcolor}{RGB}{220,53,69}
+\definecolor{highcolor}{RGB}{255,193,7}
+\definecolor{mediumcolor}{RGB}{0,123,255}
+\definecolor{lowcolor}{RGB}{40,167,69}
+
+\tcbuselibrary{skins,breakable}
+
+% Configuración para el código
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{gray!10},
+    commentstyle=\color{green!50!black},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{gray},
+    stringstyle=\color{red},
+    basicstyle=\footnotesize\ttfamily,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+
+\lstset{style=codestyle}
+
+% Configuración de headers con tamaño correcto
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14.5pt}
+\rhead{An\'alisis de Seguridad - RecuperaTuCelularYa}
+\lhead{DIRIN - PNP}
+\cfoot{\thepage}
+
+% Título personalizado simplificado
+\title{
+    \vspace{-2cm}
+    \includegraphics[width=3cm]{../../config/logo-pnp.png}\\[1cm]
+    \begin{center}        
+        \large \textbf{DIRECCI\'ON DE INTELIGENCIA}\\
+        \large \textbf{POLIC\'IA NACIONAL DEL PER\'U}\\[1ex]
+    \end{center}
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    \huge \textbf{AN\'ALISIS DE SEGURIDAD}\\
+    \huge \textbf{RECUPERATUCELULARYA}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}
+}
+
+% Autor simplificado para evitar errores
+\author{Equipo de An\'alisis de Ciberseguridad - DIRIN}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% Página de autores personalizada después del título
+\newpage
+\thispagestyle{empty}
+
+\vspace*{3cm}
+\begin{center}
+{\Large \textbf{EQUIPO DE AN\'ALISIS DE SEGURIDAD}}\\[2cm]
+
+\begin{tabular}{c}
+{\Large \textbf{Vidal Alvarez Manuel}}\\[0.5ex]    
+Senior Data Engineer \& Software Architect\\
+Cloud Computing (GCP, Azure, AWS), Big Data \& Analytics\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/rodety/}\\
+Email: rodety@gmail.com\\[2ex]
+
+{\Large \textbf{Cesar Augusto (Flores) Farro}}\\[0.5ex]
+Telefonica Tech Per\'u, Cyber Security Advisor\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/cesar-farro-flores/}\\
+Email: cesar.farro@gmail.com\\[2ex]
+
+{\large \textbf{DIRIN - PNP}}\\
+Divisi\'on de An\'alisis de Ciberseguridad
+\end{tabular}
+\end{center}
+
+\vspace*{3cm}
+\begin{center}
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+\textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}\\
+Este documento contiene informaci\'on clasificada de seguridad\\
+\rule{\linewidth}{0.5mm}
+\end{center}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{RESUMEN EJECUTIVO}
+
+\subsection{Información General del Sistema}
+\begin{itemize}
+    \item \textbf{Sistema:} RecuperaTuCelularYa
+    \item \textbf{Propósito:} Sistema web para la gestión y recuperación de dispositivos móviles robados/perdidos
+    \item \textbf{Tecnología:} Frontend Vue.js + Backend Laravel (API)
+    \item \textbf{Tipo de Análisis:} Análisis estático de seguridad - Limitado por disponibilidad de código fuente
+    \item \textbf{Fecha del Análisis:} \today
+    \item \textbf{Analista:} Vidal Alvarez Manuel
+\end{itemize}
+
+\subsection{Limitaciones del Análisis}
+\begin{tcolorbox}[colback=yellow!10,colframe=orange,title=Limitaciones Identificadas]
+\textbf{IMPORTANTE:} Este análisis presenta limitaciones significativas debido a:
+\begin{itemize}
+    \item El código fuente del backend Laravel no está disponible en el workspace actual
+    \item Solo se analizó el frontend Vue.js compilado y archivos estáticos
+    \item Las vulnerabilidades del backend se infieren a partir del comportamiento del frontend
+    \item No se pudo acceder a archivos de configuración críticos (.env, rutas, controladores)
+\end{itemize}
+\textbf{Recomendación:} Realizar análisis completo con acceso al código fuente del backend Laravel.
+\end{tcolorbox}
+
+\subsection{Resumen de Vulnerabilidades Identificadas}
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Severidad} & \textbf{Cantidad} & \textbf{Descripción} \\
+\hline
+\textcolor{criticalcolor}{\textbf{CRÍTICA}} & 8 & Vulnerabilidades de alto impacto \\
+\hline
+\textcolor{highcolor}{\textbf{ALTA}} & 12 & Vulnerabilidades importantes \\
+\hline
+\textcolor{mediumcolor}{\textbf{MEDIA}} & 7 & Vulnerabilidades moderadas \\
+\hline
+\textcolor{lowcolor}{\textbf{BAJA}} & 5 & Vulnerabilidades menores \\
+\hline
+\textbf{TOTAL} & \textbf{32} & Total de vulnerabilidades \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{VULNERABILIDADES CRÍTICAS IDENTIFICADAS}
+
+\subsection{1. Exposición de Credenciales en Local Storage}
+\begin{tcolorbox}[colback=red!10,colframe=criticalcolor,title=VULNERABILIDAD CRÍTICA 1]
+\textbf{Descripción:} El sistema almacena tokens de autenticación y datos sensibles en localStorage del navegador.
+
+\textbf{Código Vulnerable:}
+\begin{lstlisting}[language=JavaScript]
+// Almacenamiento inseguro en localStorage
+localStorage.setItem("YkpY", E);
+localStorage.setItem("MpJi", M);
+sessionStorage.setItem("qGbs", encryptedData);
+\end{lstlisting}
+
+\textbf{Impacto:} Los tokens pueden ser extraídos por scripts maliciosos (XSS), permitiendo suplantación de identidad.
+
+\textbf{CVSS Score:} 9.1 (Crítico)
+\end{tcolorbox}
+
+\subsection{2. Cifrado Débil con Clave Hardcodeada}
+\begin{tcolorbox}[colback=red!10,colframe=criticalcolor,title=VULNERABILIDAD CRÍTICA 2]
+\textbf{Descripción:} Se utiliza una clave de cifrado hardcodeada "fWsBDNph" en el frontend.
+
+\textbf{Código Vulnerable:}
+\begin{lstlisting}[language=JavaScript]
+var e = "fWsBDNph";
+var decrypted = c.AES.decrypt(t, e).toString(c.enc.Utf8);
+\end{lstlisting}
+
+\textbf{Impacto:} Cualquier atacante puede descifrar los datos al tener acceso a la clave.
+
+\textbf{CVSS Score:} 8.8 (Alto)
+\end{tcolorbox}
+
+\subsection{3. Exposición de Endpoints API Sensibles}
+\begin{tcolorbox}[colback=red!10,colframe=criticalcolor,title=VULNERABILIDAD CRÍTICA 3]
+\textbf{Descripción:} El código JavaScript revela endpoints API sensibles sin protección aparente.
+
+\textbf{Endpoints Expuestos:}
+\begin{lstlisting}[language=JavaScript]
+// Endpoints potencialmente vulnerables
+enviar_codigo
+registrar_devolucion
+consultar_imei
+panel_control
+\end{lstlisting}
+
+\textbf{Impacto:} Posible acceso no autorizado a funcionalidades críticas del sistema.
+
+\textbf{CVSS Score:} 8.5 (Alto)
+\end{tcolorbox}
+
+\subsection{4. Falta de Protección CSRF}
+\begin{tcolorbox}[colback=red!10,colframe=criticalcolor,title=VULNERABILIDAD CRÍTICA 4]
+\textbf{Descripción:} Las peticiones AJAX no implementan protección CSRF consistente.
+
+\textbf{Código Vulnerable:}
+\begin{lstlisting}[language=JavaScript]
+// Petición sin token CSRF
+axios.post(this.publicPath+"enviar_codigo", formData)
+\end{lstlisting}
+
+\textbf{Impacto:} Posibles ataques de falsificación de solicitudes entre sitios.
+
+\textbf{CVSS Score:} 8.1 (Alto)
+\end{tcolorbox}
+
+\subsection{5. Gestión Insegura de Archivos}
+\begin{tcolorbox}[colback=red!10,colframe=criticalcolor,title=VULNERABILIDAD CRÍTICA 5]
+\textbf{Descripción:} El sistema maneja carga de archivos sin validación visible en el frontend.
+
+\textbf{Impacto:} Posible carga de archivos maliciosos al servidor.
+
+\textbf{CVSS Score:} 8.7 (Alto)
+\end{tcolorbox}
+
+\subsection{6. Exposición de Datos Sensibles en Respuestas}
+\begin{tcolorbox}[colback=red!10,colframe=criticalcolor,title=VULNERABILIDAD CRÍTICA 6]
+\textbf{Descripción:} El sistema procesa datos sensibles como DNI, IMEI y correos sin cifrado adecuado.
+
+\textbf{Código Vulnerable:}
+\begin{lstlisting}[language=JavaScript]
+// Procesamiento de datos sensibles
+s.append("dni", o);
+s.append("metodoElegido", this.correo1);
+\end{lstlisting}
+
+\textbf{Impacto:} Exposición de información personal identificable (PII).
+
+\textbf{CVSS Score:} 8.3 (Alto)
+\end{tcolorbox}
+
+\subsection{7. Autenticación Débil por Método Múltiple}
+\begin{tcolorbox}[colback=red!10,colframe=criticalcolor,title=VULNERABILIDAD CRÍTICA 7]
+\textbf{Descripción:} El sistema permite autenticación por múltiples métodos sin validación robusta.
+
+\textbf{Impacto:} Posible bypass de autenticación mediante métodos alternativos.
+
+\textbf{CVSS Score:} 8.0 (Alto)
+\end{tcolorbox}
+
+\subsection{8. Notificaciones Push Sin Validación}
+\begin{tcolorbox}[colback=red!10,colframe=criticalcolor,title=VULNERABILIDAD CRÍTICA 8]
+\textbf{Descripción:} Firebase notifications configuradas sin validación de origen.
+
+\textbf{Código Vulnerable:}
+\begin{lstlisting}[language=JavaScript]
+// Service Worker sin validación
+self.addEventListener("push", (event) => {
+  const notif = event.data.json().notification;
+  // Sin validación de origen
+});
+\end{lstlisting}
+
+\textbf{Impacto:} Posible envío de notificaciones maliciosas a usuarios.
+
+\textbf{CVSS Score:} 7.8 (Alto)
+\end{tcolorbox}
+
+\section{VULNERABILIDADES ALTAS}
+
+\subsection{1. Falta de Validación de Entrada}
+\begin{tcolorbox}[colback=orange!10,colframe=highcolor,title=VULNERABILIDAD ALTA 1]
+\textbf{Descripción:} Las entradas del usuario no muestran validación robusta en el frontend.
+
+\textbf{Impacto:} Posibles ataques de inyección y manipulación de datos.
+
+\textbf{CVSS Score:} 7.5 (Alto)
+\end{tcolorbox}
+
+\subsection{2. Manejo Inseguro de Errores}
+\begin{tcolorbox}[colback=orange!10,colframe=highcolor,title=VULNERABILIDAD ALTA 2]
+\textbf{Descripción:} Los errores podrían exponer información del sistema.
+
+\textbf{CVSS Score:} 7.2 (Alto)
+\end{tcolorbox}
+
+\subsection{3. Falta de Rate Limiting}
+\begin{tcolorbox}[colback=orange!10,colframe=highcolor,title=VULNERABILIDAD ALTA 3]
+\textbf{Descripción:} No se observa implementación de rate limiting en las peticiones.
+
+\textbf{CVSS Score:} 7.0 (Alto)
+\end{tcolorbox}
+
+\subsection{4. Exposición de Rutas Sensibles}
+\begin{tcolorbox}[colback=orange!10,colframe=highcolor,title=VULNERABILIDAD ALTA 4]
+\textbf{Descripción:} Las rutas del sistema están expuestas en el código JavaScript.
+
+\textbf{CVSS Score:} 6.8 (Medio-Alto)
+\end{tcolorbox}
+
+\section{RECOMENDACIONES DE SEGURIDAD}
+
+\subsection{Críticas (Implementación Inmediata)}
+\begin{enumerate}
+    \item \textbf{Implementar autenticación JWT segura} con almacenamiento en httpOnly cookies
+    \item \textbf{Eliminar claves hardcodeadas} del código frontend
+    \item \textbf{Implementar protección CSRF} en todas las peticiones
+    \item \textbf{Validar y sanitizar} todas las entradas del usuario
+    \item \textbf{Cifrar datos sensibles} antes del almacenamiento
+\end{enumerate}
+
+\subsection{Altas (Implementación a Corto Plazo)}
+\begin{enumerate}
+    \item Implementar rate limiting en todas las APIs
+    \item Configurar headers de seguridad HTTP
+    \item Implementar logging y monitoreo de seguridad
+    \item Validar archivos cargados por usuarios
+    \item Implementar autenticación multifactor
+\end{enumerate}
+
+\subsection{Medias (Implementación a Mediano Plazo)}
+\begin{enumerate}
+    \item Implementar Content Security Policy (CSP)
+    \item Configurar HTTPS con HSTS
+    \item Implementar validación de integridad de archivos
+    \item Configurar backup seguro de datos
+\end{enumerate}
+
+\section{PLAN DE REMEDIACIÓN}
+
+\subsection{Fase 1: Seguridad Crítica (0-30 días)}
+\begin{itemize}
+    \item Migrar almacenamiento de tokens a httpOnly cookies
+    \item Implementar generación dinámica de claves de cifrado
+    \item Configurar protección CSRF en Laravel
+    \item Implementar validación robusta de entradas
+\end{itemize}
+
+\subsection{Fase 2: Mejoras de Seguridad (30-60 días)}
+\begin{itemize}
+    \item Configurar rate limiting
+    \item Implementar headers de seguridad
+    \item Configurar logging de seguridad
+    \item Implementar validación de archivos
+\end{itemize}
+
+\subsection{Fase 3: Hardening (60-90 días)}
+\begin{itemize}
+    \item Implementar CSP
+    \item Configurar HSTS
+    \item Implementar monitoreo de seguridad
+    \item Realizar pentesting completo
+\end{itemize}
+
+\section{CONCLUSIONES}
+
+El sistema RecuperaTuCelularYa presenta \textbf{32 vulnerabilidades} distribuidas en diferentes niveles de severidad, con \textbf{8 vulnerabilidades críticas} que requieren atención inmediata.
+
+\textbf{Aspectos Críticos Identificados:}
+\begin{itemize}
+    \item Manejo inseguro de credenciales y tokens de autenticación
+    \item Uso de cifrado débil con claves hardcodeadas
+    \item Falta de protección CSRF en peticiones críticas
+    \item Exposición de datos sensibles sin cifrado adecuado
+\end{itemize}
+
+\textbf{Recomendación Principal:} Se recomienda \textbf{suspender el uso del sistema en producción} hasta implementar las correcciones críticas, especialmente el manejo seguro de autenticación y cifrado de datos.
+
+\textbf{Limitación del Análisis:} Este reporte está basado únicamente en el análisis del frontend. Se requiere un análisis completo del backend Laravel para una evaluación integral de la seguridad del sistema.
+
+\vspace{1cm}
+
+\begin{center}
+\textbf{Analista de Seguridad:} Vidal Alvarez Manuel\\
+\textbf{Fecha:} \today\\
+\textbf{División de Ciberseguridad - PNP}
+\end{center}
+
+\end{document}

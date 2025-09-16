@@ -1,0 +1,30 @@
+# Configuración general de SonarQube para análisis de seguridad
+# Configuración base para proyectos PHP/Laravel
+
+# Configuración de calidad de código
+sonar.qualitygate.wait=true
+
+# Configuración de exclusiones
+sonar.exclusions=**/vendor/**,**/node_modules/**,**/storage/**,**/bootstrap/cache/**,**/*.min.js,**/*.min.css
+
+# Configuración de cobertura
+sonar.php.coverage.reportPaths=coverage.xml
+sonar.php.tests.reportPath=tests.xml
+
+# Configuración de duplicados
+sonar.cpd.exclusions=**/migrations/**,**/seeds/**
+
+# Configuración de seguridad
+sonar.security.hotspots.include=**/*.php,**/*.js
+sonar.php.file.suffixes=.php,.phtml,.inc
+sonar.javascript.file.suffixes=.js,.jsx
+
+# Configuración de análisis
+sonar.analysis.mode=publish
+sonar.verbose=true
+
+# Configuración del servidor SonarQube
+
+# Configuración del servidor SonarQube
+sonar.host.url=http://sonarqube:9000
+sonar.token=squ_bb568416e0480dda18176606abf2a44371dc4994

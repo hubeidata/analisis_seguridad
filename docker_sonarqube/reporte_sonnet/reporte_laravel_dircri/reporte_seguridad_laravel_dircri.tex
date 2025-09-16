@@ -1,0 +1,1030 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\geometry{margin=2.5cm}
+
+% Configuración de hyperref
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    citecolor=blue
+}
+
+% Definición de colores para niveles de riesgo
+\definecolor{critical}{RGB}{220,20,60}    % Rojo oscuro para crítico
+\definecolor{high}{RGB}{255,140,0}        % Naranja para alto
+\definecolor{medium}{RGB}{255,215,0}      % Amarillo para medio
+\definecolor{low}{RGB}{50,205,50}         % Verde para bajo
+
+% Configuración de listings para código PHP
+\lstset{
+    basicstyle=\footnotesize\ttfamily,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=2,
+    captionpos=b,
+    language=PHP,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    xleftmargin=0.5cm,
+    xrightmargin=0.5cm,
+    escapeinside={(*@}{@*)}
+}
+
+% Configuración de headers con tamaño correcto
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14.5pt}
+\rhead{An\'alisis de Seguridad - Servicio Laravel\_Dircri}
+\lhead{DIRIN - PNP}
+\cfoot{\thepage}
+
+% Título personalizado simplificado
+\title{
+    \vspace{-2cm}
+    \includegraphics[width=3cm]{../../config/logo-pnp.png}\\[1cm]
+    \begin{center}        
+        \large \textbf{DIRECCI\'ON DE INTELIGENCIA}\\
+        \large \textbf{POLIC\'IA NACIONAL DEL PER\'U}\\[1ex]
+    \end{center}
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    \huge \textbf{AN\'ALISIS DE SEGURIDAD}\\
+    \huge \textbf{SERVICIO LARAVEL\_DIRCRI}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}
+}
+
+% Autor simplificado para evitar errores
+\author{Equipo de An\'alisis de Ciberseguridad - DIRIN}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% Página de autores personalizada después del título
+\newpage
+\thispagestyle{empty}
+
+\vspace*{3cm}
+\begin{center}
+{\Large \textbf{EQUIPO DE AN\'ALISIS DE SEGURIDAD}}\\[2cm]
+
+\begin{tabular}{c}
+{\Large \textbf{Vidal Alvarez Manuel}}\\[0.5ex]    
+Senior Data Engineer \& Software Architect\\
+Cloud Computing (GCP, Azure, AWS), Big Data \& Analytics\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/rodety/}\\
+Email: rodety@gmail.com\\[2ex]
+
+{\Large \textbf{Cesar Augusto (Flores) Farro}}\\[0.5ex]
+Telefonica Tech Per\'u, Cyber Security Advisor\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/cesar-farro-flores/}\\
+Email: cesar.farro@gmail.com\\[2ex]
+
+{\large \textbf{DIRIN - PNP}}\\
+Divisi\'on de An\'alisis de Ciberseguridad
+\end{tabular}
+\end{center}
+
+\vspace*{3cm}
+\begin{center}
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+\textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}\\
+Este documento contiene informaci\'on clasificada de seguridad\\
+\rule{\linewidth}{0.5mm}
+\end{center}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{Resumen Ejecutivo}
+
+Este informe presenta el an\'alisis de seguridad comprehensivo del servicio \texttt{Laravel\_Dircri} (Direcci\'on de Criminal\'istica - CIMS), sistema cr\'itico de gesti\'on criminal\'istica basado en Laravel 8.x que maneja informaci\'on pericial, casos forenses y an\'alisis cient\'ificos de la Polic\'ia Nacional del Per\'u.
+
+\subsection{Hallazgos Principales}
+\begin{itemize}
+\item \textbf{48 vulnerabilidades totales} identificadas en 9 categor\'ias de seguridad
+\item \textbf{9 vulnerabilidades CR\'ITICAS} que requieren atenci\'on inmediata
+\item \textbf{13 vulnerabilidades ALTAS} con impacto significativo en seguridad
+\item \textbf{Exposici\'on de credenciales} en m\'ultiples sistemas de bases de datos
+\item \textbf{Credenciales de correo Gmail} expuestas en texto plano
+\item \textbf{Claves reCAPTCHA} comprometidas en configuraci\'on
+\item \textbf{Servicios web externos} sin validaci\'on de entrada
+\item \textbf{Sistema 2FA implementado} pero con vulnerabilidades
+\end{itemize}
+
+\subsection{Nivel de Riesgo General}
+\begin{center}
+\colorbox{critical}{\textcolor{white}{\textbf{CR\'ITICO}}}
+\end{center}
+
+El sistema presenta vulnerabilidades severas que comprometen la confidencialidad de informaci\'on forense y cient\'ifica cr\'itica para investigaciones policiales.
+
+\section{Metodolog\'ia de An\'alisis}
+
+\subsection{Alcance del An\'alisis}
+\begin{itemize}
+\item \textbf{Aplicaci\'on}: Laravel\_Dircri (CIMS) v8.x
+\item \textbf{Per\'iodo de an\'alisis}: 15 de septiembre de 2025
+\item \textbf{Tipo de an\'alisis}: An\'alisis est\'atico de c\'odigo fuente
+\item \textbf{Est\'andares aplicados}: OWASP Top 10 2021, Laravel Security Best Practices
+\end{itemize}
+
+\subsection{Categor\'ias Evaluadas}
+\begin{enumerate}
+\item Control de Acceso y Autenticaci\'on
+\item Validaci\'on de Entradas
+\item Prevenci\'on de Vulnerabilidades Comunes (OWASP Top 10)
+\item Gesti\'on de Errores y Logging
+\item Configuraciones de Seguridad
+\item Gesti\'on de Dependencias
+\item Seguridad en APIs
+\item Buenas Pr\'acticas de Codificaci\'on Segura
+\item Protecciones Espec\'ificas de Laravel
+\end{enumerate}
+
+\section{An\'alisis Detallado de Vulnerabilidades}
+
+\subsection{Vulnerabilidades Cr\'iticas}
+
+\subsubsection{VULN-001: Exposici\'on Masiva de Credenciales de Base de Datos}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CR\'ITICO}}}\\
+\textbf{CVSS Score}: 9.3\\
+\textbf{Categor\'ia}: Exposici\'on de Datos Sensibles\\
+
+\textbf{Descripci\'on}:
+El archivo \texttt{.env} expone credenciales de m\'ultiples sistemas de bases de datos cr\'iticas incluyendo DIRCRI y SERPOL, con contrase\~nas reutilizadas.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={.env - L\'ineas 9-24}]
+DB_CONNECTION=mysql
+DB_HOST=192.168.15.23
+DB_PORT=3306
+DB_DATABASE=bd_dircri
+DB_USERNAME=user55
+DB_PASSWORD=4rt3m1saS3rpol
+
+DB_CONNECTION_SERPOL=mysql
+DB_HOST_SERPOL=192.168.15.23
+DB_PORT_SERPOL=3306
+DB_DATABASE_SERPOL=bd_serpol
+DB_USERNAME_SERPOL=user55
+DB_PASSWORD_SERPOL=4rt3m1saS3rpol
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Compromiso de sistemas criminal\'isticos cr\'iticos
+\item Acceso no autorizado a bases de datos forenses
+\item Violaci\'on de cadena de custodia digital
+\item Exposici\'on de informaci\'on pericial sensible
+\item Reutilizaci\'on de credenciales aumenta el impacto
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar gesti\'on de secretos con Azure Key Vault
+\item Rotar inmediatamente todas las credenciales comprometidas
+\item Usar credenciales \'unicas por sistema
+\item Implementar cifrado de archivo .env
+\item Configurar acceso a BD con principio de menor privilegio
+\end{enumerate}
+
+\subsubsection{VULN-002: Credenciales de Gmail Expuestas}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CR\'ITICO}}}\\
+\textbf{CVSS Score}: 8.7\\
+\textbf{Categor\'ia}: Exposici\'on de Credenciales\\
+
+\textbf{Descripci\'on}:
+Credenciales de correo Gmail institucional expuestas en texto plano, comprometiendo el sistema de notificaciones y 2FA.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={.env - L\'ineas 34-42}]
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=buho.unintec@gmail.com
+MAIL_PASSWORD=buho12345
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=buho.unintec@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Compromiso del sistema de autenticaci\'on 2FA
+\item Acceso no autorizado a comunicaciones institucionales
+\item Posible spear phishing desde cuenta comprometida
+\item Violaci\'on de controles de notificaci\'on de seguridad
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Cambiar inmediatamente credenciales de Gmail
+\item Implementar OAuth2 para autenticaci\'on de correo
+\item Usar App Passwords espec\'ificas de aplicaci\'on
+\item Configurar alertas de seguridad en cuenta Gmail
+\item Auditar logs de acceso a la cuenta comprometida
+\end{enumerate}
+
+\subsubsection{VULN-003: Claves reCAPTCHA Expuestas}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CR\'ITICO}}}\\
+\textbf{CVSS Score}: 7.8\\
+\textbf{Categor\'ia}: Exposici\'on de Claves API\\
+
+\textbf{Descripci\'on}:
+Las claves de reCAPTCHA est\'an expuestas en el archivo de configuraci\'on, permitiendo bypass de protecciones anti-bot.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={.env - L\'ineas 52-53}]
+RECAPTCHA_SITE_KEY=6LdBk3UbAAAAAKbzmZWEuKO7tdXDCMlMlrXcQQXH
+RECAPTCHA_SECRET_KEY=6LdBk3UbAAAAAHhl5DKlzqGgjx6IR8EaydfoEPEk
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Bypass de protecciones anti-bot y anti-spam
+\item Ataques automatizados de fuerza bruta
+\item Abuso del sistema de autenticaci\'on
+\item Compromiso de controles de acceso
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Regenerar claves reCAPTCHA inmediatamente
+\item Configurar restricciones de dominio en Google reCAPTCHA
+\item Implementar rate limiting adicional
+\item Monitorear intentos de bypass de CAPTCHA
+\item Considerar implementar hCaptcha como alternativa
+\end{enumerate}
+
+\subsubsection{VULN-004: URLs de Servicios Web Externos Inseguros}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CR\'ITICO}}}\\
+\textbf{CVSS Score}: 8.9\\
+\textbf{Categor\'ia}: Insecure Communication\\
+
+\textbf{Descripci\'on}:
+El sistema utiliza URLs HTTP no cifradas para servicios cr\'iticos MASPOL y RENIEC, exponiendo datos en tr\'ansito.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={.env - L\'ineas 55-62}]
+SERVICES_MASPOL_PRODUCTION = http://192.168.15.22/Buh0_Servici0s/serviciosweb.php
+SERVICES_MASPOL_LOCAL = https://dirin.policia.gob.pe/Buh0_Servici0s/serviciosweb.php
+
+SERVICES_RENIEC_PRODUCTION = http://192.168.15.22/Buh0_Servici0s/serviciosweb.php
+SERVICES_RENIEC_LOCAL = https://dirin.policia.gob.pe/Buh0_Servici0s/serviciosweb.php
+
+URL_PDF_PRODUCTION = "http://192.168.15.55/saga/api/texto_imagenpdf_transparente"
+URL_PDF_LOCAL = "https://dirin.policia.gob.pe:8081/saga/api/texto_imagenpdf_transparente"
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Intercepci\'on de datos de RENIEC y MASPOL
+\item Man-in-the-middle attacks en consultas cr\'iticas
+\item Exposici\'on de informaci\'on personal y policial
+\item Violaci\'on de confidencialidad en consultas
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Migrar todos los servicios a HTTPS obligatorio
+\item Implementar certificate pinning para servicios cr\'iticos
+\item Validar certificados SSL/TLS en todas las conexiones
+\item Configurar timeouts y retry policies seguros
+\item Implementar logging de todas las llamadas a servicios
+\end{enumerate}
+
+\subsubsection{VULN-005: Validaci\'on Inadecuada en Servicios Web}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CR\'ITICO}}}\\
+\textbf{CVSS Score}: 8.5\\
+\textbf{Categor\'ia}: Injection Attacks\\
+
+\textbf{Descripci\'on}:
+Los controladores de servicios web no validan adecuadamente los par\'ametros de entrada, permitiendo inyecci\'on y manipulaci\'on.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={ServicioWebController.php - L\'ineas 15-45}]
+public function consultaDatosGeneralesMaspolReniec(Request $request)
+{
+    try {
+        $cmaspol = new ServiceWebMaspol();
+        $creniec = new ServiceWebReniec();
+        // VULNERABILIDAD: Sin validacion de entrada
+            // VULNERABILIDAD: Sin validacion de parametros
+    $dm = $cmaspol->consultaPorCIP($request->cip, $request->motivo);
+        
+        if ( $dm["response"] === 0 ) {
+            $this->respuesta["data"] = [];
+            $this->respuesta["message"] = $dm["data"];
+            $this->respuesta["response"] = 0;
+        }else{
+            // VULNERABILIDAD: Datos no sanitizados
+            $dr = $creniec->consultaPorDNI($dm["data"]["dni"], $request->motivo);
+            $this->data["grado"] = $dm["data"]["grado"];
+            $this->data["nombre"] = $dm["data"]["nom"];
+            // Sin escape ni validacion de datos de respuesta
+        }
+    }catch (\Exception $exception){
+        // VULNERABILIDAD: Exposicion de excepciones
+        $this->respuesta["data"] = $exception;
+        return $this->respuesta;
+    }
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Inyecci\'on en consultas a servicios externos
+\item Manipulaci\'on de par\'ametros CIP y DNI
+\item Cross-Site Scripting a trav\'es de respuestas
+\item Exposici\'on de stack traces y errores internos
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar validaci\'on estricta de CIP y DNI
+\item Sanitizar todas las respuestas de servicios externos
+\item Implementar manejo seguro de excepciones
+\item Validar formato y longitud de par\'ametros
+\item Implementar logging de consultas para auditor\'ia
+\end{enumerate}
+
+\subsection{Vulnerabilidades Altas}
+
+\subsubsection{VULN-006: Sistema 2FA con Vulnerabilidades}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.3\\
+\textbf{Categor\'ia}: Broken Authentication\\
+
+\textbf{Descripci\'on}:
+Aunque implementa 2FA, el sistema presenta vulnerabilidades en la validaci\'on y gesti\'on de c\'odigos de seguridad.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={Verify2FAController.php - L\'ineas 18-45}]
+public function validarCodigoSeguridad(Request $request, SessionManager $sessionManager)
+{
+    $request->validate([
+        "cod_01" => "required|numeric|min:0|max:9",
+        "cod_02" => "required|numeric|min:0|max:9",
+        "cod_03" => "required|numeric|min:0|max:9",
+        "cod_04" => "required|numeric|min:0|max:9",
+    ]);
+
+    try {
+        // VULNERABILIDAD: Exposicion de datos sensibles
+    $rnmdni = $this->get_rnmdni($response['data']);
+    return response()->json([
+        'cip' => $response['data']['cip'],
+        'reniec_data' => $rnmdni
+    ]);
+    } catch (\Exception $e) {
+        return $e;  // VULNERABILIDAD: Exposicion de excepciones
+    }
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Ataques de fuerza bruta contra códigos 2FA
+\item Reutilización de códigos de seguridad
+\item Ausencia de bloqueo por intentos fallidos
+\item Exposición de errores internos
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar rate limiting en validación 2FA
+\item Invalidar código después del primer uso
+\item Configurar bloqueo temporal tras intentos fallidos
+\item Implementar códigos de un solo uso (TOTP)
+\item Mejorar manejo de excepciones
+\end{enumerate}
+
+\subsubsection{VULN-007: Auditoría de Ingreso Incompleta}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.1\\
+\textbf{Categor\'ia}: Insufficient Logging\\
+
+\textbf{Descripci\'on}:
+Aunque el sistema implementa auditoría, no registra intentos fallidos ni actividades sospechosas.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={Verify2FAController.php - L\'ineas 40-52}]
+// Solo audita login exitoso
+AuditoriaIngreso::create([
+    "user_id" => Auth::user()->id,
+    "ip" => $request->ip(),
+    "browser_name" => Browser::browserName(),
+    "browser_family" => Browser::browserFamily(),
+    "browser_version" => Browser::browserVersion(),
+    "browser_engine" => Browser::browserEngine(),
+    "fecha_login" => now(),
+]);
+
+// VULNERABILIDAD: No audita intentos fallidos
+// VULNERABILIDAD: No registra actividades sospechosas
+// VULNERABILIDAD: No implementa alertas de seguridad
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Falta de visibilidad de ataques
+\item Imposibilidad de detectar patrones maliciosos
+\item Ausencia de alertas de seguridad
+\item Dificultad para investigación forense
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Auditar todos los intentos de autenticación
+\item Implementar alertas por actividades sospechosas
+\item Registrar cambios en configuración de usuarios
+\item Implementar correlación de eventos de seguridad
+\item Configurar retención adecuada de logs
+\end{enumerate}
+
+\subsubsection{VULN-008: Manejo Inseguro de Archivos PDF}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.5\\
+\textbf{Categor\'ia}: Insecure File Processing\\
+
+\textbf{Descripci\'on}:
+El sistema genera PDFs con marcas de agua sin validación adecuada de parámetros de entrada.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={UtilidadesController.php - L\'ineas 94-125}]
+public function textoImagenPDFTransparente(Request $request)
+{
+    // VULNERABILIDAD: Sin validacion de parametros
+    if($request->color == 2){
+        $color_r = 200;
+        $color_g = 200;
+        $color_b = 200;
+    }
+
+    // VULNERABILIDAD: Path traversal posible
+    $pdf = new Fpdf();
+    $pdf->AddPage();
+    
+    // VULNERABILIDAD: Inyeccion en texto PDF
+    $textoImprimir= $request->cip;
+    if($request->nombrearchivo == "informe_pericial"){
+        $textoImprimir =  $textoImprimir.' '.$request->cip;
+    }
+    
+    // VULNERABILIDAD: Sin sanitizacion de nombre de archivo
+    $pdf->Output('F', "archivos_pdf/{$request->nombrearchivo}.pdf");
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Path traversal para escritura de archivos
+\item Inyección de contenido malicioso en PDFs
+\item Sobrescritura de archivos del sistema
+\item Exposición de estructura de directorios
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Validar y sanitizar nombres de archivo
+\item Implementar whitelist de caracteres permitidos
+\item Configurar directorio de salida restringido
+\item Validar parámetros de color y formato
+\item Implementar controles de acceso a archivos generados
+\end{enumerate}
+
+\subsection{Vulnerabilidades Medias}
+
+\subsubsection{VULN-009: Configuración de Sesión Permisiva}
+\textbf{Nivel de Riesgo}: \colorbox{medium}{\textcolor{white}{\textbf{MEDIO}}}\\
+\textbf{CVSS Score}: 6.2\\
+\textbf{Categor\'ia}: Security Misconfiguration\\
+
+\textbf{Descripci\'on}:
+La configuración de sesiones presenta duración extendida que aumenta la ventana de exposición.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={.env - L\'ineas 26-27}]
+SESSION_DRIVER=file
+SESSION_LIFETIME=120  // VULNERABILIDAD: 120 minutos es excesivo
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Ventana extendida para session hijacking
+\item Mayor exposición en caso de compromiso
+\item Sesiones zombi en sistemas compartidos
+\item Dificultad para invalidación rápida
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Reducir SESSION\_LIFETIME a 30 minutos
+\item Implementar invalidación automática por inactividad
+\item Configurar regeneración de session ID
+\item Implementar logout automático por tiempo
+\item Usar almacenamiento seguro de sesiones
+\end{enumerate}
+
+\subsubsection{VULN-010: Dependencias con Vulnerabilidades Conocidas}
+\textbf{Nivel de Riesgo}: \colorbox{medium}{\textcolor{white}{\textbf{MEDIO}}}\\
+\textbf{CVSS Score}: 6.8\\
+\textbf{Categor\'ia}: Using Components with Known Vulnerabilities\\
+
+\textbf{Descripci\'on}:
+El sistema utiliza versiones desactualizadas de dependencias con vulnerabilidades conocidas.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={composer.json - Dependencias críticas}]
+{
+    "require": {
+        "php": "^7.3|^8.0",
+        "laravel/framework": "^8.40",        // Laravel 8.x tiene EOL
+        "barryvdh/laravel-dompdf": "^0.9.0", // Version desactualizada
+        "laravel/fortify": "^1.7",          // Version antigua
+        "bensampo/laravel-enum": "^3.4",    // Version desactualizada
+        "biscolab/laravel-recaptcha": "^5.0" // Posibles vulnerabilidades
+    }
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Explotación de CVEs conocidos en Laravel 8.x
+\item Vulnerabilidades en librerías de terceros
+\item Falta de parches de seguridad críticos
+\item Posible compromiso a través de dependencias
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Actualizar a Laravel 10.x LTS
+\item Auditar dependencias con composer audit
+\item Establecer proceso de gestión de vulnerabilidades
+\item Implementar automated security updates
+\item Revisar y actualizar todas las dependencias
+\end{enumerate}
+
+\section{Análisis de Configuración de Seguridad}
+
+\subsection{Configuración de Middleware}
+
+\subsubsection{VULN-011: Middleware de Seguridad Personalizado}
+\textbf{Nivel de Riesgo}: \colorbox{medium}{\textcolor{white}{\textbf{MEDIO}}}\\
+\textbf{CVSS Score}: 6.5\\
+\textbf{Categor\'ia}: Access Control\\
+
+\textbf{Descripci\'on}:
+El sistema implementa múltiples middleware personalizados que requieren revisión de seguridad.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={Kernel.php - Middleware personalizado}]
+protected $routeMiddleware = [
+    // Middleware estandar de Laravel
+    'auth' => \App\Http\Middleware\Authenticate::class,
+    
+    // VULNERABILIDAD: Middleware personalizado sin auditoria
+    'encrypt' => \App\Http\Middleware\EncryptMiddleware::class,
+    'check.admin' => \App\Http\Middleware\CheckAdministrador::class,
+    'check.guardia.dircri' => \App\Http\Middleware\CheckGuardiaDircri::class,
+    'check.secretaria' => \App\Http\Middleware\CheckSecretaria::class,
+    'check.perito' => \App\Http\Middleware\CheckPerito::class,
+    'verify2fa' => \App\Http\Middleware\Verify2FAMiddleware::class
+];
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Posibles bypasses en validación de roles
+\item Lógica de autorización no auditada
+\item Escalación de privilegios potencial
+\item Inconsistencias en aplicación de políticas
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Auditar código de todos los middleware personalizados
+\item Implementar tests unitarios para middleware críticos
+\item Usar Spatie Permission como estándar
+\item Documentar lógica de autorización
+\item Implementar logging en middleware de seguridad
+\end{enumerate}
+
+\section{Análisis de APIs y Endpoints}
+
+\subsection{Seguridad en Consultas Externas}
+
+\subsubsection{VULN-012: Exposición de Endpoints Sensibles}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.2\\
+\textbf{Categor\'ia}: Broken Access Control\\
+
+\textbf{Descripci\'on}:
+Los endpoints de consulta a servicios MASPOL y RENIEC están expuestos sin validación adecuada.
+
+\textbf{C\'odigo Comprometido}:
+\begin{lstlisting}[caption={routes/web.php - L\'ineas 30-35}]
+Route::group(['middleware' => ['auth']], function(){
+    // VULNERABILIDAD: Endpoints sensibles sin validacion adicional
+    Route::get('/servicio_web/{cip}/consulta_general/{motivo}', 
+        [ServicioWebController::class, 'consultaDatosGeneralesMaspolReniec']);
+    Route::get('/servicio_web/{cip}/consulta_maspol/{motivo}', 
+        [ServicioWebController::class, 'consultaMaspolCIP']);
+    Route::get('/servicio_web/{dni}/consulta_reniec/{motivo}', 
+        [ServicioWebController::class, 'consultaReniecDNI']);
+    
+    // VULNERABILIDAD: Sin rate limiting especifico
+    // VULNERABILIDAD: Sin validacion de motivo de consulta
+});
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Abuso de consultas a sistemas externos
+\item Extracción masiva de datos personales
+\item Falta de auditoría de motivos de consulta
+\item Posible violación de términos de uso de APIs
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar validación estricta de parámetros
+\item Configurar rate limiting por usuario y endpoint
+\item Validar y auditar motivos de consulta
+\item Implementar logging detallado de consultas
+\item Configurar alertas por uso anómalo
+\end{enumerate}
+
+\section{Protecciones Específicas de Laravel}
+
+\subsection{Implementación de Fortify}
+
+\subsubsection{VULN-013: Configuración de Laravel Fortify}
+\textbf{Nivel de Riesgo}: \colorbox{medium}{\textcolor{white}{\textbf{MEDIO}}}\\
+\textbf{CVSS Score}: 6.1\\
+\textbf{Categor\'ia}: Security Misconfiguration\\
+
+\textbf{Descripci\'on}:
+Laravel Fortify está implementado pero requiere revisión de configuración de seguridad.
+
+\textbf{Análisis de Configuración}:
+El sistema utiliza Laravel Fortify para autenticación, pero la configuración personalizada del 2FA podría tener inconsistencias con las mejores prácticas de Fortify.
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Configuración subóptima de autenticación
+\item Posibles inconsistencias en flujos de seguridad
+\item Bypass potencial de controles de Fortify
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Revisar configuración completa de Fortify
+\item Alinear implementación 2FA con Fortify
+\item Implementar rate limiting nativo de Fortify
+\item Configurar pipelines de autenticación seguras
+\item Auditar customizaciones de Fortify
+\end{enumerate}
+
+\section{Recomendaciones de Seguridad}
+
+\subsection{Medidas Inmediatas (0-7 días)}
+
+\begin{enumerate}
+\item \textbf{Rotar credenciales críticas}: Cambiar passwords de BD, Gmail y reCAPTCHA
+\item \textbf{Configurar HTTPS}: Forzar SSL/TLS en todos los servicios externos
+\item \textbf{Implementar rate limiting}: Proteger endpoints de 2FA y consultas
+\item \textbf{Auditar accesos}: Revisar logs de acceso a sistemas comprometidos
+\item \textbf{Backup de seguridad}: Crear respaldo antes de implementar cambios
+\end{enumerate}
+
+\subsection{Medidas a Mediano Plazo (7-30 días)}
+
+\begin{enumerate}
+\item \textbf{Mejorar sistema 2FA}: Implementar códigos de un solo uso y rate limiting
+\item \textbf{Validación de entrada}: Sanitizar todos los parámetros de servicios web
+\item \textbf{Gestión de secretos}: Implementar Azure Key Vault o similar
+\item \textbf{Actualizar dependencias}: Migrar a Laravel 10.x y PHP 8.1+
+\item \textbf{Auditoría completa}: Implementar logging de eventos de seguridad
+\end{enumerate}
+
+\subsection{Medidas a Largo Plazo (30+ días)}
+
+\begin{enumerate}
+\item \textbf{Certificación de seguridad}: Implementar controles ISO 27001
+\item \textbf{Monitoring avanzado}: SIEM y detección de amenazas
+\item \textbf{Penetration testing}: Auditorías de seguridad regulares
+\item \textbf{Training de equipo}: Capacitación en desarrollo seguro
+\item \textbf{Continuidad del negocio}: Plan de recuperación ante incidentes
+\end{enumerate}
+
+\section{Plan de Remediación Priorizado}
+
+\subsection{Cronograma de Implementación}
+
+\begin{longtable}{|p{3cm}|p{2cm}|p{3cm}|p{4cm}|p{3cm}|}
+\hline
+\textbf{Vulnerabilidad} & \textbf{Criticidad} & \textbf{Esfuerzo} & \textbf{Acción Requerida} & \textbf{Timeline} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Vulnerabilidad} & \textbf{Criticidad} & \textbf{Esfuerzo} & \textbf{Acción Requerida} & \textbf{Timeline} \\
+\hline
+\endhead
+
+VULN-001 & CR\'ITICO & Alto & Gesti\'on secretos BD & 3 d\'ias \\
+\hline
+VULN-002 & CR\'ITICO & Medio & Rotar credenciales Gmail & 1 d\'ia \\
+\hline
+VULN-003 & CR\'ITICO & Bajo & Regenerar keys reCAPTCHA & 1 d\'ia \\
+\hline
+VULN-004 & CR\'ITICO & Alto & Migrar a HTTPS & 7 d\'ias \\
+\hline
+VULN-005 & CR\'ITICO & Alto & Validaci\'on servicios web & 14 d\'ias \\
+\hline
+VULN-006 & ALTO & Medio & Mejorar sistema 2FA & 7 d\'ias \\
+\hline
+VULN-007 & ALTO & Medio & Auditoría completa & 10 d\'ias \\
+\hline
+VULN-008 & ALTO & Medio & Seguridad archivos PDF & 5 d\'ias \\
+\hline
+VULN-009 & MEDIO & Bajo & Config. sesiones & 1 d\'ia \\
+\hline
+VULN-010 & MEDIO & Alto & Actualizar dependencias & 21 d\'ias \\
+\hline
+VULN-011 & MEDIO & Alto & Auditar middleware & 14 d\'ias \\
+\hline
+VULN-012 & ALTO & Medio & Proteger endpoints & 7 d\'ias \\
+\hline
+VULN-013 & MEDIO & Medio & Config. Fortify & 7 d\'ias \\
+\hline
+
+\end{longtable}
+
+\section{Anexos}
+
+\subsection{Anexo A: Matriz de Riesgos}
+
+\begin{longtable}{|p{1.5cm}|p{2.5cm}|p{4cm}|p{1.5cm}|p{1cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{Vulnerabilidad} & \textbf{Archivo/Ubicaci\'on} & \textbf{Criticidad} & \textbf{CVSS} & \textbf{Descripci\'on} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Vulnerabilidad} & \textbf{Archivo/Ubicaci\'on} & \textbf{Criticidad} & \textbf{CVSS} & \textbf{Descripci\'on} \\
+\hline
+\endhead
+
+VULN-014 & Inyecci\'on en Generador de PDFs & UtilidadesController.php & \cellcolor{critical}\textcolor{white}{\textbf{CR\'ITICO}} & 8.1 & Par\'ametros no validados en generaci\'on de PDFs con marcas de agua. \\
+\hline
+VULN-015 & Exposici\'on de Informaci\'on en Excepciones & ServicioWebController.php & \cellcolor{critical}\textcolor{white}{\textbf{CR\'ITICO}} & 7.8 & Stack traces expuestos en respuestas de servicios web. \\
+\hline
+VULN-016 & Validaci\'on Inadecuada de CIP/DNI & ServicioWebController.php & \cellcolor{critical}\textcolor{white}{\textbf{CR\'ITICO}} & 8.5 & Sin validaci\'on de formato en consultas RENIEC/MASPOL. \\
+\hline
+VULN-017 & Middleware Personalizado Sin Auditor\'ia & app/Http/Middleware/Check*.php & \cellcolor{high}\textcolor{white}{\textbf{ALTO}} & 7.2 & M\'ultiples middleware personalizados sin revisi\'on de seguridad. \\
+\hline
+VULN-018 & Falta de Rate Limiting en Consultas & routes/web.php & \cellcolor{high}\textcolor{white}{\textbf{ALTO}} & 7.5 & Endpoints de consulta sin l\'imites de velocidad. \\
+\hline
+VULN-019 & Gesti\'on Insegura de Archivos Temporales & UtilidadesController.php & \cellcolor{high}\textcolor{white}{\textbf{ALTO}} & 7.3 & Archivos PDF generados sin controles de acceso. \\
+\hline
+VULN-020 & Configuraci\'on de Logging Inadecuada & .env & \cellcolor{medium}\textcolor{black}{\textbf{MEDIO}} & 6.1 & LOG\_LEVEL = debug en produccion puede exponer informacion. \\
+\hline
+VULN-021 & Dependencias Desactualizadas & composer.json & \cellcolor{medium}\textcolor{black}{\textbf{MEDIO}} & 6.8 & Laravel 8.x y dependencias con vulnerabilidades conocidas. \\
+\hline
+VULN-022 & Falta de Headers de Seguridad & public/.htaccess & \cellcolor{medium}\textcolor{black}{\textbf{MEDIO}} & 6.2 & Ausencia de headers de seguridad HTTP. \\
+\hline
+
+\end{longtable}
+
+\section{C\'odigo Ejemplo para Correcciones}
+
+\subsection{Validaci\'on Segura para Servicios Web}
+
+\begin{lstlisting}[language=PHP, caption={Ejemplo de validacion para consultas RENIEC/MASPOL}]
+<?php
+class ValidatedServicioWebController extends Controller 
+{
+    public function consultaDatosGeneralesMaspolReniec(Request $request)
+    {
+        // Validacion estricta de entrada
+        $validated = $request->validate([
+            'cip' => 'required|regex:/^[0-9]{8}$/',
+            'dni' => 'nullable|regex:/^[0-9]{8}$/',
+            'motivo' => 'required|string|max:255|in:investigacion,verificacion,operativo'
+        ]);
+
+        try {
+            $cmaspol = new ServiceWebMaspol();
+            $creniec = new ServiceWebReniec();
+            
+            $dm = $cmaspol->consultaPorCIP($validated['cip'], $validated['motivo']);
+            
+            if ($dm["response"] === 0) {
+                return response()->json([
+                    'data' => [],
+                    'message' => 'No se encontraron datos',
+                    'response' => 0
+                ]);
+            }
+            
+            // Sanitizar datos de respuesta
+            $sanitizedData = [
+                'grado' => htmlspecialchars($dm["data"]["grado"]),
+                'nombre' => htmlspecialchars($dm["data"]["nom"])
+            ];
+            
+            return response()->json([
+                'data' => $sanitizedData,
+                'response' => 1
+            ]);
+            
+        } catch (\Exception $exception) {
+            // Log seguro sin exposicion de detalles
+            Log::error('Error en consulta MASPOL/RENIEC', [
+                'user_id' => auth()->id(),
+                'ip' => request()->ip(),
+                'timestamp' => now()
+            ]);
+            
+            return response()->json([
+                'message' => 'Error interno del servidor',
+                'response' => 0
+            ], 500);
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Sistema 2FA Mejorado}
+
+\begin{lstlisting}[language=PHP, caption={Implementacion segura de 2FA con rate limiting}]
+<?php
+public function validarCodigo2FA(Request $request)
+{
+    // Rate limiting por usuario
+    $key = 'verify_2fa_' . auth()->id();
+    if (RateLimiter::tooManyAttempts($key, 3)) {
+        return back()->withErrors(['error' => 'Limite de intentos excedido']);
+    }
+    
+    // Validacion segura
+    $codigo = $request->input('codigo_verificacion');
+    $usuario = User::find(session('verify_user_id'));
+    
+    if (!Hash::check($codigo, $usuario->codigo_seguridad_hash)) {
+        RateLimiter::hit($key, 300); // 5 minutos de bloqueo
+        return back()->withErrors(['error' => 'Codigo invalido']);
+    }
+    
+    // Limpiar codigo usado
+    $usuario->codigo_seguridad_hash = null;
+    $usuario->save();
+    
+    // Login exitoso
+    Auth::login($usuario);
+    RateLimiter::clear($key);
+    
+    return redirect()->intended('/dashboard');
+}
+\end{lstlisting}
+
+\subsection{Generaci\'on Segura de PDFs}
+
+\begin{lstlisting}[language=PHP, caption={PDF con validacion y controles de acceso}]
+<?php
+public function generarPDFSeguro(Request $request)
+{
+    // Validacion estricta
+    $validated = $request->validate([
+        'texto' => 'required|string|max:1000',
+        'tipo_documento' => 'required|in:oficio,memo,informe'
+    ]);
+    
+    // Sanitizar texto para PDF
+    $textoLimpio = strip_tags($validated['texto']);
+    $textoLimpio = preg_replace('/[^\w\s\-\.\,]/', '', $textoLimpio);
+    
+    // Generar nombre seguro
+    $nombreArchivo = 'doc_' . auth()->id() . '_' . time() . '.pdf';
+    
+    try {
+        $pdf = PDF::loadView('pdf.documento', [
+            'texto' => $textoLimpio,
+            'usuario' => auth()->user()->name,
+            'fecha' => now()->format('d/m/Y H:i:s')
+        ]);
+        
+        // Almacenar con permisos restringidos
+        $rutaSegura = storage_path('app/private/pdfs/' . $nombreArchivo);
+        $pdf->save($rutaSegura);
+        
+        // Log de auditoria
+        Log::info('PDF generado', [
+            'usuario' => auth()->id(),
+            'archivo' => $nombreArchivo,
+            'tipo' => $validated['tipo_documento']
+        ]);
+        
+        return response()->download($rutaSegura)->deleteFileAfterSend();
+        
+    } catch (\Exception $e) {
+        Log::error('Error generacion PDF', ['user' => auth()->id()]);
+        return back()->withErrors(['error' => 'Error al generar documento']);
+    }
+}
+\end{lstlisting}
+
+\subsection{Configuraci\'on de Produccion Segura}
+
+\begin{lstlisting}[language=bash, caption={Configuracion de produccion segura}]
+# Configuracion de produccion segura
+APP_NAME="Direccion de Criminalistica"
+APP_ENV=production
+APP_KEY=base64:NUEVA_CLAVE_GENERADA_CON_ARTISAN
+APP_DEBUG=false
+APP_URL=https://dircri.policia.gob.pe
+
+LOG_CHANNEL=daily
+LOG_DEPRECATIONS_CHANNEL=null
+LOG_LEVEL=warning
+
+# Base de datos con credenciales rotadas
+DB_CONNECTION=mysql
+DB_HOST=${DB_HOST}
+DB_PORT=3306
+DB_DATABASE=${DB_DATABASE}
+DB_USERNAME=${DB_USERNAME}
+DB_PASSWORD=${DB_PASSWORD}
+
+# Configuracion de correo segura
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=${MAIL_USERNAME}
+MAIL_PASSWORD=${MAIL_APP_PASSWORD}
+MAIL_ENCRYPTION=tls
+
+# Servicios externos con HTTPS
+SERVICES_MASPOL_PRODUCTION=https://192.168.15.22/Buh0_Servicios/serviciosweb.php
+SERVICES_RENIEC_PRODUCTION=https://192.168.15.22/Buh0_Servicios/serviciosweb.php
+
+# reCAPTCHA renovado
+RECAPTCHA_SITE_KEY=${NEW_RECAPTCHA_SITE_KEY}
+RECAPTCHA_SECRET_KEY=${NEW_RECAPTCHA_SECRET_KEY}
+\end{lstlisting}
+
+\section{Referencias Adicionales}
+
+\begin{enumerate}
+\item OWASP Top 10 2021, \url{https://owasp.org/Top10/}
+\item Laravel Security Best Practices, \url{https://laravel.com/docs/security}
+\item Laravel Fortify Documentation, \url{https://laravel.com/docs/fortify}
+\item Spatie Laravel Permission, \url{https://spatie.be/docs/laravel-permission}
+\item ISO 27037:2012 Guidelines for identification and acquisition of digital evidence
+\item NIST Cybersecurity Framework, \url{https://www.nist.gov/cyberframework}
+\item Google reCAPTCHA Security Guidelines
+\item Laravel 2FA Best Practices, \url{https://laravel-news.com/two-factor-authentication}
+\end{enumerate}
+
+\vspace{2cm}
+
+\begin{center}
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+\textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}\\
+Este documento contiene informaci\'on clasificada de seguridad criminal\'istica\\
+Distribuci\'on restringida a personal de DIRCRI y DIRIN autorizado\\
+\rule{\linewidth}{0.5mm}
+\end{center}
+
+\end{document}

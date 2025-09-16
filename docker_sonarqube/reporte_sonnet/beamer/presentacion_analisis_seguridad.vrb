@@ -1,0 +1,23 @@
+\frametitle{Ejemplo: Debug en Producción (Laravel Divsedig)}
+\begin{alertblock}{CWE-489: Debug Information Leak}
+        Información sensible expuesta mediante debug habilitado en producción.
+    \end{alertblock}
+
+    \begin{block}{Información Expuesta}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+// .env
+APP_DEBUG=true  // PELIGROSO EN PRODUCCIÓN
+
+// Errores exponen:
+// - Rutas completas del servidor: /var/www/divsedig/
+// - Credenciales de BD en stack traces
+// - Consultas SQL con datos sensibles
+// - Variables de sesión y configuración
+// - Estructura completa de la aplicación
+
+Error in /var/www/divsedig/app/Controllers/CasoController.php:45
+DB_PASSWORD: "SecretoDivSeg2023!" // EXPUESTA EN ERROR!
+        \end{lstlisting}
+    \end{block}
+
+    \textbf{Riesgo:} Reconocimiento completo del sistema para ataques dirigidos

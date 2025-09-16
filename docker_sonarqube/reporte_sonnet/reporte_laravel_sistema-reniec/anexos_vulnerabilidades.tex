@@ -1,0 +1,551 @@
+\section{Anexo A: Vulnerabilidades Críticas Detalladas}
+
+\subsection{A.1 - Análisis de Configuración Comprometida}
+
+\begin{lstlisting}[caption={Archivo .env completo con vulnerabilidades identificadas}]
+APP_NAME="sistema-reniec"
+APP_ENV=production                          // RIESGO: Debería estar en .env.production
+APP_KEY=base64:7plwhr7xgHiZGSSxUQ6xUWNrQXUG1ZKQ7RXytf9tM0U=
+APP_DEBUG=true                              // CRÍTICO: Debug habilitado en producción
+APP_URL=https://dirin.policia.gob.pe:8081/sistema-reniec
+
+LOG_CHANNEL=stack
+LOG_DEPRECATIONS_CHANNEL=null
+LOG_LEVEL=debug                             // CRÍTICO: Logs detallados en producción
+
+DB_CONNECTION=mysql
+DB_HOST=192.168.15.23                       // CRÍTICO: IP interna expuesta
+DB_PORT=3306
+DB_DATABASE=bd_reniec                       // CRÍTICO: Base de datos RENIEC expuesta
+DB_USERNAME=user55                          // CRÍTICO: Usuario genérico
+DB_PASSWORD=4rt3m1saS3rpol                  // CRÍTICO: Contraseña en texto plano
+
+DB_CONNECTION2=mysql2
+DB_HOST2=192.168.10.201                     // CRÍTICO: IP DIRIN expuesta  
+DB_PORT2=3306
+DB_DATABASE2=bd_dirin                       // CRÍTICO: Base de datos DIRIN expuesta
+DB_USERNAME2=user55                         // CRÍTICO: Mismo usuario para ambas BDs
+DB_PASSWORD2=bdDirinS3rpol                  // CRÍTICO: Segunda contraseña expuesta
+
+BROADCAST_DRIVER=log
+CACHE_DRIVER=file
+FILESYSTEM_DRIVER=local
+QUEUE_CONNECTION=sync
+SESSION_DRIVER=file
+SESSION_LIFETIME=120
+
+MEMCACHED_HOST=127.0.0.1
+
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=null                         // RIESGO: Redis sin contraseña
+REDIS_PORT=6379
+
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=72752496@continental.edu.pe   // CRÍTICO: Email institucional expuesto
+MAIL_PASSWORD=72752496                      // CRÍTICO: Contraseña email = DNI
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=72752496@continental.edu.pe
+MAIL_FROM_NAME="${APP_NAME}"
+
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_DEFAULT_REGION=us-east-1
+AWS_BUCKET=
+AWS_USE_PATH_STYLE_ENDPOINT=false
+
+PUSHER_APP_ID=
+PUSHER_APP_KEY=
+PUSHER_APP_SECRET=
+PUSHER_APP_CLUSTER=mt1
+
+MIX_PUSHER_APP_KEY="${PUSHER_APP_KEY}"
+MIX_PUSHER_APP_CLUSTER="${PUSHER_APP_CLUSTER}"
+\end{lstlisting}
+
+\subsection{A.2 - Servicios Web Comprometidos}
+
+\begin{lstlisting}[caption={ServiciosAJAXController.php - Servicio MASPOL vulnerable}]
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class ServiciosAJAXController extends Controller
+{
+    // VULNERABILIDAD CRÍTICA: Servicio MASPOL sin validación
+    function ServicioMaspol(Request $request){
+        // FALTA: Validación de parámetro CIP
+        // FALTA: Rate limiting
+        // FALTA: Auditoría de consultas
+        // FALTA: Validación de autorización específica
+        
+        $urlMaspol="http://192.168.15.22/Buh0_Servici0s/serviciosweb.php?cip=$request->cip&idapp=19&idref=1&op=maspolcip&tk=".Auth::user()->token_session;
+        
+        // VULNERABILIDAD: Token de sesión expuesto en URL
+        // VULNERABILIDAD: Comunicación HTTP no cifrada
+        // VULNERABILIDAD: file_get_contents sin validación SSL
+        
+        $json = file_get_contents($urlMaspol);
+        $jsonObj = json_decode($json);
+        
+        // FALTA: Validación de respuesta del servicio
+        // FALTA: Manejo de errores específicos
+        
+        if(!empty($jsonObj->data[0])){
+            $finaljson = $jsonObj->data[0];
+        }else{
+            $finaljson=[];
+        }
+        
+        // VULNERABILIDAD: Retorno directo sin filtrar datos sensibles
+        return response()->json($finaljson);
+    }
+}
+\end{lstlisting}
+
+\subsection{A.3 - Controlador AJAX con Inyección SQL}
+
+\begin{lstlisting}[caption={BandejasAJAXController.php - Consultas vulnerables}]
+public function obtenerRequerimientosReniecAJAX(Request $request)
+{
+    // VULNERABILIDAD: Query builder sin validación de parámetros de entrada
+    // VULNERABILIDAD: SELECT * expone toda la información
+    // VULNERABILIDAD: Joins sin validación de relaciones
+    
+    $requerimientos = DB::table('requerimientos')
+        ->select(
+            'requerimientos.*',                    // RIESGO: Exposición completa de datos
+            'origen_ingreso_tipos.descripcion',
+            'departamento.opcion as depa',
+            'provincia.opcion as pro',
+            'distrito.opcion as dist',
+        )
+        ->join('origen_ingreso_tipos', 'origen_ingreso_tipos.id', '=', 'requerimientos.id_origen_tipo')
+        ->join('departamento', 'departamento.iddepartamento', '=', 'requerimientos.id_dep')
+        ->join('provincia', 'provincia.idprovincia', '=', 'requerimientos.id_prov')
+        ->join('distrito', 'distrito.iddistrito', '=', 'requerimientos.id_dist')
+        ->where('requerimientos.estado', '!=', 3)    // VULNERABILIDAD: Condición hardcodeada
+        ->get();
+
+    // VULNERABILIDAD: Retorno directo sin paginación ni filtrado
+    // FALTA: Validación de permisos de usuario
+    // FALTA: Auditoría de consultas realizadas
+    
+    return datatables()->of($requerimientos)->toJson();
+}
+
+public function subirInformeRequerimientosReniecAJAX(Request $request)
+{
+    // VULNERABILIDAD CRÍTICA: Upload sin validación
+    // FALTA: Validación de tipo de archivo
+    // FALTA: Validación de tamaño
+    // FALTA: Validación de contenido
+    // FALTA: Sanitización de nombre de archivo
+    
+    if ($request->hasFile('informe')) {
+        $archivo = $request->file('informe');
+        
+        // VULNERABILIDAD: Nombre de archivo sin sanitizar
+        $nombreArchivo = time() . '_' . $archivo->getClientOriginalName();
+        
+        // VULNERABILIDAD: Directorio sin restricciones
+        $rutaArchivo = $archivo->storeAs('informes', $nombreArchivo, 'public');
+        
+        // FALTA: Verificación de integridad del archivo
+        // FALTA: Escaneo antivirus
+        
+        return response()->json(['success' => true, 'archivo' => $rutaArchivo]);
+    }
+    
+    return response()->json(['success' => false]);
+}
+\end{lstlisting}
+
+\subsection{A.4 - Rutas Expuestas Sin Protección}
+
+\begin{lstlisting}[caption={routes/web.php - Endpoints críticos sin protección}]
+// VULNERABILIDAD: Múltiples endpoints a bases de datos históricas
+// FALTA: Middleware de autorización específica
+// FALTA: Rate limiting
+// FALTA: Auditoría de accesos
+
+//busqueda en la base de datos
+Route::get("/busqueda-bd-dirtic/{id}", [BandejasController::class, 'busquedaDirtic'])->name('bd-dirtic');
+Route::get("/busqueda-bd-antigua/{id}", [BandejasController::class, 'busquedaAntigua'])->name('bd-antigua');
+Route::get("/busqueda-bd-veintediecinueve/{id}", [BandejasController::class, 'veintediecinueve'])->name('bd-veintediecinueve');
+Route::get("/busqueda-bd-diecinueve-po/{id}", [BandejasController::class, 'diecinuevepo'])->name('bd-diecinueve-po');
+
+// VULNERABILIDAD CRÍTICA: Endpoints de upload sin validación
+Route::post("/subir-informe", [BandejasAJAXController::class, 'subirInformeRequerimientosReniecAJAX'])->name('subir-informe');
+Route::post("/subir-ht", [BandejasAJAXController::class, 'subirHtRequerimientosReniecAJAX'])->name('subir-ht');
+Route::post("/subir-oficio", [BandejasAJAXController::class, 'subirOficioRequerimientosReniecAJAX'])->name('subir-oficio');
+Route::post("/subir-acta", [BandejasAJAXController::class, 'subirActaRequerimientosReniecAJAX'])->name('subir-acta');
+
+// VULNERABILIDAD: Servicios externos sin protección
+Route::get("/servicio-maspol", [ServiciosAJAXController::class, 'ServicioMaspol'])->name('servicio-maspol');
+
+// VULNERABILIDAD: Endpoints administrativos expuestos
+Route::get('/clear-cache', function() {
+    // CRÍTICO: Limpieza de caché sin autenticación administrativa
+    Artisan::call('cache:clear');
+    Artisan::call('route:clear');
+    Artisan::call('config:clear');
+    Artisan::call('view:clear');
+    return "Cache cleared successfully!";
+});
+\end{lstlisting}
+
+\section{Anexo B: Análisis de Dependencias Vulnerables}
+
+\subsection{B.1 - Composer.json con Dependencias Inseguras}
+
+\begin{lstlisting}[caption={composer.json - Análisis de dependencias}]
+{
+    "name": "laravel/laravel",
+    "type": "project",
+    "description": "The Laravel Framework.",
+    "keywords": ["framework", "laravel"],
+    "license": "MIT",
+    "require": {
+        "php": "^7.3|^8.0",                     // RIESGO: Versiones PHP con vulnerabilidades
+        "fideloper/proxy": "^4.4",             // ADVERTENCIA: Paquete deprecado
+        "fruitcake/laravel-cors": "^2.0",      // OK: Versión actual
+        "guzzlehttp/guzzle": "^7.0.1",         // OK: Cliente HTTP seguro
+        "laravel/framework": "^8.40",          // RIESGO: Laravel 8.x con vulnerabilidades conocidas
+        "laravel/sanctum": "^2.6",             // OK: Autenticación segura
+        "laravel/tinker": "^2.5"               // OK: Herramienta desarrollo
+    },
+    "require-dev": {
+        "facade/ignition": "^2.5",             // OK: Depuración
+        "fakerphp/faker": "^1.9.1",           // OK: Datos falsos testing
+        "laravel/sail": "^1.0.1",             // OK: Contenedores desarrollo
+        "mockery/mockery": "^1.4.2",          // OK: Mocking testing
+        "nunomaduro/collision": "^5.0",       // OK: Manejo errores
+        "phpunit/phpunit": "^9.3.3"           // OK: Framework testing
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",                // RIESGO: Acepta paquetes inestables
+    "prefer-stable": true
+}
+\end{lstlisting}
+
+\subsection{B.2 - Análisis de Vulnerabilidades por CVE}
+
+\begin{center}
+\begin{tabular}{|l|l|c|l|}
+\hline
+\textbf{Dependencia} & \textbf{CVE} & \textbf{CVSS} & \textbf{Descripción} \\
+\hline
+Laravel 8.40 & CVE-2021-43808 & 7.5 & Query binding vulnerability \\
+\hline
+Laravel 8.40 & CVE-2022-30778 & 8.1 & File upload validation bypass \\
+\hline
+fideloper/proxy & N/A & 6.0 & Deprecated package \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Anexo C: Scripts de Corrección}
+
+\subsection{C.1 - Script de Configuración Segura}
+
+\begin{lstlisting}[caption={fix\_config.sh - Corrección de configuración}]
+#!/bin/bash
+
+# Script de corrección inmediata para Laravel Sistema RENIEC
+# Analista: Vidal Alvarez Manuel
+
+echo "Iniciando corrección de seguridad Laravel RENIEC..."
+
+# 1. CRÍTICO: Deshabilitar debug en producción
+sed -i 's/APP_DEBUG=true/APP_DEBUG=false/' .env
+echo "✓ Debug deshabilitado"
+
+# 2. CRÍTICO: Cambiar nivel de log
+sed -i 's/LOG_LEVEL=debug/LOG_LEVEL=error/' .env
+echo "✓ Nivel de log cambiado a error"
+
+# 3. CRÍTICO: Generar nueva APP_KEY
+php artisan key:generate --force
+echo "✓ Nueva APP_KEY generada"
+
+# 4. CRÍTICO: Limpiar caché comprometido
+php artisan cache:clear
+php artisan config:clear
+php artisan view:clear
+php artisan route:clear
+echo "✓ Caché limpiado"
+
+# 5. CRÍTICO: Cambiar permisos de archivos sensibles
+chmod 600 .env
+chmod 600 storage/logs/*
+echo "✓ Permisos corregidos"
+
+# 6. CRÍTICO: Crear backup de configuración actual
+cp .env .env.backup.$(date +%Y%m%d_%H%M%S)
+echo "✓ Backup de configuración creado"
+
+echo "Correcciones críticas aplicadas. CAMBIAR CREDENCIALES MANUALMENTE:"
+echo "- DB_PASSWORD para bd_reniec"
+echo "- DB_PASSWORD2 para bd_dirin"  
+echo "- MAIL_PASSWORD"
+echo "- Credenciales de servicios MASPOL"
+\end{lstlisting}
+
+\subsection{C.2 - Middleware de Validación}
+
+\begin{lstlisting}[caption={ReniecValidationMiddleware.php - Validación servicios RENIEC}]
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+
+class ReniecValidationMiddleware
+{
+    public function handle(Request $request, Closure $next)
+    {
+        // 1. Validar autenticación específica
+        if (!Auth::check()) {
+            return response()->json(['error' => 'No autorizado'], 401);
+        }
+        
+        // 2. Rate limiting por usuario
+        $key = 'reniec_api_' . Auth::id();
+        if (RateLimiter::tooManyAttempts($key, 10)) {
+            Log::warning('Rate limit exceeded for RENIEC API', [
+                'user_id' => Auth::id(),
+                'ip' => $request->ip()
+            ]);
+            return response()->json(['error' => 'Demasiadas consultas'], 429);
+        }
+        RateLimiter::hit($key, 60);
+        
+        // 3. Validar parámetros específicos para RENIEC
+        if ($request->routeIs('servicio-maspol')) {
+            $this->validateMaspolRequest($request);
+        }
+        
+        // 4. Auditoría de consultas
+        Log::info('RENIEC API access', [
+            'user_id' => Auth::id(),
+            'route' => $request->route()->getName(),
+            'parameters' => $request->except(['password', 'token']),
+            'ip' => $request->ip(),
+            'user_agent' => $request->userAgent()
+        ]);
+        
+        return $next($request);
+    }
+    
+    private function validateMaspolRequest(Request $request)
+    {
+        $request->validate([
+            'cip' => 'required|numeric|digits:8'
+        ]);
+        
+        // Validar formato CIP específico PNP
+        if (!preg_match('/^[0-9]{8}$/', $request->cip)) {
+            abort(400, 'Formato CIP inválido');
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{C.3 - Controlador Seguro para MASPOL}
+
+\begin{lstlisting}[caption={SecureServiciosController.php - Versión segura}]
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
+
+class SecureServiciosController extends Controller
+{
+    public function servicioMaspolSeguro(Request $request)
+    {
+        // 1. Validación robusta de entrada
+        $validator = Validator::make($request->all(), [
+            'cip' => 'required|numeric|digits:8'
+        ]);
+        
+        if ($validator->fails()) {
+            Log::warning('Invalid MASPOL request', [
+                'user_id' => Auth::id(),
+                'errors' => $validator->errors(),
+                'ip' => $request->ip()
+            ]);
+            return response()->json(['error' => 'Parámetros inválidos'], 400);
+        }
+        
+        try {
+            // 2. Configuración segura de cliente HTTP
+            $response = Http::timeout(10)
+                ->withHeaders([
+                    'User-Agent' => 'DIRIN-RENIEC-System/1.0',
+                    'X-API-Token' => Auth::user()->token_session,
+                    'X-Requested-With' => 'XMLHttpRequest'
+                ])
+                ->get('https://192.168.15.22/Buh0_Servici0s/serviciosweb.php', [
+                    'cip' => $request->cip,
+                    'idapp' => 19,
+                    'idref' => 1,
+                    'op' => 'maspolcip'
+                ]);
+            
+            // 3. Validación de respuesta
+            if (!$response->successful()) {
+                Log::error('MASPOL service error', [
+                    'status' => $response->status(),
+                    'user_id' => Auth::id(),
+                    'cip' => $request->cip
+                ]);
+                return response()->json(['error' => 'Servicio no disponible'], 503);
+            }
+            
+            $data = $response->json();
+            
+            // 4. Validar estructura de respuesta
+            if (!isset($data['data']) || empty($data['data'])) {
+                return response()->json(['data' => []]);
+            }
+            
+            // 5. Filtrar datos sensibles antes de retornar
+            $filteredData = $this->filterSensitiveData($data['data'][0] ?? []);
+            
+            // 6. Auditoría exitosa
+            Log::info('MASPOL query successful', [
+                'user_id' => Auth::id(),
+                'cip' => $request->cip,
+                'has_data' => !empty($filteredData)
+            ]);
+            
+            return response()->json($filteredData);
+            
+        } catch (\Exception $e) {
+            Log::error('MASPOL service exception', [
+                'user_id' => Auth::id(),
+                'cip' => $request->cip,
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json(['error' => 'Error interno del servicio'], 500);
+        }
+    }
+    
+    private function filterSensitiveData(array $data): array
+    {
+        // Filtrar campos sensibles según políticas DIRIN
+        $allowedFields = [
+            'cip', 'nombres', 'grado', 'situacion', 'unidad'
+        ];
+        
+        return array_intersect_key($data, array_flip($allowedFields));
+    }
+}
+\end{lstlisting}
+
+\section{Anexo D: Configuración de Seguridad Recomendada}
+
+\subsection{D.1 - .env.production.example}
+
+\begin{lstlisting}[caption={.env.production - Configuración segura}]
+APP_NAME="sistema-reniec"
+APP_ENV=production
+APP_KEY=base64:NUEVA_CLAVE_GENERADA_AUTOMATICAMENTE
+APP_DEBUG=false                             // CORREGIDO: Debug deshabilitado
+APP_URL=https://dirin.policia.gob.pe:8081/sistema-reniec
+
+LOG_CHANNEL=daily
+LOG_DEPRECATIONS_CHANNEL=null
+LOG_LEVEL=error                             // CORREGIDO: Solo errores en producción
+
+# CORREGIDO: Credenciales en variables de entorno del sistema
+DB_CONNECTION=mysql
+DB_HOST=${RENIEC_DB_HOST}
+DB_PORT=3306
+DB_DATABASE=${RENIEC_DB_NAME}
+DB_USERNAME=${RENIEC_DB_USER}
+DB_PASSWORD=${RENIEC_DB_PASS}
+
+DB_CONNECTION2=mysql2
+DB_HOST2=${DIRIN_DB_HOST}
+DB_PORT2=3306
+DB_DATABASE2=${DIRIN_DB_NAME}
+DB_USERNAME2=${DIRIN_DB_USER}
+DB_PASSWORD2=${DIRIN_DB_PASS}
+
+BROADCAST_DRIVER=log
+CACHE_DRIVER=redis                          // CORREGIDO: Redis para mejor rendimiento
+FILESYSTEM_DRIVER=local
+QUEUE_CONNECTION=database                   // CORREGIDO: Cola en BD para persistencia
+SESSION_DRIVER=database                     // CORREGIDO: Sesiones en BD
+SESSION_LIFETIME=60                         // CORREGIDO: Sesiones más cortas
+
+MEMCACHED_HOST=127.0.0.1
+
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=${REDIS_PASSWORD}            // CORREGIDO: Redis con contraseña
+REDIS_PORT=6379
+
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.policia.gob.pe              // CORREGIDO: SMTP institucional
+MAIL_PORT=587
+MAIL_USERNAME=${MAIL_USERNAME}              // CORREGIDO: Variable de entorno
+MAIL_PASSWORD=${MAIL_PASSWORD}              // CORREGIDO: Variable de entorno
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+MAIL_FROM_NAME="${APP_NAME}"
+
+# Configuración de seguridad adicional
+SECURITY_HEADERS=true
+CSRF_PROTECTION=true
+XSS_PROTECTION=true
+CONTENT_SECURITY_POLICY=true
+\end{lstlisting}

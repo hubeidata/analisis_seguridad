@@ -1,0 +1,188 @@
+\subsection{Matriz de Riesgos - Vulnerabilidades Detalladas}
+
+\begin{longtable}{|p{1.5cm}|p{2.5cm}|p{3cm}|p{2cm}|p{2cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{Vulnerabilidad} & \textbf{Archivo/Ubicación} & \textbf{Criticidad} & \textbf{CVSS} & \textbf{Descripción} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Vulnerabilidad} & \textbf{Archivo/Ubicación} & \textbf{Criticidad} & \textbf{CVSS} & \textbf{Descripción} \\
+\hline
+\endhead
+
+VULN-014 & Inyección en Generador de PDFs & UtilidadesController.php (120-135) & \textcolor{critical}{CRÍTICO} & 8.1 & Parámetros no validados en generación de PDFs con marcas de agua \\
+\hline
+VULN-015 & Exposición de Información en Excepciones & ServicioWebController.php (45-50) & \textcolor{critical}{CRÍTICO} & 7.8 & Stack traces expuestos en respuestas de servicios web \\
+\hline
+VULN-016 & Validación Inadecuada de CIP/DNI & ServicioWebController.php (15-25) & \textcolor{critical}{CRÍTICO} & 8.5 & Sin validación de formato en consultas RENIEC/MASPOL \\
+\hline
+VULN-017 & Middleware Personalizado Sin Auditoría & app/Http/Middleware/Check*.php & \textcolor{high}{ALTO} & 7.2 & Múltiples middleware personalizados sin revisión de seguridad \\
+\hline
+VULN-018 & Falta de Rate Limiting en Consultas & routes/web.php (30-35) & \textcolor{high}{ALTO} & 7.5 & Endpoints de consulta sin límites de velocidad \\
+\hline
+VULN-019 & Gestión Insegura de Archivos Temporales & UtilidadesController.php (130-140) & \textcolor{high}{ALTO} & 7.3 & Archivos PDF generados sin controles de acceso \\
+\hline
+VULN-020 & Configuración de Logging Inadecuada & .env (6-7) & \textcolor{medium}{MEDIO} & 6.1 & LOG\_LEVEL=debug en producción puede exponer información \\
+\hline
+VULN-021 & Dependencias Desactualizadas & composer.json & \textcolor{medium}{MEDIO} & 6.8 & Laravel 8.x y dependencias con vulnerabilidades conocidas \\
+\hline
+VULN-022 & Falta de Headers de Seguridad & public/.htaccess & \textcolor{medium}{MEDIO} & 6.2 & Ausencia de headers de seguridad HTTP \\
+\hline
+
+\end{longtable}
+
+## Código Ejemplo para Correcciones
+
+### Validación Segura para Servicios Web
+```php
+\subsection{Código Ejemplo para Correcciones}
+
+\subsubsection{Validación Segura para Servicios Web}
+
+\begin{lstlisting}[language=PHP, caption=Ejemplo de validación para consultas RENIEC/MASPOL]
+<?php
+// Ejemplo de validación para consultas RENIEC/MASPOL
+class ConsultaRequest extends FormRequest
+{
+    public function rules()
+    {
+        return [
+            'cip' => 'required|regex:/^[0-9]{8}$/',
+            'dni' => 'required|regex:/^[0-9]{8}$/',
+            'motivo' => 'required|in:investigacion,verificacion,operativo'
+        ];
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Sistema 2FA Mejorado}
+
+\begin{lstlisting}[language=PHP, caption=Implementación segura de 2FA con rate limiting]
+<?php
+// Implementación segura de 2FA con rate limiting
+public function validarCodigoSeguridad(Request $request)
+{
+    $key = 'verify_2fa:' . $request->ip();
+    
+    if (RateLimiter::tooManyAttempts($key, 3)) {
+        return back()->withErrors(['error' => 'Límite de intentos excedido']);
+    }
+    
+    // Validación segura
+    $codigo = $request->codigo;
+    $usuario = User::find(session('verify_user_id'));
+    
+    if (!Hash::check($codigo, $usuario->codigo_seguridad_hash)) {
+        RateLimiter::hit($key, 300); // 5 minutos de bloqueo
+        return back()->withErrors(['error' => 'Código inválido']);
+    }
+    
+    // Limpiar intentos
+    RateLimiter::clear($key);
+    
+    return redirect()->route('dashboard');
+}
+\end{lstlisting}
+
+\subsubsection{Configuración Segura de Servicios}
+
+\begin{lstlisting}[language=PHP, caption=Cliente HTTP seguro para servicios externos]
+<?php
+class ServicioWebController extends Controller
+{
+    private function consultarServicioExterno($url, $params)
+    {
+        $client = new GuzzleHttp\Client([
+            'verify' => true, // Verificar certificados SSL
+            'timeout' => 30,
+            'connect_timeout' => 10,
+            'headers' => [
+                'User-Agent' => 'DIRCRI-CIMS/1.0',
+                'Accept' => 'application/json'
+            ]
+        ]);
+        
+        try {
+            $response = $client->request('POST', $url, [
+                'json' => $params,
+                'verify' => config('app.ssl_verify', true)
+            ]);
+            
+            return json_decode($response->getBody(), true);
+            
+        } catch (Exception $e) {
+            Log::error('Error en consulta externa', [
+                'url' => $url,
+                'error' => $e->getMessage()
+            ]);
+            
+            throw new ServiceException('Error en consulta externa');
+        }
+    }
+}
+\end{lstlisting}
+```
+
+### Sistema 2FA Mejorado
+```php
+// Implementación segura de 2FA con rate limiting
+public function validarCodigoSeguridad(Request $request)
+{
+    // Rate limiting
+    $key = 'verify_2fa:' . $request->ip();
+    if (RateLimiter::tooManyAttempts($key, 3)) {
+        return back()->withErrors(['error' => 'Demasiados intentos']);
+    }
+    
+    // Validación segura
+    $codigo = $request->codigo;
+    $usuario = User::find(session('verify:user:id'));
+    
+    if (!Hash::check($codigo, $usuario->codigo_seguridad_hash)) {
+        RateLimiter::hit($key, 300); // 5 minutos de bloqueo
+        return back()->withErrors(['error' => 'Código inválido']);
+    }
+    
+    // Invalidar código después del uso
+    $usuario->update(['codigo_seguridad_hash' => null]);
+    
+    // Login seguro
+    auth()->login($usuario);
+    RateLimiter::clear($key);
+}
+```
+
+### Configuración Segura de Servicios
+```php
+// Cliente HTTP seguro para servicios externos
+class SecureHttpClient
+{
+    public function consultarServicio($url, $params)
+    {
+        $client = new GuzzleHttp\Client([
+            'verify' => true, // Verificar certificados SSL
+            'timeout' => 30,
+            'connect_timeout' => 10,
+            'headers' => [
+                'User-Agent' => 'DIRCRI-CIMS/1.0',
+                'Accept' => 'application/json'
+            ]
+        ]);
+        
+        try {
+            $response = $client->request('POST', $url, [
+                'json' => $params,
+                'verify' => config('app.ssl_verify', true)
+            ]);
+            
+            return json_decode($response->getBody(), true);
+        } catch (Exception $e) {
+            Log::error('Error en servicio externo', [
+                'url' => $url,
+                'error' => $e->getMessage()
+            ]);
+            throw new ServiceException('Error en consulta externa');
+        }
+    }
+}
+```

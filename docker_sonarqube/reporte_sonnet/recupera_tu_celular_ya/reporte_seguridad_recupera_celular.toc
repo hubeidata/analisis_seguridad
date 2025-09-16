@@ -1,0 +1,28 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}RESUMEN EJECUTIVO}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Información General del Sistema}{4}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Limitaciones del Análisis}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Resumen de Vulnerabilidades Identificadas}{4}{subsection.1.3}%
+\contentsline {section}{\numberline {2}VULNERABILIDADES CRÍTICAS IDENTIFICADAS}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}1. Exposición de Credenciales en Local Storage}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}2. Cifrado Débil con Clave Hardcodeada}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}3. Exposición de Endpoints API Sensibles}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}4. Falta de Protección CSRF}{6}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}5. Gestión Insegura de Archivos}{6}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}6. Exposición de Datos Sensibles en Respuestas}{6}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}7. Autenticación Débil por Método Múltiple}{6}{subsection.2.7}%
+\contentsline {subsection}{\numberline {2.8}8. Notificaciones Push Sin Validación}{7}{subsection.2.8}%
+\contentsline {section}{\numberline {3}VULNERABILIDADES ALTAS}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}1. Falta de Validación de Entrada}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}2. Manejo Inseguro de Errores}{7}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}3. Falta de Rate Limiting}{7}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}4. Exposición de Rutas Sensibles}{7}{subsection.3.4}%
+\contentsline {section}{\numberline {4}RECOMENDACIONES DE SEGURIDAD}{8}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Críticas (Implementación Inmediata)}{8}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Altas (Implementación a Corto Plazo)}{8}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Medias (Implementación a Mediano Plazo)}{8}{subsection.4.3}%
+\contentsline {section}{\numberline {5}PLAN DE REMEDIACIÓN}{8}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Fase 1: Seguridad Crítica (0-30 días)}{8}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Fase 2: Mejoras de Seguridad (30-60 días)}{9}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Fase 3: Hardening (60-90 días)}{9}{subsection.5.3}%
+\contentsline {section}{\numberline {6}CONCLUSIONES}{9}{section.6}%

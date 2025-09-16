@@ -1,0 +1,25 @@
+Servidor,Puerto,Base_de_Datos,Usuario,Contraseña,Aplicacion_Sistema,Tipo_Conexion,Ubicacion_Archivo,Estado_Seguridad
+192.168.10.201,3306,bd_dirin,hera,Edison831.1,DIRIN Principal,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.10.201,3306,bd_dirin,user55,bdDirinS3rpol,Laravel RENIEC/SuperBuho/COIND,MySQL,/laravel_sistema-reniec/.env,CRÍTICO
+192.168.10.201,3306,bd_referencias,hera,Edison831.1,Sistema Referencias,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.10.201,3306,sagitario,hera,Edison831.1,Sistema Sagitario,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.23,3306,bd_entidades,prueba,vehiculos123@.,Sistema Entidades,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.23,3306,bd_reniec,prueba,vehiculos123@.,RENIEC Principal,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.23,3306,bd_reniec,user55,4rt3m1saS3rpol,Laravel RENIEC,MySQL,/laravel_sistema-reniec/.env,CRÍTICO
+192.168.15.23,3306,bd_ig,prueba,vehiculos123@.,Sistema IG,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.23,3306,bd_saga,prueba,vehiculos123@.,Sistema SAGA,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.23,3306,bd_dircri,prueba,vehiculos123@.,Sistema DIRCRI,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.23,3306,serpol,prueba,vehiculos123@.,Sistema SERPOL,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.23,3306,orion,prueba,vehiculos123@.,Sistema ORION,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.25,3306,bd_personalpnp,dbcocor,dbcocor,Personal PNP,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+192.168.15.23,3306,bd_evento_elecciones,user55,4rt3m1saS3rpol,Eventos Electorales,MySQL,/laravel_superbuho/.env,CRÍTICO
+192.168.15.23,3306,bd_evento_conflicto,user55,4rt3m1saS3rpol,Eventos Conflicto,MySQL,/laravel_coind/.env,CRÍTICO
+192.168.15.23,3306,proyecto_maguy,user55,4rt3m1saS3rpol,Proyecto MAGUY,MySQL,/laravel_superbuho/.env,CRÍTICO
+192.168.15.23,3306,recuperacelularya,user55,4rt3m1saS3rpol,RecuperaCelularYa,MySQL,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+127.0.0.1,3306,bd_saga,root,root,SuperBuho Local,MySQL,/laravel_superbuho/.env,ALTO
+N/A,N/A,MSSQLTest,usuario_DIRIN,Edison831.1,Sistema DIPER,ODBC,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+N/A,N/A,MSSQLDIRTELNEW,usuario_bedoya,EdisonMasp0l831.1.....,DIPER DIRTEL Nuevo,ODBC,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+N/A,N/A,MSSQLDIPER_DIRTEL,usuario_bedoya,Masp0l195.,DIPER DIRTEL,ODBC,/Buh0_Servici0s/conexion.maspol.php,CRÍTICO
+N/A,N/A,MySDNNAME,usuario_bedoya,Edison831.1,Sistema Denuncias,ODBC,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+N/A,N/A,MSSQLCENOPOL_DIRTEL,usuario_esalas,CenoP0L195......,Sistema CENOPOL,ODBC,/Buh0_Servici0s/conexion.inc.php,CRÍTICO
+N/A,N/A,MyDSNName,usuario_esalas,Denuncia.195,Sistema SIDPOL,ODBC,/Buh0_Servici0s/conexion.maspol.php,CRÍTICO

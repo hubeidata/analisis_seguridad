@@ -1,0 +1,170 @@
+\subsection{Matriz de Riesgos - Vulnerabilidades Detalladas}
+
+\begin{longtable}{|p{1.5cm}|p{2.5cm}|p{3cm}|p{2cm}|p{2cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{Vulnerabilidad} & \textbf{Archivo/Ubicación} & \textbf{Criticidad} & \textbf{CVSS} & \textbf{Descripción} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Vulnerabilidad} & \textbf{Archivo/Ubicación} & \textbf{Criticidad} & \textbf{CVSS} & \textbf{Descripción} \\
+\hline
+\endhead
+
+VULN-014 & Inyección en Generador de PDFs & UtilidadesController.php (120-135) & \textcolor{critical}{CRÍTICO} & 8.1 & Parámetros no validados en generación de PDFs con marcas de agua \\
+\hline
+VULN-015 & Exposición de Información en Excepciones & ServicioWebController.php (45-50) & \textcolor{critical}{CRÍTICO} & 7.8 & Stack traces expuestos en respuestas de servicios web \\
+\hline
+VULN-016 & Validación Inadecuada de CIP/DNI & ServicioWebController.php (15-25) & \textcolor{critical}{CRÍTICO} & 8.5 & Sin validación de formato en consultas RENIEC/MASPOL \\
+\hline
+VULN-017 & Middleware Personalizado Sin Auditoría & app/Http/Middleware/Check*.php & \textcolor{high}{ALTO} & 7.2 & Múltiples middleware personalizados sin revisión de seguridad \\
+\hline
+VULN-018 & Falta de Rate Limiting en Consultas & routes/web.php (30-35) & \textcolor{high}{ALTO} & 7.5 & Endpoints de consulta sin límites de velocidad \\
+\hline
+VULN-019 & Gestión Insegura de Archivos Temporales & UtilidadesController.php (130-140) & \textcolor{high}{ALTO} & 7.3 & Archivos PDF generados sin controles de acceso \\
+\hline
+VULN-020 & Configuración de Logging Inadecuada & .env (6-7) & \textcolor{medium}{MEDIO} & 6.1 & LOG\_LEVEL=debug en producción puede exponer información \\
+\hline
+VULN-021 & Dependencias Desactualizadas & composer.json & \textcolor{medium}{MEDIO} & 6.8 & Laravel 8.x y dependencias con vulnerabilidades conocidas \\
+\hline
+VULN-022 & Falta de Headers de Seguridad & public/.htaccess & \textcolor{medium}{MEDIO} & 6.2 & Ausencia de headers de seguridad HTTP \\
+\hline
+
+\end{longtable}
+
+\subsection{Código Ejemplo para Correcciones}
+
+\subsubsection{Validación Segura para Servicios Web}
+
+\begin{lstlisting}[language=PHP, caption=Ejemplo de validación para consultas RENIEC/MASPOL]
+<?php
+// Ejemplo de validación para consultas RENIEC/MASPOL
+class ConsultaRequest extends FormRequest
+{
+    public function rules()
+    {
+        return [
+            'cip' => 'required|regex:/^[0-9]{8}$/',
+            'dni' => 'required|regex:/^[0-9]{8}$/',
+            'motivo' => 'required|in:investigacion,verificacion,operativo'
+        ];
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Sistema 2FA Mejorado}
+
+\begin{lstlisting}[language=PHP, caption=Implementación segura de 2FA con rate limiting]
+<?php
+// Implementación segura de 2FA con rate limiting
+public function validarCodigoSeguridad(Request $request)
+{
+    $key = 'verify_2fa:' . $request->ip();
+    
+    if (RateLimiter::tooManyAttempts($key, 3)) {
+        return back()->withErrors(['error' => 'Límite de intentos excedido']);
+    }
+    
+    // Validación segura
+    $codigo = $request->codigo;
+    $usuario = User::find(session('verify_user_id'));
+    
+    if (!Hash::check($codigo, $usuario->codigo_seguridad_hash)) {
+        RateLimiter::hit($key, 300); // 5 minutos de bloqueo
+        return back()->withErrors(['error' => 'Código inválido']);
+    }
+    
+    // Limpiar intentos
+    RateLimiter::clear($key);
+    
+    return redirect()->route('dashboard');
+}
+\end{lstlisting}
+
+\subsubsection{Configuración Segura de Servicios}
+
+\begin{lstlisting}[language=PHP, caption=Cliente HTTP seguro para servicios externos]
+<?php
+class ServicioWebController extends Controller
+{
+    private function consultarServicioExterno($url, $params)
+    {
+        $client = new GuzzleHttp\Client([
+            'verify' => true, // Verificar certificados SSL
+            'timeout' => 30,
+            'connect_timeout' => 10,
+            'headers' => [
+                'User-Agent' => 'DIRCRI-CIMS/1.0',
+                'Accept' => 'application/json'
+            ]
+        ]);
+        
+        try {
+            $response = $client->request('POST', $url, [
+                'json' => $params,
+                'verify' => config('app.ssl_verify', true)
+            ]);
+            
+            return json_decode($response->getBody(), true);
+            
+        } catch (Exception $e) {
+            Log::error('Error en consulta externa', [
+                'url' => $url,
+                'error' => $e->getMessage()
+            ]);
+            
+            throw new ServiceException('Error en consulta externa');
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Configuración de Producción Segura}
+
+\begin{lstlisting}[language=bash, caption=Configuración de entorno de producción]
+# Configuración de producción segura
+APP_NAME="Direccion de Criminalistica"
+APP_ENV=production
+APP_KEY=base64:SECURE_KEY_HERE
+APP_DEBUG=false
+APP_URL=https://dircri.mininter.gob.pe
+
+# Base de datos segura
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=dircri_cims
+DB_USERNAME=dircri_user
+DB_PASSWORD=SECURE_PASSWORD
+
+# Configuración de correo segura
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.mininter.gob.pe
+MAIL_PORT=587
+MAIL_USERNAME=noreply@mininter.gob.pe
+MAIL_PASSWORD=SECURE_MAIL_PASSWORD
+MAIL_ENCRYPTION=tls
+\end{lstlisting}
+
+\subsection{Lista de Verificación de Seguridad}
+
+\begin{itemize}
+\item[$\square$] Credenciales rotadas y almacenadas securely
+\item[$\square$] HTTPS configurado en todos los endpoints
+\item[$\square$] Validación de entrada implementada
+\item[$\square$] Sistema 2FA mejorado con rate limiting
+\item[$\square$] Auditoría completa configurada
+\item[$\square$] Dependencias actualizadas
+\item[$\square$] Middleware de seguridad auditado
+\item[$\square$] Monitoreo de seguridad implementado
+\item[$\square$] Backup y recovery configurado
+\item[$\square$] Documentación de seguridad actualizada
+\end{itemize}
+
+\subsection{Referencias y Recursos}
+
+\begin{itemize}
+\item OWASP Top 10 2021, \url{https://owasp.org/www-project-top-ten/}
+\item Laravel Security Best Practices, \url{https://laravel.com/docs/security}
+\item Laravel 2FA Best Practices, \url{https://laravel-news.com/two-factor-authentication}
+\item PHP Security Checklist, \url{https://github.com/paragonie/awesome-appsec}
+\end{itemize}

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Gráfico de Infraestructura - DIRIN PNP</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+        }
+        .card.critical { border-left-color: #e74c3c; }
+        .card.high { border-left-color: #f39c12; }
+        .card.medium { border-left-color: #f1c40f; }
+        .card.info { border-left-color: #3498db; }
+        .card.success { border-left-color: #27ae60; }
+        
+        .card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        .server-box {
+            background: #f8f9fa;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            position: relative;
+        }
+        .server-title {
+            font-weight: bold;
+            color: #2980b9;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        .db-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .db-item {
+            background: #27ae60;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        .risk-bar {
+            height: 25px;
+            border-radius: 12px;
+            margin: 10px 0;
+            position: relative;
+            overflow: hidden;
+            background: #ecf0f1;
+        }
+        .risk-fill {
+            height: 100%;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .critical-fill { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+        .high-fill { background: linear-gradient(90deg, #f39c12, #e67e22); }
+        .medium-fill { background: linear-gradient(90deg, #f1c40f, #f39c12); }
+        
+        .connection-type {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 8px 0;
+            border-left: 4px solid #3498db;
+        }
+        .vuln-item {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+            position: relative;
+        }
+        .vuln-critical { border-left: 5px solid #e74c3c; }
+        .vuln-high { border-left: 5px solid #f39c12; }
+        .vuln-medium { border-left: 5px solid #f1c40f; }
+        
+        .system-category {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .system-category h4 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .system-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .system-item {
+            background: white;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .metric-card {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        .metric-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .metric-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .recommendations {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+        .recommendations h3 {
+            margin-top: 0;
+            font-size: 1.6em;
+        }
+        .recommendation-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #fff;
+        }
+        .footer {
+            text-align: center;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ REPORTE GRÁFICO DE INFRAESTRUCTURA</h1>
+            <p>Análisis de Servidores y Conexiones de Base de Datos</p>
+            <p><strong>DIRIN - Policía Nacional del Perú</strong></p>
+        </div>
+
+        <div class="grid">
+            <div class="card info">
+                <h3>🖥️ Topología de Servidores</h3>
+                <div class="server-box">
+                    <div class="server-title">📍 Servidor DIRIN (192.168.10.201)</div>
+                    <div class="db-list">
+                        <span class="db-item">bd_dirin</span>
+                        <span class="db-item">bd_referencias</span>
+                        <span class="db-item">sagitario</span>
+                    </div>
+                </div>
+                <div class="server-box">
+                    <div class="server-title">📍 Servidor Apps (192.168.15.23)</div>
+                    <div class="db-list">
+                        <span class="db-item">bd_reniec</span>
+                        <span class="db-item">bd_saga</span>
+                        <span class="db-item">bd_dircri</span>
+                        <span class="db-item">bd_ig</span>
+                        <span class="db-item">serpol</span>
+                        <span class="db-item">orion</span>
+                        <span class="db-item">proyecto_maguy</span>
+                        <span class="db-item">bd_entidades</span>
+                        <span class="db-item">recuperacelularya</span>
+                    </div>
+                </div>
+                <div class="server-box">
+                    <div class="server-title">📍 Servidor PNP (192.168.15.25)</div>
+                    <div class="db-list">
+                        <span class="db-item">bd_personalpnp</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card critical">
+                <h3>🚨 Análisis de Riesgos</h3>
+                <div class="risk-bar">
+                    <div class="risk-fill critical-fill" style="width: 75%;">CRÍTICO 75%</div>
+                </div>
+                <div class="risk-bar">
+                    <div class="risk-fill high-fill" style="width: 20%;">ALTO 20%</div>
+                </div>
+                <div class="risk-bar">
+                    <div class="risk-fill medium-fill" style="width: 5%;">MEDIO 5%</div>
+                </div>
+                
+                <div class="vuln-item vuln-critical">
+                    <strong>❌ Credenciales Hardcodeadas</strong><br>
+                    Afecta TODOS los sistemas identificados
+                </div>
+                <div class="vuln-item vuln-high">
+                    <strong>⚠️ Contraseñas Débiles</strong><br>
+                    "prueba", "dbcocor" en múltiples sistemas
+                </div>
+                <div class="vuln-item vuln-high">
+                    <strong>⚠️ Debug en Producción</strong><br>
+                    RENIEC y COIND con debug activado
+                </div>
+            </div>
+
+            <div class="card success">
+                <h3>🔌 Tipos de Conexión</h3>
+                <div class="connection-type">
+                    <span><strong>MySQL Remoto</strong></span>
+                    <span style="color: #27ae60; font-weight: bold;">17 conexiones</span>
+                </div>
+                <div class="connection-type">
+                    <span><strong>ODBC/SQL Server</strong></span>
+                    <span style="color: #f39c12; font-weight: bold;">6 conexiones</span>
+                </div>
+                <div class="connection-type">
+                    <span><strong>MySQL Local</strong></span>
+                    <span style="color: #3498db; font-weight: bold;">1 conexión</span>
+                </div>
+                <div class="connection-type">
+                    <span><strong>Localhost</strong></span>
+                    <span style="color: #9b59b6; font-weight: bold;">1 conexión</span>
+                </div>
+            </div>
+
+            <div class="card medium">
+                <h3>📧 Configuración SMTP</h3>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                    <strong>RENIEC:</strong> smtp.gmail.com:587<br>
+                    <small>72752496@continental.edu.pe</small>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                    <strong>SuperBuho:</strong> smtp.gmail.com:587<br>
+                    <small>buho.unintec@gmail.com</small>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                    <strong>General:</strong> smtp.gmail.com:465<br>
+                    <small>luisantonyhg@gmail.com</small>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                    <strong>COIND:</strong> mailhog:1025<br>
+                    <small>Local (desarrollo)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card info" style="grid-column: 1 / -1;">
+            <h3>🎯 Sistemas por Criticidad</h3>
+            <div class="system-category" style="border-left: 5px solid #e74c3c;">
+                <h4>🎯 SISTEMAS CORE (CRÍTICOS)</h4>
+                <div class="system-list">
+                    <div class="system-item" style="border-color: #e74c3c;">DIRIN</div>
+                    <div class="system-item" style="border-color: #e74c3c;">RENIEC</div>
+                    <div class="system-item" style="border-color: #e74c3c;">SERPOL</div>
+                    <div class="system-item" style="border-color: #e74c3c;">SAGA</div>
+                </div>
+            </div>
+            <div class="system-category" style="border-left: 5px solid #f39c12;">
+                <h4>🔧 SISTEMAS ESPECIALIZADOS (ALTOS)</h4>
+                <div class="system-list">
+                    <div class="system-item" style="border-color: #f39c12;">DIRCRI</div>
+                    <div class="system-item" style="border-color: #f39c12;">CENOPOL</div>
+                    <div class="system-item" style="border-color: #f39c12;">DIPER</div>
+                    <div class="system-item" style="border-color: #f39c12;">SuperBuho</div>
+                </div>
+            </div>
+            <div class="system-category" style="border-left: 5px solid #27ae60;">
+                <h4>📱 SISTEMAS DE APOYO (MEDIOS)</h4>
+                <div class="system-list">
+                    <div class="system-item" style="border-color: #27ae60;">RecuperaCelularYa</div>
+                    <div class="system-item" style="border-color: #27ae60;">Proyecto MAGUY</div>
+                    <div class="system-item" style="border-color: #27ae60;">ORION</div>
+                    <div class="system-item" style="border-color: #27ae60;">SAGITARIO</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="metrics">
+            <div class="metric-card">
+                <div class="metric-number">2+</div>
+                <div class="metric-label">Servidores Principales</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-number">17</div>
+                <div class="metric-label">Bases de Datos</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-number">4</div>
+                <div class="metric-label">Vulnerabilidades Críticas</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-number">10+</div>
+                <div class="metric-label">Sistemas Afectados</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-number">25</div>
+                <div class="metric-label">Conexiones Totales</div>
+            </div>
+        </div>
+
+        <div class="recommendations">
+            <h3>🚨 RECOMENDACIONES PRIORITARIAS</h3>
+            <div class="recommendation-item">
+                <strong>1. CAMBIAR TODAS LAS CONTRASEÑAS HARDCODEADAS</strong><br>
+                Riesgo crítico: Credenciales expuestas en archivos de configuración
+            </div>
+            <div class="recommendation-item">
+                <strong>2. MIGRAR CREDENCIALES A VARIABLES DE ENTORNO</strong><br>
+                Implementar gestión segura de secretos
+            </div>
+            <div class="recommendation-item">
+                <strong>3. RESTRINGIR ACCESO A ARCHIVOS .ENV</strong><br>
+                Configurar permisos adecuados en el servidor
+            </div>
+            <div class="recommendation-item">
+                <strong>4. DESACTIVAR DEBUG EN PRODUCCIÓN</strong><br>
+                Sistemas RENIEC y COIND requieren atención inmediata
+            </div>
+            <div class="recommendation-item">
+                <strong>5. IMPLEMENTAR CIFRADO EN CONEXIONES</strong><br>
+                Configurar SSL/TLS para todas las conexiones de base de datos
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>🛡️ CLASIFICACIÓN: CONFIDENCIAL</strong></p>
+            <p>Documento generado el 12 de septiembre de 2025</p>
+            <p>Distribución: Solo personal autorizado - DIRIN PNP</p>
+        </div>
+    </div>
+</body>
+</html>

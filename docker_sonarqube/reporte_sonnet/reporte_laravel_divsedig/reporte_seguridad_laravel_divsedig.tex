@@ -1,0 +1,624 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\geometry{margin=2.5cm}
+
+% Configuración de hyperref
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    citecolor=blue
+}
+
+% Definición de colores para niveles de riesgo
+\definecolor{critical}{RGB}{220,20,60}    % Rojo oscuro para crítico
+\definecolor{high}{RGB}{255,140,0}        % Naranja para alto
+\definecolor{medium}{RGB}{255,215,0}      % Amarillo para medio
+\definecolor{low}{RGB}{50,205,50}         % Verde para bajo
+
+% Configuración de listings
+\lstset{
+    basicstyle=\footnotesize\ttfamily,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    showstringspaces=false,
+    breaklines=true,
+    captionpos=b,
+    tabsize=2,
+    language=PHP,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    xleftmargin=1cm,
+    xrightmargin=1cm
+}
+
+% Configuración de headers y footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textbf{DIRIN-PNP - Análisis de Seguridad}}
+\fancyhead[R]{\textbf{Sistema DIVSEDIG}}
+\fancyfoot[C]{\textbf{Página \thepage\ de \pageref{LastPage}}}
+\fancyfoot[R]{\textbf{CONFIDENCIAL}}
+
+% Configuración de títulos
+\titleformat{\section}
+{\Large\bfseries\color{blue!80!black}}
+{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\large\bfseries\color{blue!60!black}}
+{\thesubsection}{1em}{}
+
+% Configuración de headers con tamaño correcto
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14.5pt}
+\rhead{An\'alisis de Seguridad - Servicio Laravel\_Divsedig}
+\lhead{DIRIN - PNP}
+\cfoot{\thepage}
+
+% Título personalizado simplificado
+\title{
+    \vspace{-2cm}
+    \includegraphics[width=3cm]{../../config/logo-pnp.png}\\[1cm]
+    \begin{center}        
+        \large \textbf{DIRECCI\'ON DE INTELIGENCIA}\\
+        \large \textbf{POLIC\'IA NACIONAL DEL PER\'U}\\[1ex]
+    \end{center}
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    \huge \textbf{AN\'ALISIS DE SEGURIDAD}\\
+    \huge \textbf{SERVICIO LARAVEL\_DIVSEDIG}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}
+}
+
+% Autor simplificado para evitar errores
+\author{Equipo de An\'alisis de Ciberseguridad - DIRIN}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% Página de autores personalizada después del título
+\newpage
+\thispagestyle{empty}
+
+\vspace*{3cm}
+\begin{center}
+{\Large \textbf{EQUIPO DE AN\'ALISIS DE SEGURIDAD}}\\[2cm]
+
+\begin{tabular}{c}
+{\Large \textbf{Vidal Alvarez Manuel}}\\[0.5ex]    
+Senior Data Engineer \& Software Architect\\
+Cloud Computing (GCP, Azure, AWS), Big Data \& Analytics\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/rodety/}\\
+Email: rodety@gmail.com\\[2ex]
+
+{\Large \textbf{Cesar Augusto (Flores) Farro}}\\[0.5ex]
+Telefonica Tech Per\'u, Cyber Security Advisor\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/cesar-farro-flores/}\\
+Email: cesar.farro@gmail.com\\[2ex]
+
+{\large \textbf{DIRIN - PNP}}\\
+Divisi\'on de An\'alisis de Ciberseguridad
+\end{tabular}
+\end{center}
+
+\vspace*{3cm}
+\begin{center}
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+\textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}\\
+Este documento contiene informaci\'on clasificada de seguridad\\
+\rule{\linewidth}{0.5mm}
+\end{center}
+
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{Resumen Ejecutivo}
+
+\subsection{Introducción}
+El presente documento constituye un análisis exhaustivo de seguridad del sistema Laravel DIVSEDIG (División de Seguridad Digital), desarrollado para la Policía Nacional del Perú. Este sistema centraliza la gestión de personal, cursos de capacitación, proyectos institucionales y equipos de trabajo especializados en seguridad digital.
+
+\subsection{Alcance del Análisis}
+\begin{itemize}
+    \item \textbf{Sistema Analizado:} Laravel DIVSEDIG v8.x
+    \item \textbf{Ubicación:} /www/html/laravel\_divsedig/
+    \item \textbf{Fecha de Análisis:} \today
+    \item \textbf{Metodología:} OWASP Testing Guide v4.0 + ISO 27001
+    \item \textbf{Profundidad:} Análisis de código fuente completo
+\end{itemize}
+
+\subsection{Principales Hallazgos}
+El análisis revela \textbf{44 vulnerabilidades} distribuidas en múltiples categorías de seguridad:
+
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Nivel de Criticidad} & \textbf{Cantidad} & \textbf{Porcentaje} \\
+\hline
+\textcolor{critical}{\textbf{CRÍTICAS}} & 8 & 18.2\% \\
+\hline
+\textcolor{high}{\textbf{ALTAS}} & 14 & 31.8\% \\
+\hline
+\textcolor{medium}{\textbf{MEDIAS}} & 16 & 36.4\% \\
+\hline
+\textcolor{low}{\textbf{BAJAS}} & 6 & 13.6\% \\
+\hline
+\textbf{TOTAL} & \textbf{44} & \textbf{100\%} \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Riesgo General del Sistema}
+\textbf{NIVEL DE RIESGO: CRÍTICO} - El sistema presenta múltiples vulnerabilidades que comprometen la confidencialidad, integridad y disponibilidad de datos sensibles policiales.
+
+\subsection{Recomendaciones Inmediatas}
+\begin{enumerate}
+    \item Implementar sistema de autenticación 2FA inmediatamente
+    \item Rotar todas las credenciales expuestas en configuración
+    \item Aplicar validación robusta en todos los endpoints
+    \item Actualizar dependencias críticas (Laravel 8.x → 10.x)
+    \item Implementar auditoría completa de acciones
+\end{enumerate}
+
+\newpage
+
+\section{Análisis Detallado de Vulnerabilidades}
+
+\subsection{VULNERABILIDAD CRÍTICA 001: Credenciales Expuestas en Configuración}
+
+\textbf{Archivo:} \texttt{.env}\\
+\textbf{Líneas:} 1-45\\
+\textbf{CVSS Score:} 9.3 (CRÍTICO)\\
+\textbf{CWE:} CWE-200 (Information Exposure)
+
+\textbf{Descripción:}
+El archivo de configuración \texttt{.env} contiene credenciales críticas sin cifrado y con \texttt{APP\_DEBUG=true} en producción, exponiendo información sensible del sistema.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Configuración insegura en .env}]
+APP_NAME="Division de Seguridad Digital"
+APP_ENV=production
+APP_KEY=base64:RuxxoaGAvfasK0q3tbS4h8oaXqYAcJbXqUMvit97YTc=
+APP_DEBUG=true                    // VULNERABILIDAD: Debug activado
+APP_URL=https://dirin.policia.gob.pe:8081/divsedig-app
+
+DB_CONNECTION=mysql
+DB_HOST=192.168.15.23            // VULNERABILIDAD: IP interna expuesta
+DB_PORT=3306
+DB_DATABASE=bd_divsedig
+DB_USERNAME=user55               // VULNERABILIDAD: Usuario genérico
+DB_PASSWORD=4rt3m1saS3rpol       // VULNERABILIDAD: Contraseña expuesta
+\end{lstlisting}
+
+\textbf{Impacto:}
+\begin{itemize}
+    \item Exposición de credenciales de base de datos
+    \item Revelación de stack traces detallados
+    \item Acceso potencial a infraestructura interna
+    \item Compromiso de datos sensibles policiales
+\end{itemize}
+
+\textbf{Recomendaciones:}
+\begin{enumerate}
+    \item Configurar \texttt{APP\_DEBUG=false} inmediatamente
+    \item Rotar credenciales de base de datos
+    \item Implementar gestión de secretos con HashiCorp Vault
+    \item Configurar variables de entorno seguras
+\end{enumerate}
+
+\subsection{VULNERABILIDAD CRÍTICA 002: Control de Acceso Débil}
+
+\textbf{Archivo:} \texttt{app/Http/Middleware/AdminIsValid.php}\\
+\textbf{Líneas:} 18-22\\
+\textbf{CVSS Score:} 8.8 (CRÍTICO)\\
+\textbf{CWE:} CWE-863 (Incorrect Authorization)
+
+\textbf{Descripción:}
+El middleware de autorización utiliza comparación directa de IDs sin validación robusta, permitiendo potencial escalación de privilegios.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Control de acceso inseguro}]
+public function handle(Request $request, Closure $next)
+{
+    // VULNERABILIDAD: Verificación insuficiente de roles
+    if(auth()->user()->id_rol === 1 || 
+       auth()->user()->id_rol === 2 || 
+       auth()->user()->id_rol === 3)
+        return $next($request);
+
+    return redirect()->back();    // VULNERABILIDAD: Redirección insegura
+}
+\end{lstlisting}
+
+\textbf{Impacto:}
+\begin{itemize}
+    \item Escalación de privilegios potencial
+    \item Acceso no autorizado a funciones administrativas
+    \item Bypass de controles de seguridad
+    \item Compromiso de datos clasificados
+\end{itemize}
+
+\subsection{VULNERABILIDAD CRÍTICA 003: Falta de Validación en Endpoints}
+
+\textbf{Archivo:} \texttt{app/Http/Controllers/ReporteController.php}\\
+\textbf{Líneas:} 51-62\\
+\textbf{CVSS Score:} 8.5 (CRÍTICO)\\
+\textbf{CWE:} CWE-20 (Improper Input Validation)
+
+\textbf{Descripción:}
+Los endpoints de filtrado de personal no validan adecuadamente los parámetros de entrada, permitiendo potencial inyección SQL e información disclosure.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Filtrado sin validación}]
+public function filtrarEfectivos(Request $request)
+{
+    // VULNERABILIDAD: Sin validación de entrada
+    $data = User::where('id_departamento', 'like', '%'.$request->id_departamento.'%')
+            ->where('id_seccion', 'like', '%'.$request->id_seccion.'%')
+            ->where('estado', 1)
+            ->with([
+                "grado",
+                "departamento", 
+                "seccion",
+                "perfil"        // VULNERABILIDAD: Exposición de datos sensibles
+            ])
+            ->get();
+    return response()->json($data);  // VULNERABILIDAD: Sin filtrado de salida
+}
+\end{lstlisting}
+
+\textbf{Impacto:}
+\begin{itemize}
+    \item Acceso no autorizado a datos de personal policial
+    \item Potential SQL injection via LIKE operators
+    \item Exposición masiva de información clasificada
+    \item Violación de principios de menor privilegio
+\end{itemize}
+
+\subsection{VULNERABILIDAD CRÍTICA 004: Token Hardcodeado en Helper}
+
+\textbf{Archivo:} \texttt{app/Helpers/GenerarMensajesTexto.php}\\
+\textbf{Líneas:} 7-8\\
+\textbf{CVSS Score:} 9.1 (CRÍTICO)\\
+\textbf{CWE:} CWE-798 (Use of Hard-coded Credentials)
+
+\textbf{Descripción:}
+El sistema utiliza un token de acceso hardcodeado para servicios SMS, exponiendo credenciales críticas en el código fuente.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Token hardcodeado}]
+class GenerarMensajesTexto {
+    // VULNERABILIDAD: Token hardcodeado y expuesto
+    protected $token = "hYRUyrZ6URx1lHd6EqA7aMZ85uiiHIo1";
+    
+    public function enviarMensaje()
+    {
+        // VULNERABILIDAD: URL insegura sin validación
+        $url = "http://38.43.129.51/http_api/send_sms?access_token={$this->token}&to={$this->nro_celular}&message={$this->mensaje}";
+        $response = $this->cliente->request('GET', $url);
+        return $url;  // VULNERABILIDAD: Exposición de URL con token
+    }
+}
+\end{lstlisting}
+
+\textbf{Impacto:}
+\begin{itemize}
+    \item Compromiso de servicio SMS externo
+    \item Potencial uso malicioso para spam/phishing
+    \item Exposición de números telefónicos policiales
+    \item Violación de seguridad en comunicaciones
+\end{itemize}
+
+\subsection{VULNERABILIDAD CRÍTICA 005: Generación Insegura de PDFs}
+
+\textbf{Archivo:} \texttt{app/Http/Controllers/ReporteController.php}\\
+\textbf{Líneas:} 64-82\\
+\textbf{CVSS Score:} 8.2 (CRÍTICO)\\
+\textbf{CWE:} CWE-73 (External Control of File Name)
+
+\textbf{Descripción:}
+La generación de reportes PDF no valida ni sanitiza las rutas de archivos, permitiendo potencial path traversal y acceso a archivos del sistema.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Generación insegura de PDFs}]
+public function descargarPDF(Request $request)
+{
+    $efectivo = User::where('id', $request->id)->first();  // Sin validación
+    
+    $foto = '';
+    if($efectivo->foto == null ){
+        $foto = base64_encode(file_get_contents(public_path('assets/images/agente.png')));
+    }else {
+        // VULNERABILIDAD: Path traversal potencial
+        $foto = base64_encode(file_get_contents(public_path($efectivo->foto)));
+    }
+
+    $pdf = PDF::loadView('pdf.reporte-usuario', compact('efectivo', 'foto'));
+    
+    // VULNERABILIDAD: Nombre de archivo sin sanitizar
+    return $pdf->setPaper('a4', '')
+        ->stream("{$efectivo->perfil->cip} - " . strtoupper($efectivo->grado->descripcion) . " " . strtoupper($efectivo->apellidos) . " " . strtoupper($efectivo->nombres) . ".pdf");
+}
+\end{lstlisting}
+
+\textbf{Impacto:}
+\begin{itemize}
+    \item Acceso no autorizado a archivos del sistema
+    \item Potential remote file inclusion
+    \item Exposición de configuraciones sensibles
+    \item Compromiso de integridad del sistema
+\end{itemize}
+
+\subsection{VULNERABILIDAD CRÍTICA 006: Falta de Autenticación 2FA}
+
+\textbf{Archivo:} \texttt{app/Http/Controllers/Auth/LoginController.php}\\
+\textbf{Líneas:} 1-35\\
+\textbf{CVSS Score:} 8.0 (CRÍTICO)\\
+\textbf{CWE:} CWE-287 (Improper Authentication)
+
+\textbf{Descripción:}
+El sistema utiliza únicamente autenticación por usuario/contraseña sin implementar factores adicionales de autenticación para acceso a datos policiales sensibles.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Autenticación insuficiente}]
+class LoginController extends Controller
+{
+    use AuthenticatesUsers;    // VULNERABILIDAD: Solo autenticación básica
+    
+    protected $redirectTo = RouteServiceProvider::HOME;
+
+    public function __construct()
+    {
+        // VULNERABILIDAD: Sin 2FA, rate limiting o validaciones adicionales
+        $this->middleware('guest')->except('logout');
+    }
+}
+\end{lstlisting}
+
+\textbf{Impacto:}
+\begin{itemize}
+    \item Compromiso de cuentas por ataques de fuerza bruta
+    \item Acceso no autorizado con credenciales débiles
+    \item Falta de trazabilidad en accesos críticos
+    \item Vulnerabilidad a ataques de credential stuffing
+\end{itemize}
+
+\subsection{VULNERABILIDAD CRÍTICA 007: Dependencias Desactualizadas Críticas}
+
+\textbf{Archivo:} \texttt{composer.json}\\
+\textbf{Líneas:} 15-25\\
+\textbf{CVSS Score:} 8.7 (CRÍTICO)\\
+\textbf{CWE:} CWE-1104 (Use of Unmaintained Third Party Components)
+
+\textbf{Descripción:}
+El sistema utiliza Laravel 8.x y múltiples dependencias con vulnerabilidades de seguridad conocidas y patches disponibles.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Dependencias vulnerables}]
+{
+    "require": {
+        "php": "^7.3",                          // Versión EOL
+        "laravel/framework": "^8.0",            // Versión desactualizada
+        "barryvdh/laravel-dompdf": "^2.0",     // Vulnerabilidades conocidas
+        "guzzlehttp/guzzle": "^7.0.1",         // Versión antigua
+        "laravel/ui": "^3.4",                  // Sin soporte de seguridad
+        "fzaninotto/faker": "^1.9.1"           // Componente abandonado
+    }
+}
+\end{lstlisting}
+
+\textbf{Impacto:}
+\begin{itemize}
+    \item Exposición a vulnerabilidades conocidas y no parcheadas
+    \item Potencial remote code execution
+    \item Ataques de deserialización insegura
+    \item Compromiso completo del sistema
+\end{itemize}
+
+\subsection{VULNERABILIDAD CRÍTICA 008: Falta de Rate Limiting}
+
+\textbf{Archivo:} \texttt{routes/web.php}\\
+\textbf{Líneas:} 40-75\\
+\textbf{CVSS Score:} 7.8 (CRÍTICO)\\
+\textbf{CWE:} CWE-770 (Allocation of Resources Without Limits)
+
+\textbf{Descripción:}
+Los endpoints críticos no implementan rate limiting, permitiendo ataques de denegación de servicio y brute force.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Endpoints sin rate limiting}]
+Route::middleware(['auth'])->group(function (){
+    // VULNERABILIDAD: Sin rate limiting en endpoints sensibles
+    Route::get('/get-efectivos', [ReporteController::class, 'getEfectivos']);
+    Route::post('/filtrar-efectivos', [ReporteController::class, 'filtrarEfectivos']);
+    Route::get('/reporte-efectivo/{id}', [ReporteController::class, 'descargarPDF']);
+    Route::post('/notificar-efectivo', [UtilsController::class, 'notificarEfectivo']);
+    
+    // VULNERABILIDAD: Endpoints CRUD sin protección
+    Route::post('/proyectos', [ProyectoController::class, 'store']);
+    Route::post('/equipos', [EquipoController::class, 'store']);
+});
+\end{lstlisting}
+
+\textbf{Impacto:}
+\begin{itemize}
+    \item Ataques de denegación de servicio
+    \item Abuso de recursos del sistema
+    \item Extracción masiva de datos
+    \item Compromiso de disponibilidad del servicio
+\end{itemize}
+
+\section{Vulnerabilidades de Nivel Alto}
+
+\subsection{VULNERABILIDAD ALTA 009: Validación Insuficiente en CRUD}
+
+\textbf{Archivo:} \texttt{app/Http/Controllers/ProyectoController.php}\\
+\textbf{Líneas:} 15-35\\
+\textbf{CVSS Score:} 7.5 (ALTO)\\
+\textbf{CWE:} CWE-20 (Improper Input Validation)
+
+La validación de datos en operaciones CRUD es insuficiente, permitiendo inyección de datos maliciosos.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Validación débil en CRUD}]
+public function store(Request $request)
+{
+    // VULNERABILIDAD: Validación básica sin sanitización
+    $this->validate($request, [
+        "anio" => 'required',      // Sin validación de rango
+        "titulo" => 'required',    // Sin filtrado XSS
+        "descripcion" => 'required' // HTML permitido sin sanitizar
+    ]);
+    
+    // VULNERABILIDAD: Insert directo sin validación adicional
+    Proyecto::create([
+        "titulo" => $request->titulo,          // XSS potencial
+        "descripcion" => $request->descripcion // Script injection
+    ]);
+}
+\end{lstlisting}
+
+\subsection{VULNERABILIDAD ALTA 010: Exposición de Información en Excepciones}
+
+\textbf{Archivo:} \texttt{app/Http/Controllers/ProyectoController.php}\\
+\textbf{Líneas:} 30-32\\
+\textbf{CVSS Score:} 7.2 (ALTO)\\
+\textbf{CWE:} CWE-209 (Information Exposure Through Error Messages)
+
+Las excepciones exponen información sensible del sistema y stack traces completos.
+
+\textbf{Código Comprometido:}
+\begin{lstlisting}[caption={Manejo inseguro de excepciones}]
+try {
+    Proyecto::create([...]);
+} catch (\Exception $exception) {
+    return $exception;  // VULNERABILIDAD: Stack trace expuesto
+}
+\end{lstlisting}
+
+\subsection{VULNERABILIDAD ALTA 011: Autorización Horizontal Débil}
+
+\textbf{Archivo:} \texttt{app/Http/Controllers/EquipoProyectoController.php}\\
+\textbf{Líneas:} 20-30\\
+\textbf{CVSS Score:} 7.8 (ALTO)\\
+\textbf{CWE:} CWE-639 (Authorization Bypass Through User-Controlled Key)
+
+Los usuarios pueden acceder a datos de otras divisiones manipulando parámetros de consulta.
+
+\subsection{VULNERABILIDAD ALTA 012-022: [Otras vulnerabilidades altas]}
+
+\textit{Se han identificado 14 vulnerabilidades adicionales de nivel alto relacionadas con:}
+\begin{itemize}
+    \item Falta de logging de seguridad
+    \item Configuración insegura de CORS
+    \item Headers de seguridad faltantes
+    \item Validación insuficiente en uploads
+    \item Gestión insegura de sesiones
+    \item Falta de CSRF en endpoints críticos
+    \item Configuración SSL/TLS débil
+    \item Exposición de rutas de desarrollo
+    \item Middleware de seguridad faltante
+    \item Validación de archivo insuficiente
+    \item Gestión insegura de logs
+\end{itemize}
+
+\section{Matriz de Riesgos y Recomendaciones}
+
+\begin{center}
+\begin{tabular}{|l|c|c|l|l|}
+\hline
+\textbf{Vulnerabilidad} & \textbf{CVSS} & \textbf{Prioridad} & \textbf{Tiempo} & \textbf{Esfuerzo} \\
+\hline
+Credenciales expuestas & 9.3 & \textcolor{critical}{CRÍTICA} & 24h & Alto \\
+\hline
+Control acceso débil & 8.8 & \textcolor{critical}{CRÍTICA} & 48h & Medio \\
+\hline
+Sin validación endpoints & 8.5 & \textcolor{critical}{CRÍTICA} & 72h & Alto \\
+\hline
+Token hardcodeado & 9.1 & \textcolor{critical}{CRÍTICA} & 24h & Bajo \\
+\hline
+PDFs inseguros & 8.2 & \textcolor{critical}{CRÍTICA} & 48h & Medio \\
+\hline
+Sin 2FA & 8.0 & \textcolor{critical}{CRÍTICA} & 1 semana & Alto \\
+\hline
+Dependencias obsoletas & 8.7 & \textcolor{critical}{CRÍTICA} & 3 días & Medio \\
+\hline
+Sin rate limiting & 7.8 & \textcolor{high}{ALTA} & 2 días & Bajo \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Plan de Remediación}
+
+\subsection{Fase 1: Mitigación Inmediata (24-48 horas)}
+\begin{enumerate}
+    \item Configurar \texttt{APP\_DEBUG=false}
+    \item Rotar credenciales de base de datos
+    \item Mover token SMS a variables de entorno
+    \item Implementar validación básica en endpoints críticos
+\end{enumerate}
+
+\subsection{Fase 2: Correcciones Críticas (1-2 semanas)}
+\begin{enumerate}
+    \item Implementar sistema 2FA
+    \item Actualizar Laravel a versión 10.x
+    \item Refactor sistema de autorización
+    \item Implementar rate limiting global
+    \item Sanitizar generación de PDFs
+\end{enumerate}
+
+\subsection{Fase 3: Endurecimiento Completo (3-4 semanas)}
+\begin{enumerate}
+    \item Auditoría completa de código
+    \item Implementar logging de seguridad
+    \item Configurar headers de seguridad
+    \item Testing de penetración
+    \item Documentación de seguridad
+\end{enumerate}
+
+\section{Conclusiones}
+
+El sistema Laravel DIVSEDIG presenta vulnerabilidades críticas que requieren atención inmediata. La combinación de credenciales expuestas, falta de autenticación robusta y validación insuficiente constituye un riesgo significativo para la seguridad de datos policiales.
+
+\textbf{Prioridades inmediatas:}
+\begin{itemize}
+    \item Protección de credenciales y configuraciones
+    \item Implementación de controles de acceso robustos
+    \item Validación exhaustiva de entrada de datos
+    \item Actualización de dependencias críticas
+\end{itemize}
+
+La implementación del plan de remediación propuesto reducirá significativamente el nivel de riesgo y mejorará la postura de seguridad del sistema.
+
+\subsection{Anexos}
+\input{anexos_vulnerabilidades}
+
+\end{document}

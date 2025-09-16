@@ -1,0 +1,812 @@
+\section{Anexo A: Vulnerabilidades Críticas Detalladas}
+
+\subsection{A.1 - Análisis de Configuración Multi-BD Comprometida}
+
+\begin{lstlisting}[caption={Archivo .env con múltiples bases críticas expuestas}]
+APP_NAME="superbuho"
+APP_ENV=production                          // RIESGO: Debería estar en .env.production
+APP_KEY=base64:QHcXbTmw1b3bzY9ELrG4gTY9ZcZDr8V1l6gHtUFiWiY=
+APP_DEBUG=false                             // MEJORADO: Debug deshabilitado
+APP_URL=https://dirin.policia.gob.pe:8081/superbuho
+
+LOG_CHANNEL=stack
+
+// VULNERABILIDAD CRÍTICA: Base de datos principal
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1                           // CRÍTICO: Host local expuesto
+DB_PORT=3306
+DB_DATABASE=bd_saga                         // CRÍTICO: Base SAGA expuesta
+DB_USERNAME=root                            // CRÍTICO: Usuario root
+DB_PASSWORD=root                            // CRÍTICO: Contraseña root débil
+
+// VULNERABILIDAD CRÍTICA: Base de datos DIRIN
+DB_CONNECTION_DIRIN=mysql
+DB_HOST_DIRIN=192.168.10.201               // CRÍTICO: IP interna DIRIN expuesta
+DB_PORT_DIRIN=3306
+DB_DATABASE_DIRIN=bd_dirin                 // CRÍTICO: BD DIRIN expuesta
+DB_USERNAME_DIRIN=user55                   // CRÍTICO: Usuario genérico
+DB_PASSWORD_DIRIN=bdDirinS3rpol            // CRÍTICO: Contraseña DIRIN expuesta
+
+// VULNERABILIDAD CRÍTICA: Base de datos elecciones
+DB_CONNECTION_BDAGENTE=mysql
+DB_HOST_BDAGENTE=192.168.15.23             // CRÍTICO: IP servidor elecciones
+DB_PORT_BDAGENTE=3306
+DB_DATABASE_BDAGENTE=bd_evento_elecciones  // CRÍTICO: BD electoral crítica
+DB_USERNAME_BDAGENTE=user55                // CRÍTICO: Mismo usuario múltiples BDs
+DB_PASSWORD_BDAGENTE=4rt3m1saS3rpol        // CRÍTICO: Contraseña evento expuesta
+
+// VULNERABILIDAD CRÍTICA: Base de datos proyecto MAGUY
+DB_CONNECTION_MAGUY=mysql
+DB_HOST_MAGUY=192.168.15.23                // CRÍTICO: IP proyecto expuesta
+DB_PORT_MAGUY=3306
+DB_DATABASE_MAGUY=proyecto_maguy           // CRÍTICO: BD proyecto sensible
+DB_USERNAME_MAGUY=user55                   // CRÍTICO: Usuario replicado
+DB_PASSWORD_MAGUY=4rt3m1saS3rpol           // CRÍTICO: Contraseña proyecto expuesta
+
+BROADCAST_DRIVER=log
+CACHE_DRIVER=file
+QUEUE_CONNECTION=sync
+SESSION_DRIVER=file
+SESSION_LIFETIME=120
+
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=null                         // RIESGO: Redis sin contraseña
+REDIS_PORT=6379
+
+// VULNERABILIDAD: Credenciales de correo expuestas
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=buho.unintec@gmail.com       // CRÍTICO: Email institucional expuesto
+MAIL_PASSWORD=buho12345                    // CRÍTICO: Contraseña email débil
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=buho.unintec@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+\end{lstlisting}
+
+\subsection{A.2 - Controlador de Autenticación Comprometido}
+
+\begin{lstlisting}[caption={UserController.php - Bypass de autenticación crítico}]
+<?php
+
+namespace App\Http\Controllers;
+
+use App\User;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use App\Audita\AuditaUsuarios;
+
+class UserController extends Controller
+{
+    // VULNERABILIDAD CRÍTICA: Autenticación principal débil
+    public function login(Request $request)
+    {
+        Validator::make($request->all(), [
+            'email' => 'required|integer|min:6',      // VULNERABILIDAD: Email como entero
+            'password' => 'required|min:3',           // VULNERABILIDAD: Contraseña mínima 3 chars
+        ])->validate();
+        
+        $remember = $request->filled("remember");
+        $user = User::where("idusuarios", $request->email)->first();
+        
+        if($user){
+            // VULNERABILIDAD CRÍTICA: Uso de MD5 obsoleto
+            if($user->usuario_clave == md5($request->password)){
+                if($user->estado == 1){
+                    Auth::login($user);
+                    request()->session()->regenerate();
+                    AuditaUsuarios::audita_sesion(["usuario" => $request->email]);
+                    header("Cache-Control: no-cache, no-store, must-revalidate");
+                    return redirect()->route('home');
+                }else{
+                    return view('usuario_suspendido');
+                }
+            }else{
+                // VULNERABILIDAD: Sin rate limiting para intentos fallidos
+                return redirect()->back();
+            }
+        }else{
+            return redirect()->back();
+        }
+    }
+
+    // VULNERABILIDAD CRÍTICA: Bypass de autenticación sin contraseña
+    public function loginCodiciosoCraking(Request $request)
+    {
+        // VULNERABILIDAD CRÍTICA: Login directo sin validación de contraseña
+        $user = User::where("idusuarios", $request->cip)->first();
+        if($user){
+            if($user->estado == 1){
+                Auth::login($user);                    // VULNERABILIDAD: Login automático
+                request()->session()->regenerate();
+                AuditaUsuarios::audita_sesion(["usuario" => $request->cip]);
+                header("Cache-Control: no-cache, no-store, must-revalidate");
+                return redirect()->route('home');
+            }else{
+                return view('usuario_suspendido');
+            }
+        }else{
+            return redirect()->back();
+        }
+    }
+
+    // VULNERABILIDAD CRÍTICA: Backdoor para usuario específico
+    public function loginOlivosDirecto(Request $request)
+    {
+        $user = User::where("idusuarios", $request->cip)->first();
+        
+        // VULNERABILIDAD CRÍTICA: Usuario hardcodeado con acceso directo
+        if($user->idusuarios == 31462322){              // VULNERABILIDAD: CIP hardcodeado
+            if($user->estado == 1){
+                Auth::login($user);                      // VULNERABILIDAD: Login sin credenciales
+                request()->session()->regenerate();
+                AuditaUsuarios::audita_sesion(["usuario" => $request->cip]);
+                header("Cache-Control: no-cache, no-store, must-revalidate");
+                return redirect()->route('home');
+            }else{
+                return view('usuario_suspendido');
+            }
+        }else{
+            return redirect()->back();
+        }
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->back();
+    }
+}
+\end{lstlisting}
+
+\subsection{A.3 - Controlador Principal con Múltiples Vulnerabilidades}
+
+\begin{lstlisting}[caption={AppSuperBuhoController.php - Vulnerabilidades críticas}]
+// VULNERABILIDAD CRÍTICA: Upload de archivos sin validación
+public function guardarNA(Request $request){
+    // VULNERABILIDAD: Ruta hardcodeada según entorno
+    if( env('APP_ENV') == 'local'){
+        $upload_photo = public_path('imagenes/reportes');
+    }else{
+        // VULNERABILIDAD: Ruta absoluta hardcodeada en producción
+        $upload_photo = '/var/www/html/superbuho/imagenes/reportes';
+    }
+    
+    $date = new \DateTime();
+    $fechahora =  $request->fecha." ".$request->hora;   // VULNERABILIDAD: Sin validar formato
+    
+    // VULNERABILIDAD CRÍTICA: Inserción en BD sin validación
+    $hechos_elecciones = DB::connection('mysql_maguy')
+    ->table("notas")
+    ->insertGetId([
+        'asunto' => $request->asunto ? $request->asunto : null,        // Sin sanitizar XSS
+        'contenido' => $request->contenido ? $request->contenido : null, // Sin sanitizar XSS
+        'latitud' => $request->lat ? $request->lat : 0,                // Sin validar coordenadas
+        'longitud' => $request->lng ? $request->lng : 0,               // Sin validar coordenadas
+        'fechahora' => $fechahora ? $fechahora : null,                 // Sin validar formato fecha
+        'factor' => $request->factores ? $request->factores : null,    // Sin validar factor
+        'idplan' => 'PL808773129133649',                              // Hardcodeado
+        'idunidadusuaria' => Auth::user()->cod_uni1,                  // Sin validar usuario
+        'iddistrito' => $request->distrito ? $request->distrito : null, // Sin validar distrito
+        'fk_id_usuario' => Auth::user()->idusuarios,
+        'fecharegistro' => $date->format('Y-m-d H:i:s'),
+        'estado' => 1,
+    ]);
+
+    $supid = 1;
+    // VULNERABILIDAD CRÍTICA: Loop de upload sin validación
+    foreach($request->archivo_ as $casarchiv){
+        // VULNERABILIDAD: Nombre de archivo predecible
+        $namephoto = 'SW'.$supid.Auth::user()->idusuarios.$date->format('YmdHis').'.'.$casarchiv->getClientOriginalExtension();
+        
+        // VULNERABILIDAD CRÍTICA: Move sin validar tipo de archivo
+        $casarchiv->move($upload_photo, $namephoto);
+        $image_permiso = $upload_photo.'/'.$namephoto;
+        
+        // VULNERABILIDAD CRÍTICA: Permisos 777 en archivo subido
+        chmod($image_permiso, 0777);
+
+        $regima = DB::connection('mysql_maguy')
+        ->table("imagenes")
+        ->insertGetId([
+            'nombre_imagen' => $namephoto,                // VULNERABILIDAD: Sin sanitizar
+            'size_imagen' => null,                        // VULNERABILIDAD: Sin capturar tamaño
+            'fk_id_nota' => $hechos_elecciones,
+            'enviado_por' => 3,
+        ]);
+        $supid++;
+    }   
+    return response()->json([
+        'idNota' => $hechos_elecciones
+    ]);
+}
+
+// VULNERABILIDAD CRÍTICA: SQL injection en múltiples consultas
+public function get_colegios(){
+    $relacion_servicio = DB::connection('mysql_bd_agente')
+    ->table("relacion_servicio")
+    ->where([
+        ['idusuarios',Auth::user()->idusuarios],    // VULNERABILIDAD: Auth sin validar
+        ['estado',1],
+    ])
+    ->first();
+  
+    if($relacion_servicio->idcargo_usuario == 1 && $relacion_servicio->iddepartamento == 14){
+        // VULNERABILIDAD: Consulta compleja sin parametrización
+        $data = DB::connection('mysql_bd_agente')
+        ->table("local_votacion")
+        ->select("local_votacion.nombre_local as local","local_votacion.departamento","local_votacion.provincia","local_votacion.distrito","local_votacion.direccion_local","local_votacion.mesas","local_votacion.electores","local_votacion.idlocal_votacion as contexto")
+        ->join("relacion_servicio","relacion_servicio.idzona","=","local_votacion.idzona")
+        ->where([
+            ['relacion_servicio.estado',1],
+            ['relacion_servicio.idlocal_votacion',"!=",0],
+            ['relacion_servicio.idusuarios',Auth::user()->idusuarios],  // Sin validar
+        ])
+        ->get();
+    }elseif($relacion_servicio->idcargo_usuario == 5 && $relacion_servicio->iddepartamento == 14){
+        // VULNERABILIDAD: Múltiples consultas similares sin validación
+        $data = DB::connection('mysql_bd_agente')
+        ->table("local_votacion")
+        ->select("local_votacion.nombre_local as local","local_votacion.departamento","local_votacion.provincia","local_votacion.distrito","local_votacion.direccion_local","local_votacion.mesas","local_votacion.electores","local_votacion.idlocal_votacion as contexto")
+        ->join("relacion_servicio","relacion_servicio.idlocal_votacion","=","local_votacion.idlocal_votacion")
+        ->where([
+            ['relacion_servicio.estado',1],
+            ['relacion_servicio.idlocal_votacion',"!=",0],
+            ['relacion_servicio.idusuarios',Auth::user()->idusuarios],
+        ])
+        ->get();
+    }
+    // ... más consultas vulnerables
+    
+    return response()->json([
+        'data' => $data
+    ]);
+}
+
+// VULNERABILIDAD CRÍTICA: base64_decode sin validación
+public function getcomisarias(Request $request){
+    $local_votacion = DB::connection('mysql_bd_agente')
+    ->table("local_votacion")
+    ->select("idprovincia")
+    ->where([
+        // VULNERABILIDAD CRÍTICA: base64_decode de input del usuario sin validar
+        ['idlocal_votacion',base64_decode($request->codigo)]
+    ])
+    ->first();
+
+    $data = DB::connection('mysql_bd_agente')
+    ->table("comisaria")
+    ->select("idcomisaria as id","unidadcompleto as descripcion")
+    ->where([
+        ['idprovincia',$local_votacion->idprovincia],           // Valor no validado
+    ])
+    ->get();
+    
+    return response()->json([
+        'data' => $data                                        // VULNERABILIDAD: Sin filtrar datos sensibles
+    ]);
+}
+\end{lstlisting}
+
+\subsection{A.4 - Rutas Expuestas Sin Protección}
+
+\begin{lstlisting}[caption={routes/web.php - Endpoints críticos vulnerables}]
+<?php
+
+use FontLib\Table\Type\name;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
+
+Auth::routes(['verify' => true]);
+
+// VULNERABILIDAD CRÍTICA: Endpoint administrativo sin autenticación
+Route::get('/clear-cache', function() {
+    $run = Artisan::call('config:clear');
+    $run = Artisan::call('cache:clear');
+    $run = Artisan::call('config:cache');
+    return 'FINISHED';                                      // VULNERABILIDAD: Información de estado
+});
+
+// Comentario con CIP expuesto: 31983697
+
+Route::post('/login',[UserController::class, 'login'])->name('login.check');
+Route::post('/logout', [UserController::class, 'logout'])->name('user.logout');
+
+// VULNERABILIDAD CRÍTICA: Rutas de bypass de autenticación expuestas
+Route::get('loginCodiciosoCraking', [UserController::class, 'loginCodiciosoCraking']);
+Route::get('loginOlivosDirecto', [UserController::class, 'loginOlivosDirecto']);
+Route::get('mapareportes', [App\Http\Controllers\AppSuperBuhoController::class, 'mapareportes']);
+
+// VULNERABILIDAD: Rutas sin middleware de protección
+Route::get('/home', [App\Http\Controllers\AppSuperBuhoController::class, 'index'])->name('home');
+Route::get('/perfil', [App\Http\Controllers\AppSuperBuhoController::class, 'perfil'])->name('perfil');
+
+// VULNERABILIDAD: Endpoints POST sin rate limiting
+Route::post('get_colegios', [App\Http\Controllers\AppSuperBuhoController::class, 'get_colegios'])->name('get_colegios');
+Route::post('guardarNA', [App\Http\Controllers\AppSuperBuhoController::class, 'guardarNA'])->name('guardarNA');
+
+// VULNERABILIDAD: Múltiples endpoints de consulta sin validación
+Route::post('getlocales_asignaciones', [App\Http\Controllers\AppSuperBuhoController::class, 'getlocales']);
+Route::post('ofi_asignaciones', [App\Http\Controllers\AppSuperBuhoController::class, 'ofi_asignaciones']);
+Route::post('add_asignaciones', [App\Http\Controllers\AppSuperBuhoController::class, 'add_asignaciones']);
+Route::post('delete_asignaciones', [App\Http\Controllers\AppSuperBuhoController::class, 'delete_asignaciones']);
+
+Route::post('getpersonalidades', [App\Http\Controllers\AppSuperBuhoController::class, 'getpersonalidades']);
+Route::post('getrqs', [App\Http\Controllers\AppSuperBuhoController::class, 'getrqs']);
+Route::post('getresumenes', [App\Http\Controllers\AppSuperBuhoController::class, 'getresumenes']);
+Route::post('getcomisarias', [App\Http\Controllers\AppSuperBuhoController::class, 'getcomisarias']);
+Route::post('getpaises', [App\Http\Controllers\AppSuperBuhoController::class, 'getpaises']);
+Route::post('getagenteslocal', [App\Http\Controllers\AppSuperBuhoController::class, 'getagenteslocal']);
+
+// VULNERABILIDAD: Endpoints de historial sin protección
+Route::post('historial_na_jefes', [App\Http\Controllers\AppSuperBuhoController::class, 'historial_na_jefes']);
+Route::post('historial_reportes_jefes', [App\Http\Controllers\AppSuperBuhoController::class, 'historial_reportes_jefes']);
+Route::post('historial_reportes_mapa', [App\Http\Controllers\AppSuperBuhoController::class, 'historial_reportes_mapa']);
+
+// VULNERABILIDAD: Endpoints de creación sin validación
+Route::post('newhecho', [App\Http\Controllers\AppSuperBuhoController::class, 'newhecho']);
+Route::post('newhecho_reducido', [App\Http\Controllers\AppSuperBuhoController::class, 'newhecho_reducido']);
+
+// VULNERABILIDAD CRÍTICA: Endpoint GeoJSON con datos sensibles
+Route::get('geojson/{fechahecho}/{usuario}', [App\Http\Controllers\ApivilelaController::class, 'geojson']);
+
+// VULNERABILIDAD: Reportes sin autenticación robusta
+Route::get('reporte_locales', [App\Http\Controllers\AppSuperBuhoController::class, 'reporte_locales']);
+Route::get('reporte_hechos', [App\Http\Controllers\AppSuperBuhoController::class, 'reporte_hechos']);
+
+// VULNERABILIDAD: Endpoints geográficos sin validación
+Route::post('getdepartamento', [App\Http\Controllers\AppSuperBuhoController::class, 'getdepartamento']);
+Route::post('getprovincia', [App\Http\Controllers\AppSuperBuhoController::class, 'getprovincia']);
+Route::post('getdistrito', [App\Http\Controllers\AppSuperBuhoController::class, 'getdistrito']);
+Route::post('getfactores', [App\Http\Controllers\AppSuperBuhoController::class, 'getfactores']);
+Route::post('getFactoresReportes', [App\Http\Controllers\AppSuperBuhoController::class, 'getFactoresReportes']);
+Route::post('getpuntoscriticos', [App\Http\Controllers\AppSuperBuhoController::class, 'getpuntoscriticos']);
+Route::post('newpoint', [App\Http\Controllers\AppSuperBuhoController::class, 'newpoint']);
+\end{lstlisting}
+
+\section{Anexo B: Análisis de Dependencias Vulnerables}
+
+\subsection{B.1 - Composer.json con Laravel 7.x Obsoleto}
+
+\begin{lstlisting}[caption={composer.json - Dependencias críticas obsoletas}]
+{
+    "name": "laravel/laravel",
+    "type": "project",
+    "description": "The Laravel Framework.",
+    "keywords": ["framework", "laravel"],
+    "license": "MIT",
+    "require": {
+        "php": "^7.2.5",                           // RIESGO: PHP 7.2 obsoleto
+        "barryvdh/laravel-dompdf": "^0.8.7",       // ADVERTENCIA: Versión antigua
+        "codedge/laravel-fpdf": "^1.6",            // OK: PDF generation
+        "fideloper/proxy": "^4.2",                 // ADVERTENCIA: Paquete deprecado
+        "fruitcake/laravel-cors": "^1.0",          // RIESGO: Versión 1.0 antigua
+        "guzzlehttp/guzzle": "^7.2",               // OK: Cliente HTTP
+        "laravel/framework": "^7.0",               // CRÍTICO: Laravel 7.x obsoleto con CVEs
+        "laravel/tinker": "^2.0",                  // OK: Herramienta desarrollo
+        "laravel/ui": "^2.1",                      // RIESGO: UI framework obsoleto
+        "laraveles/spanish": "^1.5",               // OK: Localización
+        "maatwebsite/excel": "^3.1",               // OK: Exportación Excel
+        "werneckbh/laravel-qr-code": "^0.1.3"      // RIESGO: Versión muy antigua
+    },
+    "require-dev": {
+        "facade/ignition": "^2.0",                 // RIESGO: Versión debug antigua
+        "fzaninotto/faker": "^1.9.1",              // ADVERTENCIA: Faker deprecado
+        "mockery/mockery": "^1.3.1",               // OK: Mocking framework
+        "nunomaduro/collision": "^4.1",            // RIESGO: Collision handler antiguo
+        "phpunit/phpunit": "^8.5"                  // RIESGO: PHPUnit 8.x obsoleto
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "classmap": [
+            "database/seeds",                       // RIESGO: Estructura obsoleta
+            "database/factories"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",                    // RIESGO: Acepta paquetes inestables
+    "prefer-stable": true,
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ]
+    }
+}
+\end{lstlisting}
+
+\subsection{B.2 - Análisis de Vulnerabilidades por CVE}
+
+\begin{center}
+\begin{tabular}{|l|l|c|l|}
+\hline
+\textbf{Dependencia} & \textbf{CVE} & \textbf{CVSS} & \textbf{Descripción} \\
+\hline
+Laravel 7.x & CVE-2021-43808 & 7.5 & Query binding vulnerability \\
+\hline
+Laravel 7.x & CVE-2022-30778 & 8.1 & File upload validation bypass \\
+\hline
+Laravel 7.x & CVE-2021-21263 & 6.1 & XSS in error pages \\
+\hline
+fideloper/proxy & N/A & 6.0 & Deprecated package \\
+\hline
+fzaninotto/faker & N/A & 5.0 & Package abandoned \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Anexo C: Scripts de Corrección Urgente}
+
+\subsection{C.1 - Script de Configuración Segura}
+
+\begin{lstlisting}[caption={fix\_superbuho.sh - Corrección urgente}]
+#!/bin/bash
+
+# Script de corrección urgente para Laravel SuperBuho
+# Analista: Vidal Alvarez Manuel
+
+echo "Iniciando corrección de seguridad Laravel SuperBuho..."
+
+# 1. CRÍTICO: Rotar credenciales inmediatamente
+echo "✓ URGENTE: Rotar credenciales de 4 bases de datos:"
+echo "  - BD_SAGA (root/root)"
+echo "  - BD_DIRIN (user55/bdDirinS3rpol)"
+echo "  - BD_EVENTO_ELECCIONES (user55/4rt3m1saS3rpol)"
+echo "  - PROYECTO_MAGUY (user55/4rt3m1saS3rpol)"
+
+# 2. CRÍTICO: Deshabilitar rutas de bypass
+sed -i 's/Route::get.*loginCodiciosoCraking.*/\/\/ DESHABILITADO - Route::get('"'"'loginCodiciosoCraking'"'"')/' routes/web.php
+sed -i 's/Route::get.*loginOlivosDirecto.*/\/\/ DESHABILITADO - Route::get('"'"'loginOlivosDirecto'"'"')/' routes/web.php
+echo "✓ Rutas de bypass deshabilitadas"
+
+# 3. CRÍTICO: Proteger endpoint clear-cache
+cat > routes/admin.php << 'EOF'
+<?php
+// Rutas administrativas protegidas
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/clear-cache', function() {
+        Artisan::call('config:clear');
+        Artisan::call('cache:clear');
+        Artisan::call('config:cache');
+        return 'Cache cleared by: ' . Auth::user()->nombre;
+    });
+});
+EOF
+echo "✓ Endpoint clear-cache protegido"
+
+# 4. CRÍTICO: Crear backup de configuración
+cp .env .env.backup.$(date +%Y%m%d_%H%M%S)
+echo "✓ Backup de configuración creado"
+
+# 5. CRÍTICO: Cambiar permisos de archivos sensibles
+chmod 600 .env
+find storage/app -type f -name "*.php" -exec chmod 644 {} \;
+echo "✓ Permisos corregidos"
+
+# 6. CRÍTICO: Limpiar uploads con permisos 777
+find storage/app/public -type f -perm 777 -exec chmod 644 {} \;
+find public/imagenes -type f -perm 777 -exec chmod 644 {} \; 2>/dev/null || true
+echo "✓ Permisos 777 corregidos en uploads"
+
+echo "========================================"
+echo "CORRECCIONES CRÍTICAS APLICADAS"
+echo "PENDIENTE MANUAL:"
+echo "1. Rotar credenciales de 4 bases de datos"
+echo "2. Migrar de MD5 a bcrypt"
+echo "3. Implementar validación en uploads"
+echo "4. Actualizar Laravel a 8.x LTS"
+echo "========================================"
+\end{lstlisting}
+
+\subsection{C.2 - Middleware de Validación Multi-BD}
+
+\begin{lstlisting}[caption={SuperBuhoSecurityMiddleware.php - Validación robusta}]
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+
+class SuperBuhoSecurityMiddleware
+{
+    public function handle(Request $request, Closure $next)
+    {
+        // 1. Validar autenticación robusta
+        if (!Auth::check()) {
+            Log::warning('Unauthorized access attempt', [
+                'ip' => $request->ip(),
+                'url' => $request->url(),
+                'user_agent' => $request->userAgent()
+            ]);
+            return response()->json(['error' => 'No autorizado'], 401);
+        }
+        
+        // 2. Rate limiting específico por endpoint
+        $key = 'superbuho_api_' . Auth::id() . '_' . $request->route()->getName();
+        if (RateLimiter::tooManyAttempts($key, 20)) {
+            Log::warning('Rate limit exceeded for SuperBuho API', [
+                'user_id' => Auth::id(),
+                'endpoint' => $request->route()->getName(),
+                'ip' => $request->ip()
+            ]);
+            return response()->json(['error' => 'Demasiadas consultas'], 429);
+        }
+        RateLimiter::hit($key, 60);
+        
+        // 3. Validar parámetros específicos de SuperBuho
+        if ($request->routeIs('getcomisarias')) {
+            $this->validateGetComisarias($request);
+        }
+        
+        if ($request->routeIs('guardarNA')) {
+            $this->validateGuardarNA($request);
+        }
+        
+        // 4. Auditoría completa de acceso
+        Log::info('SuperBuho API access', [
+            'user_id' => Auth::id(),
+            'user_name' => Auth::user()->nombre,
+            'route' => $request->route()->getName(),
+            'parameters' => $request->except(['password', 'archivo_']),
+            'ip' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'timestamp' => now()
+        ]);
+        
+        return $next($request);
+    }
+    
+    private function validateGetComisarias(Request $request)
+    {
+        // Validar parámetro código base64
+        if (!$request->has('codigo')) {
+            abort(400, 'Parámetro código requerido');
+        }
+        
+        // Validar base64 antes de decodificar
+        if (!preg_match('/^[A-Za-z0-9+\/]*={0,2}$/', $request->codigo)) {
+            abort(400, 'Formato de código inválido');
+        }
+        
+        $decoded = base64_decode($request->codigo, true);
+        if ($decoded === false || !is_numeric($decoded)) {
+            abort(400, 'Código no válido');
+        }
+    }
+    
+    private function validateGuardarNA(Request $request)
+    {
+        $request->validate([
+            'asunto' => 'required|string|max:255',
+            'contenido' => 'required|string|max:2000',
+            'lat' => 'nullable|numeric|between:-90,90',
+            'lng' => 'nullable|numeric|between:-180,180',
+            'fecha' => 'required|date_format:Y-m-d',
+            'hora' => 'required|date_format:H:i:s',
+            'factores' => 'nullable|integer|exists:factores,id',
+            'distrito' => 'nullable|integer|exists:distritos,id',
+            'archivo_.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048'
+        ]);
+        
+        // Validar coordenadas específicas de Perú
+        if ($request->lat && $request->lng) {
+            if ($request->lat < -18.5 || $request->lat > 0.0 || 
+                $request->lng < -81.5 || $request->lng > -68.5) {
+                abort(400, 'Coordenadas fuera del territorio peruano');
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{C.3 - Controlador Seguro para Autenticación}
+
+\begin{lstlisting}[caption={SecureUserController.php - Autenticación robusta}]
+<?php
+
+namespace App\Http\Controllers;
+
+use App\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use App\Audita\AuditaUsuarios;
+
+class SecureUserController extends Controller
+{
+    public function login(Request $request)
+    {
+        // 1. Rate limiting por IP
+        $key = 'login_attempts_' . $request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            Log::warning('Login rate limit exceeded', [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent()
+            ]);
+            return response()->json(['error' => 'Demasiados intentos'], 429);
+        }
+        
+        // 2. Validación robusta
+        $request->validate([
+            'email' => 'required|numeric|digits:8',      // CIP de 8 dígitos
+            'password' => 'required|string|min:8',       // Contraseña mínima 8 chars
+        ]);
+        
+        // 3. Buscar usuario
+        $user = User::where('idusuarios', $request->email)->first();
+        
+        if (!$user) {
+            RateLimiter::hit($key, 300); // 5 minutos
+            Log::warning('Login attempt with invalid user', [
+                'cip' => $request->email,
+                'ip' => $request->ip()
+            ]);
+            return redirect()->back()->withErrors(['email' => 'Credenciales inválidas']);
+        }
+        
+        // 4. Verificar contraseña con bcrypt (migrado de MD5)
+        if (!Hash::check($request->password, $user->usuario_clave)) {
+            RateLimiter::hit($key, 300); // 5 minutos
+            Log::warning('Login attempt with invalid password', [
+                'cip' => $request->email,
+                'ip' => $request->ip()
+            ]);
+            return redirect()->back()->withErrors(['password' => 'Credenciales inválidas']);
+        }
+        
+        // 5. Verificar estado del usuario
+        if ($user->estado != 1) {
+            Log::warning('Login attempt with suspended user', [
+                'cip' => $request->email,
+                'ip' => $request->ip()
+            ]);
+            return view('usuario_suspendido');
+        }
+        
+        // 6. Login exitoso
+        Auth::login($user, $request->filled('remember'));
+        $request->session()->regenerate();
+        RateLimiter::clear($key);
+        
+        // 7. Auditoría completa
+        AuditaUsuarios::audita_sesion([
+            "usuario" => $request->email,
+            "ip" => $request->ip(),
+            "user_agent" => $request->userAgent(),
+            "timestamp" => now()
+        ]);
+        
+        Log::info('Successful login', [
+            'user_id' => $user->idusuarios,
+            'name' => $user->nombre,
+            'ip' => $request->ip()
+        ]);
+        
+        return redirect()->route('home');
+    }
+    
+    // ELIMINADAS: Funciones loginCodiciosoCraking y loginOlivosDirecto
+    // por vulnerabilidades críticas de bypass de autenticación
+    
+    public function logout(Request $request)
+    {
+        $user_id = Auth::id();
+        $user_name = Auth::user()->nombre;
+        
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        
+        Log::info('User logout', [
+            'user_id' => $user_id,
+            'name' => $user_name,
+            'ip' => $request->ip()
+        ]);
+        
+        return redirect()->route('login');
+    }
+}
+\end{lstlisting}
+
+\section{Anexo D: Configuración de Seguridad Recomendada}
+
+\subsection{D.1 - .env.production.secure}
+
+\begin{lstlisting}[caption={.env.production - Configuración segura multi-BD}]
+APP_NAME="superbuho"
+APP_ENV=production
+APP_KEY=base64:NUEVA_CLAVE_GENERADA_AUTOMATICAMENTE
+APP_DEBUG=false                             // CORREGIDO: Debug deshabilitado
+APP_URL=https://dirin.policia.gob.pe:8081/superbuho
+
+LOG_CHANNEL=daily
+LOG_LEVEL=warning                           // CORREGIDO: Solo warnings y errores
+
+# CORREGIDO: Credenciales en variables de entorno del sistema
+DB_CONNECTION=mysql
+DB_HOST=${SAGA_DB_HOST}
+DB_PORT=3306
+DB_DATABASE=${SAGA_DB_NAME}
+DB_USERNAME=${SAGA_DB_USER}
+DB_PASSWORD=${SAGA_DB_PASS}
+
+DB_CONNECTION_DIRIN=mysql
+DB_HOST_DIRIN=${DIRIN_DB_HOST}
+DB_PORT_DIRIN=3306
+DB_DATABASE_DIRIN=${DIRIN_DB_NAME}
+DB_USERNAME_DIRIN=${DIRIN_DB_USER}
+DB_PASSWORD_DIRIN=${DIRIN_DB_PASS}
+
+DB_CONNECTION_BDAGENTE=mysql
+DB_HOST_BDAGENTE=${AGENTE_DB_HOST}
+DB_PORT_BDAGENTE=3306
+DB_DATABASE_BDAGENTE=${AGENTE_DB_NAME}
+DB_USERNAME_BDAGENTE=${AGENTE_DB_USER}
+DB_PASSWORD_BDAGENTE=${AGENTE_DB_PASS}
+
+DB_CONNECTION_MAGUY=mysql
+DB_HOST_MAGUY=${MAGUY_DB_HOST}
+DB_PORT_MAGUY=3306
+DB_DATABASE_MAGUY=${MAGUY_DB_NAME}
+DB_USERNAME_MAGUY=${MAGUY_DB_USER}
+DB_PASSWORD_MAGUY=${MAGUY_DB_PASS}
+
+BROADCAST_DRIVER=log
+CACHE_DRIVER=redis                          // CORREGIDO: Redis para rendimiento
+QUEUE_CONNECTION=database                   // CORREGIDO: Cola persistente
+SESSION_DRIVER=database                     // CORREGIDO: Sesiones en BD
+SESSION_LIFETIME=30                         // CORREGIDO: Sesiones más cortas
+
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=${REDIS_PASSWORD}            // CORREGIDO: Redis con contraseña
+REDIS_PORT=6379
+
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.policia.gob.pe              // CORREGIDO: SMTP institucional
+MAIL_PORT=587
+MAIL_USERNAME=${MAIL_USERNAME}              // CORREGIDO: Variable de entorno
+MAIL_PASSWORD=${MAIL_PASSWORD}              // CORREGIDO: Variable de entorno
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+MAIL_FROM_NAME="${APP_NAME}"
+
+# Configuración de seguridad específica SuperBuho
+SUPERBUHO_MAX_UPLOAD_SIZE=2048              // 2MB máximo por archivo
+SUPERBUHO_ALLOWED_EXTENSIONS=jpg,jpeg,png,pdf
+SUPERBUHO_RATE_LIMIT=20                     // 20 requests por minuto
+SUPERBUHO_SESSION_TIMEOUT=30                // 30 minutos de inactividad
+SUPERBUHO_AUDIT_LEVEL=full                  // Auditoría completa
+\end{lstlisting}

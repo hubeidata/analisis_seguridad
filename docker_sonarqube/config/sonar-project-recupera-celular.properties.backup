@@ -1,0 +1,12 @@
+sonar.projectKey=recupera-tu-celular
+sonar.projectName=Recupera Tu Celular Ya
+sonar.projectVersion=1.0
+sonar.sources=/usr/src/code/RecuperaTuCelularYa
+sonar.sourceEncoding=UTF-8
+sonar.language=php
+sonar.php.file.suffixes=.php,.phtml,.inc
+sonar.exclusions=**/vendor/**,**/node_modules/**,**/*.min.js,**/*.min.css
+
+# Configuración del servidor SonarQube
+sonar.host.url=http://sonarqube:9000
+sonar.token=squ_bb568416e0480dda18176606abf2a44371dc4994

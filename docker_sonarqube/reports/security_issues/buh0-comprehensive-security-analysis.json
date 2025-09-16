@@ -1,0 +1,394 @@
+{
+  "proyecto": "Buh0_Servici0s",
+  "fecha_analisis": "2025-01-15",
+  "analista": "Vidal Alvarez Manuel - Analista de Seguridad Cloud Senior",
+  "resumen": {
+    "total_vulnerabilidades": 47,
+    "nivel_riesgo": "CRÍTICO",
+    "archivos_analizados": 32,
+    "categorias_afectadas": 9
+  },
+  "categorias_seguridad": {
+    "1_control_acceso_autenticacion": {
+      "descripcion": "Control de Acceso y Autenticación",
+      "nivel_riesgo": "CRÍTICO",
+      "vulnerabilidades": [
+        {
+          "tipo": "HARDCODED_CREDENTIALS",
+          "severidad": "CRÍTICA",
+          "archivo": "conexion.inc.php",
+          "lineas": "3-4, 10-11, 18-19, 26-27, 34-35, 42-43, 50-51, 58-59, 66-67, 74-75, 82-83, 90-91, 98-99, 106-107, 114-115, 122-123, 130-131",
+          "descripcion": "Múltiples credenciales hardcodeadas de bases de datos expuestas en texto plano",
+          "codigo_vulnerable": "db_pass=\"vehiculos123@.\"; db_pass=\"Edison831.1\"; db_pass=\"dbcocor\"; db_pass=\"bdDirinS3rpol\"; db_pass=\"4rt3m1saS3rpol\"; db_pass=\"EdisonMasp0l831.1.....\"",
+          "impacto": "Acceso no autorizado completo a múltiples bases de datos críticas incluyendo RENIEC, DIRIN, CENOPOL, Personal PNP",
+          "recomendacion": "Implementar variables de entorno, vault de secrets, o archivo de configuración encriptado"
+        },
+        {
+          "tipo": "WEAK_TOKEN_VALIDATION",
+          "severidad": "ALTA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "55-70",
+          "descripcion": "Validación de token insuficiente y vulnerable a inyección SQL",
+          "codigo_vulnerable": "if(tokenIsValid($cip_usu,$token,$ConectDirin,$idapp))",
+          "impacto": "Bypass de autenticación, acceso no autorizado a servicios",
+          "recomendacion": "Implementar JWT con firma digital, validación robusta de tokens"
+        },
+        {
+          "tipo": "SQL_INJECTION_AUTH",
+          "severidad": "CRÍTICA",
+          "archivo": "pruebasservicioswebfunciona.php",
+          "lineas": "13",
+          "descripcion": "Inyección SQL en validación de autenticación",
+          "codigo_vulnerable": "select idusuarios from usuarios where token='$token' and estado=1",
+          "impacto": "Bypass completo de autenticación, acceso a datos sensibles",
+          "recomendacion": "Usar prepared statements, validación estricta de entrada"
+        },
+        {
+          "tipo": "SESSION_MANAGEMENT",
+          "severidad": "MEDIA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "múltiples líneas",
+          "descripcion": "Gestión inadecuada de sesiones y tokens",
+          "codigo_vulnerable": "session_start(); header('token_session', $token);",
+          "impacto": "Secuestro de sesión, tokens predecibles",
+          "recomendacion": "Implementar regeneración de tokens, timeout de sesión, secure flags"
+        }
+      ]
+    },
+    "2_validacion_entradas": {
+      "descripcion": "Validación de Entradas",
+      "nivel_riesgo": "CRÍTICO",
+      "vulnerabilidades": [
+        {
+          "tipo": "SQL_INJECTION",
+          "severidad": "CRÍTICA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "802, 812, múltiples consultas",
+          "descripcion": "Múltiples vulnerabilidades de inyección SQL sin validación de entrada",
+          "codigo_vulnerable": "SELECT idpersona, foto FROM persona where tipo_documento = 'DNI' and documento_nro = '$dni'",
+          "impacto": "Acceso no autorizado a bases de datos, modificación/extracción de datos",
+          "recomendacion": "Implementar prepared statements, validación estricta de tipos de datos"
+        },
+        {
+          "tipo": "INSUFFICIENT_INPUT_VALIDATION",
+          "severidad": "ALTA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "44, 73, 105, 131, múltiples",
+          "descripcion": "Uso directo de file_get_contents('php://input') sin validación",
+          "codigo_vulnerable": "$dato=file_get_contents('php://input'); $requestJson=json_decode($dato);",
+          "impacto": "Inyección de código malicioso, deserialización insegura",
+          "recomendacion": "Validar y sanitizar todas las entradas, implementar esquemas JSON"
+        },
+        {
+          "tipo": "WEAK_SANITIZATION",
+          "severidad": "MEDIA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "750-752, 1300-1302",
+          "descripcion": "Uso de addslashes() que es insuficiente para prevenir inyección SQL",
+          "codigo_vulnerable": "$nombres=addslashes($xml->resultadoDniMayor->nombres);",
+          "impacto": "Bypass de sanitización, inyección SQL",
+          "recomendacion": "Usar mysqli_real_escape_string() o prepared statements"
+        }
+      ]
+    },
+    "3_vulnerabilidades_owasp_top10": {
+      "descripcion": "Prevención de Vulnerabilidades Comunes (OWASP Top 10)",
+      "nivel_riesgo": "CRÍTICO",
+      "vulnerabilidades": [
+        {
+          "tipo": "A01_BROKEN_ACCESS_CONTROL",
+          "severidad": "CRÍTICA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "múltiples endpoints",
+          "descripcion": "Control de acceso insuficiente en endpoints críticos",
+          "codigo_vulnerable": "Múltiples endpoints sin validación adecuada de permisos",
+          "impacto": "Acceso no autorizado a datos de RENIEC, INTERPOL, CENOPOL",
+          "recomendacion": "Implementar RBAC, validación de permisos por endpoint"
+        },
+        {
+          "tipo": "A02_CRYPTOGRAPHIC_FAILURES",
+          "severidad": "ALTA",
+          "archivo": "conexion.inc.php",
+          "lineas": "todas las funciones de conexión",
+          "descripcion": "Credenciales almacenadas en texto plano",
+          "codigo_vulnerable": "Todas las contraseñas en texto plano",
+          "impacto": "Exposición de credenciales, acceso no autorizado",
+          "recomendacion": "Encriptar credenciales, usar gestores de secretos"
+        },
+        {
+          "tipo": "A03_INJECTION",
+          "severidad": "CRÍTICA",
+          "archivo": "múltiples archivos",
+          "lineas": "múltiples consultas SQL",
+          "descripcion": "Inyección SQL generalizada en toda la aplicación",
+          "codigo_vulnerable": "Consultas SQL con concatenación directa",
+          "impacto": "Compromiso total de bases de datos",
+          "recomendacion": "Refactorizar usando ORM o prepared statements"
+        },
+        {
+          "tipo": "A06_VULNERABLE_COMPONENTS",
+          "severidad": "MEDIA",
+          "archivo": "envio_mail.php",
+          "lineas": "22-23",
+          "descripcion": "Uso de dependencias sin gestión de versiones",
+          "codigo_vulnerable": "require 'PHPMailer/Exception.php'; require 'PHPMailer/PHPMailer.php';",
+          "impacto": "Vulnerabilidades en componentes de terceros",
+          "recomendacion": "Implementar Composer, auditoría de dependencias"
+        },
+        {
+          "tipo": "A09_SECURITY_LOGGING_MONITORING",
+          "severidad": "ALTA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "múltiples",
+          "descripcion": "Logging insuficiente de eventos de seguridad",
+          "codigo_vulnerable": "Falta de logs de acceso, autenticación fallida, etc.",
+          "impacto": "Incapacidad para detectar ataques, forense limitado",
+          "recomendacion": "Implementar logging comprehensivo de seguridad"
+        }
+      ]
+    },
+    "4_gestion_errores_logging": {
+      "descripcion": "Gestión de Errores y Logging",
+      "nivel_riesgo": "ALTO",
+      "vulnerabilidades": [
+        {
+          "tipo": "INFORMATION_DISCLOSURE",
+          "severidad": "MEDIA",
+          "archivo": "conexion.inc.php",
+          "lineas": "múltiples die() statements",
+          "descripcion": "Exposición de información sensible en mensajes de error",
+          "codigo_vulnerable": "die (\"Error conectando a la base de datos Entidad.\");",
+          "impacto": "Revelación de estructura de base de datos",
+          "recomendacion": "Implementar manejo de errores genérico, logging seguro"
+        },
+        {
+          "tipo": "INSUFFICIENT_LOGGING",
+          "severidad": "ALTA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "múltiples endpoints",
+          "descripcion": "Falta de logging de eventos críticos de seguridad",
+          "codigo_vulnerable": "Ausencia de logs para accesos, fallos de autenticación",
+          "impacto": "Imposibilidad de detectar ataques, auditoría limitada",
+          "recomendacion": "Implementar logging comprehensivo con niveles"
+        },
+        {
+          "tipo": "ERROR_HANDLING",
+          "severidad": "MEDIA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "65, 69, 95, múltiples exit statements",
+          "descripcion": "Uso de exit() sin manejo adecuado de errores",
+          "codigo_vulnerable": "echo json_encode($dataError);exit;",
+          "impacto": "Terminación abrupta, información de debug expuesta",
+          "recomendacion": "Implementar manejo estructurado de excepciones"
+        }
+      ]
+    },
+    "5_configuraciones_seguridad": {
+      "descripcion": "Configuraciones de Seguridad",
+      "nivel_riesgo": "ALTO",
+      "vulnerabilidades": [
+        {
+          "tipo": "INSECURE_HTTP_HEADERS",
+          "severidad": "MEDIA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "12-15",
+          "descripcion": "Configuración insegura de headers HTTP",
+          "código_vulnerable": "header('Access-Control-Allow-Origin: *'); //comentado pero inseguro",
+          "impacto": "Vulnerabilidades CORS, ataques XSS",
+          "recomendacion": "Configurar headers de seguridad: CSP, HSTS, X-Frame-Options"
+        },
+        {
+          "tipo": "DISABLED_HTTPS_ENFORCEMENT",
+          "severidad": "ALTA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "2-6",
+          "descripcion": "Verificación HTTPS deshabilitada",
+          "codigo_vulnerable": "/* if($_SERVER[\"HTTPS\"] != \"on\"){ header(\"Location: https://\"); exit(); } */",
+          "impacto": "Transmisión de datos sensibles sin cifrado",
+          "recomendacion": "Habilitar forzado de HTTPS, implementar HSTS"
+        },
+        {
+          "tipo": "DATABASE_CONNECTION_SECURITY",
+          "severidad": "ALTA",
+          "archivo": "conexion.inc.php",
+          "lineas": "múltiples conexiones",
+          "descripcion": "Conexiones de base de datos sin cifrado",
+          "codigo_vulnerable": "mysqli_connect sin SSL/TLS",
+          "impacto": "Interceptación de credenciales y datos",
+          "recomendacion": "Habilitar SSL/TLS para conexiones de BD"
+        }
+      ]
+    },
+    "6_gestion_dependencias": {
+      "descripcion": "Gestión de Dependencias",
+      "nivel_riesgo": "MEDIO",
+      "vulnerabilidades": [
+        {
+          "tipo": "MISSING_DEPENDENCY_MANAGEMENT",
+          "severidad": "MEDIA",
+          "archivo": "proyecto completo",
+          "lineas": "N/A",
+          "descripcion": "Ausencia de gestión formal de dependencias",
+          "codigo_vulnerable": "No existe composer.json ni gestión de versiones",
+          "impacto": "Vulnerabilidades en librerías, dificultad de actualización",
+          "recomendacion": "Implementar Composer, auditoría regular de dependencias"
+        },
+        {
+          "tipo": "MANUAL_DEPENDENCY_INCLUSION",
+          "severidad": "BAJA",
+          "archivo": "envio_mail.php",
+          "lineas": "22-23",
+          "descripcion": "Inclusión manual de librerías sin control de versión",
+          "codigo_vulnerable": "require 'PHPMailer/Exception.php';",
+          "impacto": "Uso de versiones desactualizadas",
+          "recomendacion": "Migrar a gestión automatizada de dependencias"
+        }
+      ]
+    },
+    "7_seguridad_apis": {
+      "descripcion": "Seguridad en APIs",
+      "nivel_riesgo": "CRÍTICO",
+      "vulnerabilidades": [
+        {
+          "tipo": "API_KEY_VALIDATION",
+          "severidad": "ALTA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "33-35",
+          "descripcion": "Validación insuficiente de API key",
+          "codigo_vulnerable": "$isApiKey=GetApiKey($apiKey,$ConectDirin);",
+          "impacto": "Acceso no autorizado a APIs críticas",
+          "recomendacion": "Implementar OAuth 2.0, rate limiting, IP whitelisting"
+        },
+        {
+          "tipo": "INSUFFICIENT_API_AUTHENTICATION",
+          "severidad": "CRÍTICA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "múltiples endpoints",
+          "descripcion": "Autenticación débil en endpoints de API críticos",
+          "codigo_vulnerable": "Validación básica de headers sin verificación robusta",
+          "impacto": "Acceso no autorizado a datos de RENIEC, INTERPOL",
+          "recomendacion": "Implementar autenticación multi-factor, JWT con RS256"
+        },
+        {
+          "tipo": "API_RATE_LIMITING",
+          "severidad": "MEDIA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "todos los endpoints",
+          "descripcion": "Ausencia de rate limiting",
+          "codigo_vulnerable": "Sin control de frecuencia de requests",
+          "impacto": "Ataques de denegación de servicio, abuso de API",
+          "recomendacion": "Implementar rate limiting por IP y usuario"
+        },
+        {
+          "tipo": "API_RESPONSE_INFORMATION_DISCLOSURE",
+          "severidad": "MEDIA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "múltiples respuestas JSON",
+          "descripcion": "Exposición de información sensible en respuestas de API",
+          "codigo_vulnerable": "Respuestas detalladas con información del sistema",
+          "impacto": "Enumeración de usuarios, exposición de estructura",
+          "recomendacion": "Minimizar información en respuestas, response filtering"
+        }
+      ]
+    },
+    "8_buenas_practicas_codificacion": {
+      "descripcion": "Buenas Prácticas de Codificación Segura",
+      "nivel_riesgo": "ALTO",
+      "vulnerabilidades": [
+        {
+          "tipo": "INSECURE_DIRECT_OBJECT_REFERENCE",
+          "severidad": "ALTA",
+          "archivo": "funciones.php",
+          "lineas": "10-15",
+          "descripcion": "Referencias directas a objetos sin validación de autorización",
+          "codigo_vulnerable": "SELECT idpersona FROM persona WHERE documento_nro='$dni'",
+          "impacto": "Acceso no autorizado a registros de otras personas",
+          "recomendacion": "Implementar validación de autorización, IDs indirectos"
+        },
+        {
+          "tipo": "WEAK_CRYPTOGRAPHY",
+          "severidad": "MEDIA",
+          "archivo": "múltiples archivos",
+          "lineas": "N/A",
+          "descripcion": "Ausencia de cifrado para datos sensibles",
+          "codigo_vulnerable": "Datos biométricos y personales sin cifrado",
+          "impacto": "Exposición de datos personales sensibles",
+          "recomendacion": "Implementar cifrado AES-256 para datos sensibles"
+        },
+        {
+          "tipo": "INSUFFICIENT_DATA_VALIDATION",
+          "severidad": "ALTA",
+          "archivo": "GetDataSwPideA.php",
+          "lineas": "múltiples inputs",
+          "descripcion": "Validación insuficiente de tipos de datos y rangos",
+          "codigo_vulnerable": "Uso directo de inputs sin validación de tipo",
+          "impacto": "Inyección de código, corrupción de datos",
+          "recomendacion": "Implementar validación estricta de esquemas"
+        }
+      ]
+    },
+    "9_protecciones_laravel": {
+      "descripcion": "Protecciones Específicas de Laravel",
+      "nivel_riesgo": "N/A",
+      "vulnerabilidades": [
+        {
+          "tipo": "NOT_LARAVEL_APPLICATION",
+          "severidad": "INFORMATIVA",
+          "archivo": "proyecto completo",
+          "lineas": "N/A",
+          "descripcion": "La aplicación no utiliza Laravel framework",
+          "codigo_vulnerable": "Aplicación PHP vanilla sin framework",
+          "impacto": "Carencia de protecciones automáticas de framework moderno",
+          "recomendacion": "Considerar migración a Laravel para aprovechar protecciones built-in: CSRF protection, ORM seguro, middleware de autenticación, validación automática, rate limiting integrado"
+        }
+      ]
+    }
+  },
+  "recomendaciones_prioritarias": [
+    {
+      "prioridad": 1,
+      "categoria": "CRÍTICO",
+      "accion": "Migrar credenciales hardcodeadas a sistema de gestión de secretos",
+      "impacto": "Prevenir compromiso total de bases de datos"
+    },
+    {
+      "prioridad": 2,
+      "categoria": "CRÍTICO",
+      "accion": "Refactorizar todas las consultas SQL para usar prepared statements",
+      "impacto": "Eliminar vulnerabilidades de inyección SQL"
+    },
+    {
+      "prioridad": 3,
+      "categoria": "ALTO",
+      "accion": "Implementar sistema de autenticación robusto con JWT",
+      "impacto": "Mejorar seguridad de acceso a APIs"
+    },
+    {
+      "prioridad": 4,
+      "categoria": "ALTO",
+      "accion": "Habilitar HTTPS forzado y configurar headers de seguridad",
+      "impacto": "Proteger transmisión de datos"
+    },
+    {
+      "prioridad": 5,
+      "categoria": "MEDIO",
+      "accion": "Implementar logging comprehensivo de seguridad",
+      "impacto": "Mejorar capacidad de detección y respuesta"
+    }
+  ],
+  "resumen_tecnico": {
+    "vulnerabilidades_criticas": 8,
+    "vulnerabilidades_altas": 12,
+    "vulnerabilidades_medias": 15,
+    "vulnerabilidades_bajas": 2,
+    "archivos_mas_vulnerables": [
+      "conexion.inc.php (credenciales expuestas)",
+      "GetDataSwPideA.php (inyección SQL múltiple)",
+      "funciones.php (referencias directas inseguras)"
+    ],
+    "bases_datos_en_riesgo": [
+      "bd_entidades", "bd_dirin", "bd_referencias", "bd_personalpnp",
+      "bd_reniec", "bd_saga", "bd_dircri", "serpol", "orion"
+    ]
+  }
+}

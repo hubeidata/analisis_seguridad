@@ -1,0 +1,195 @@
+REPORTE GRÁFICO DE INFRAESTRUCTURA DE SERVIDORES
+DIRIN - POLICÍA NACIONAL DEL PERÚ
+=====================================================
+
+                    TOPOLOGÍA DE RED IDENTIFICADA
+                    ==============================
+
+        Red DIRIN (192.168.10.0/24)          Red Aplicaciones (192.168.15.0/24)
+        ┌─────────────────────────┐          ┌──────────────────────────────────┐
+        │                         │          │                                  │
+        │   Servidor DIRIN        │          │   Servidor Apps    Servidor PNP  │
+        │   192.168.10.201        │◄────────►│   192.168.15.23    192.168.15.25 │
+        │                         │          │                                  │
+        │   ┌─────────────────┐   │          │   ┌──────────────┐               │
+        │   │ • bd_dirin      │   │          │   │ • bd_reniec  │               │
+        │   │ • bd_referencias│   │          │   │ • bd_saga    │               │
+        │   │ • sagitario     │   │          │   │ • bd_dircri  │               │
+        │   └─────────────────┘   │          │   │ • bd_ig      │               │
+        └─────────────────────────┘          │   │ • serpol     │               │
+                                             │   │ • orion      │               │
+                                             │   │ • bd_entidades               │
+        Servicios Locales (127.0.0.1)       │   │ • proyecto_maguy             │
+        ┌─────────────────────────┐          │   │ • recuperacelularya          │
+        │                         │          │   └──────────────┘               │
+        │   ┌─────────────────┐   │          │                                  │
+        │   │ • bd_saga (local)│  │          │   ┌──────────────┐               │
+        │   └─────────────────┘   │          │   │• bd_personalpnp              │
+        └─────────────────────────┘          │   └──────────────┘               │
+                                             └──────────────────────────────────┘
+
+                     DISTRIBUCIÓN DE BASES DE DATOS
+                     ===============================
+
+    Servidor DIRIN (192.168.10.201): 3 bases de datos
+    ████████████████████████████ 18%
+
+    Servidor Apps (192.168.15.23): 12 bases de datos  
+    ████████████████████████████████████████████████████████████████████████ 71%
+
+    Servidor PNP (192.168.15.25): 1 base de datos
+    ██████ 6%
+
+    Servicios Locales (127.0.0.1): 1 base de datos
+    ██████ 6%
+
+                     ANÁLISIS DE RIESGOS DE SEGURIDAD
+                     =================================
+
+    🔴 RIESGO CRÍTICO (75%): 
+    ██████████████████████████████████████████████████████████████████████████████
+    • Credenciales hardcodeadas
+    • Contraseñas reutilizadas  
+    • Archivos .env expuestos
+    • Contraseñas débiles
+
+    🟠 RIESGO ALTO (20%):
+    ████████████████████
+    • Múltiples usuarios por BD
+    • Debug activado en producción
+    • Conexiones sin cifrado
+
+    🟡 RIESGO MEDIO (5%):
+    █████
+    • Falta documentación
+    • Configuraciones duplicadas
+
+                     TIPOS DE CONEXIÓN DE BASE DE DATOS
+                     ===================================
+
+    MySQL Remoto: 17 conexiones ████████████████████████████████████████████████████
+    ODBC/SQL Server: 6 conexiones ████████████████████
+    MySQL Local: 1 conexión ███
+    Localhost: 1 conexión ███
+
+                     SISTEMAS POR CRITICIDAD
+                     =======================
+
+    🎯 SISTEMAS CORE (CRÍTICOS):
+    ┌──────────────────────────────────────────────────────────────┐
+    │ • DIRIN (Sistema principal de inteligencia)                 │
+    │ • RENIEC (Registro Nacional de Identificación)              │
+    │ • SERPOL (Servicios policiales)                             │
+    │ • SAGA (Gestión administrativa)                             │
+    └──────────────────────────────────────────────────────────────┘
+
+    🔧 SISTEMAS ESPECIALIZADOS (ALTOS):
+    ┌──────────────────────────────────────────────────────────────┐
+    │ • DIRCRI (Dirección de Criminalística)                      │
+    │ • CENOPOL (Centro de Operaciones Policiales)                │
+    │ • DIPER (Sistema DIPER/DIRTEL)                              │
+    │ • SuperBuho (Inteligencia avanzada)                         │
+    └──────────────────────────────────────────────────────────────┘
+
+    📱 SISTEMAS DE APOYO (MEDIOS):
+    ┌──────────────────────────────────────────────────────────────┐
+    │ • RecuperaCelularYa (Recuperación de dispositivos)          │
+    │ • Proyecto MAGUY (Sistema especializado)                    │
+    │ • ORION (Monitoreo)                                         │
+    │ • SAGITARIO (Sistema complementario)                        │
+    └──────────────────────────────────────────────────────────────┘
+
+                     MAPA DE VULNERABILIDADES
+                     ========================
+
+    ❌ CREDENCIALES HARDCODEADAS (Afecta TODOS los sistemas)
+    └── DIRIN, RENIEC, SuperBuho, COIND, DIRCRI, SERPOL, CENOPOL, DIPER
+
+    ❌ CONTRASEÑAS DÉBILES
+    └── DIRCRI ("prueba"), SERPOL ("prueba"), Personal PNP ("dbcocor")
+
+    ⚠️  DEBUG ACTIVADO EN PRODUCCIÓN
+    └── RENIEC, COIND
+
+    ⚠️  SIN CIFRADO EXPLÍCITO
+    └── DIRIN, RENIEC, SuperBuho
+
+    ⚠️  ACCESO MÚLTIPLE A MISMA BD
+    └── bd_dirin (hera + user55), DIPER (múltiples usuarios)
+
+    ⚠️  CONFIGURACIÓN EXPUESTA
+    └── RENIEC (.env), SuperBuho (.env), COIND (.env)
+
+                     CONFIGURACIÓN DE CORREO SMTP
+                     ============================
+
+    📧 RENIEC: smtp.gmail.com:587 (72752496@continental.edu.pe)
+    📧 SuperBuho: smtp.gmail.com:587 (buho.unintec@gmail.com)  
+    📧 General: smtp.gmail.com:465 (luisantonyhg@gmail.com)
+    📧 COIND: mailhog:1025 (Local desarrollo)
+
+                     PLAN DE REMEDIACIÓN VISUAL
+                     ==========================
+
+    🚨 FASE 1: SEGURIDAD INMEDIATA (1-2 semanas)
+    ┌─────────────────────────────────────────────────────────────┐
+    │ 1. [█████████████████████████████████████████████████] 100% │
+    │    Inventario de credenciales expuestas                    │
+    │ 2. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Cambio masivo de contraseñas                             │
+    │ 3. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Implementación de variables de entorno                   │
+    │ 4. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Restricción de acceso a archivos críticos               │
+    └─────────────────────────────────────────────────────────────┘
+
+    ⚡ FASE 2: FORTALECIMIENTO (1-2 meses)
+    ┌─────────────────────────────────────────────────────────────┐
+    │ 1. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Implementación de gestor de secretos                     │
+    │ 2. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Configuración de conexiones cifradas                     │
+    │ 3. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Auditoría de permisos de base de datos                   │
+    │ 4. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Implementación de monitoreo básico                       │
+    └─────────────────────────────────────────────────────────────┘
+
+    🔧 FASE 3: OPTIMIZACIÓN (3-6 meses)
+    ┌─────────────────────────────────────────────────────────────┐
+    │ 1. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Centralización de configuraciones                        │
+    │ 2. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Automatización de despliegues                            │
+    │ 3. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Implementación de CI/CD seguro                           │
+    │ 4. [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%  │
+    │    Documentación completa de procesos                       │
+    └─────────────────────────────────────────────────────────────┘
+
+                     MÉTRICAS CLAVE RESUMIDAS
+                     ========================
+
+    🖥️  Servidores de BD identificados: 2 principales + locales
+    💾  Bases de datos catalogadas: 17 total
+    🚨  Vulnerabilidades críticas: 4 tipos principales  
+    📱  Sistemas afectados: 10+ aplicaciones
+    🔌  Tipos de conexión: MySQL, ODBC/SQL Server, Local
+
+                     RECOMENDACIONES PRIORITARIAS
+                     ============================
+
+    🚨 ACCIÓN INMEDIATA REQUERIDA:
+    ┌─────────────────────────────────────────────────────────────┐
+    │ ⚠️  CAMBIAR TODAS LAS CONTRASEÑAS HARDCODEADAS             │
+    │ ⚠️  MIGRAR CREDENCIALES A VARIABLES DE ENTORNO             │
+    │ ⚠️  RESTRINGIR ACCESO A ARCHIVOS .ENV                      │
+    │ ⚠️  DESACTIVAR DEBUG EN PRODUCCIÓN                         │
+    │ ⚠️  IMPLEMENTAR CIFRADO EN CONEXIONES                      │
+    └─────────────────────────────────────────────────────────────┘
+
+=====================================================
+Documento generado: 12 de septiembre de 2025
+Clasificación: CONFIDENCIAL - Solo personal autorizado
+Distribución: Dirección de Inteligencia - PNP
+=====================================================

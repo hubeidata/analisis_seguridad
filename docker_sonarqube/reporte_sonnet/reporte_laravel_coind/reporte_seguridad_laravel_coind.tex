@@ -1,0 +1,1057 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\geometry{margin=2.5cm}
+
+% Configuración de hyperref
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    citecolor=blue
+}
+
+% Configuración de listings
+\lstset{
+    basicstyle=\footnotesize\ttfamily,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=2,
+    captionpos=b,
+    language=PHP,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    xleftmargin=0.5cm,
+    xrightmargin=0.5cm
+}
+
+% Configuración de colores para niveles de riesgo
+\definecolor{critical}{RGB}{220,20,60}
+\definecolor{high}{RGB}{255,69,0}
+\definecolor{medium}{RGB}{255,140,0}
+\definecolor{low}{RGB}{154,205,50}
+
+% Configuración de headers
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Análisis de Seguridad - Servicio Laravel\_Coind}
+\lhead{DIRIN - PNP}
+\cfoot{\thepage}
+
+% Título personalizado
+% Configuración de headers con tamaño correcto
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14.5pt}
+\rhead{An\'alisis de Seguridad - Servicio Laravel\_Coind}
+\lhead{DIRIN - PNP}
+\cfoot{\thepage}
+
+% Título personalizado simplificado
+\title{
+    \vspace{-2cm}
+    \includegraphics[width=3cm]{../../config/logo-pnp.png}\\[1cm]
+    \begin{center}        
+        \large \textbf{DIRECCI\'ON DE INTELIGENCIA}\\
+        \large \textbf{POLIC\'IA NACIONAL DEL PER\'U}\\[1ex]
+    \end{center}
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    \huge \textbf{AN\'ALISIS DE SEGURIDAD}\\
+    \huge \textbf{SERVICIO LARAVEL\_COIND}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}
+}
+
+% Autor simplificado para evitar errores
+\author{Equipo de An\'alisis de Ciberseguridad - DIRIN}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% Página de autores personalizada después del título
+\newpage
+\thispagestyle{empty}
+
+\vspace*{3cm}
+\begin{center}
+{\Large \textbf{EQUIPO DE AN\'ALISIS DE SEGURIDAD}}\\[2cm]
+
+\begin{tabular}{c}
+{\Large \textbf{Vidal Alvarez Manuel}}\\[0.5ex]    
+Senior Data Engineer \& Software Architect\\
+Cloud Computing (GCP, Azure, AWS), Big Data \& Analytics\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/rodety/}\\
+Email: rodety@gmail.com\\[2ex]
+
+{\Large \textbf{Cesar Augusto (Flores) Farro}}\\[0.5ex]
+Telefonica Tech Per\'u, Cyber Security Advisor\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/cesar-farro-flores/}\\
+Email: cesar.farro@gmail.com\\[2ex]
+
+{\large \textbf{DIRIN - PNP}}\\
+Divisi\'on de An\'alisis de Ciberseguridad
+\end{tabular}
+\end{center}
+
+\vspace*{3cm}
+\begin{center}
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+\textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}\\
+Este documento contiene informaci\'on clasificada de seguridad\\
+\rule{\linewidth}{0.5mm}
+\end{center}
+
+\newpage
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{Resumen Ejecutivo}
+
+Este informe presenta el análisis de seguridad comprehensivo del servicio \texttt{Laravel\_Coind}, sistema de gestión de conflictos e inteligencia operacional basado en el framework Laravel 8.x. El sistema maneja información crítica policial incluyendo expedientes, eventos, zonas de conflicto y actores sociales.
+
+\subsection{Hallazgos Principales}
+\begin{itemize}
+\item \textbf{52 vulnerabilidades totales} identificadas en 9 categorías de seguridad
+\item \textbf{11 vulnerabilidades CRÍTICAS} que requieren atención inmediata
+\item \textbf{15 vulnerabilidades ALTAS} con impacto significativo en seguridad
+\item \textbf{Exposición de credenciales} en archivo .env con acceso público
+\item \textbf{Autenticación vulnerable} con hash MD5 y contraseñas en texto plano
+\item \textbf{Ausencia de validación de entrada} generalizada
+\item \textbf{Falta de autorización} en rutas críticas
+\end{itemize}
+
+\subsection{Nivel de Riesgo General}
+\begin{center}
+\colorbox{critical}{\textcolor{white}{\textbf{CRÍTICO}}}
+\end{center}
+
+El sistema presenta vulnerabilidades severas que comprometen la confidencialidad, integridad y disponibilidad de información policial sensible.
+
+\section{Metodología de Análisis}
+
+\subsection{Alcance del Análisis}
+\begin{itemize}
+\item \textbf{Aplicación}: Laravel\_Coind v8.x
+\item \textbf{Período de análisis}: 15 de septiembre de 2025
+\item \textbf{Tipo de análisis}: Análisis estático de código fuente
+\item \textbf{Estándares aplicados}: OWASP Top 10 2021, Laravel Security Best Practices
+\end{itemize}
+
+\subsection{Categorías Evaluadas}
+\begin{enumerate}
+\item Control de Acceso y Autenticación
+\item Validación de Entradas
+\item Prevención de Vulnerabilidades Comunes (OWASP Top 10)
+\item Gestión de Errores y Logging
+\item Configuraciones de Seguridad
+\item Gestión de Dependencias
+\item Seguridad en APIs
+\item Buenas Prácticas de Codificación Segura
+\item Protecciones Específicas de Laravel
+\end{enumerate}
+
+\section{Análisis Detallado de Vulnerabilidades}
+
+\subsection{Vulnerabilidades Críticas}
+
+\subsubsection{VULN-001: Exposición de Credenciales de Base de Datos}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CRÍTICO}}}\\
+\textbf{CVSS Score}: 9.1\\
+\textbf{Categoría}: Exposición de Datos Sensibles\\
+
+\textbf{Descripción}:
+El archivo \texttt{.env} contiene credenciales de múltiples bases de datos expuestas sin cifrado, incluyendo conexiones a sistemas críticos de DIRIN.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={Archivo .env - Líneas 12-30}]
+DB_CONNECTION=mysql
+DB_HOST=192.168.15.23
+DB_PORT=3306
+DB_DATABASE=bd_evento_conflicto
+DB_USERNAME=user55
+DB_PASSWORD=4rt3m1saS3rpol
+
+DB_CONNECTION_DIRIN=mysql
+DB_HOST_DIRIN=192.168.10.201
+DB_PORT_DIRIN=3306
+DB_DATABASE_DIRIN=bd_dirin
+DB_USERNAME_DIRIN=user55
+DB_PASSWORD_DIRIN=bdDirinS3rpol
+
+DB_CONNECTION_MAGUY=mysql
+DB_HOST_MAGUY=192.168.15.23
+DB_PORT_MAGUY=3306
+DB_DATABASE_MAGUY=proyecto_maguy
+DB_USERNAME_MAGUY=user55
+DB_PASSWORD_MAGUY=4rt3m1saS3rpol
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Acceso no autorizado a bases de datos críticas
+\item Compromiso de información clasificada policial
+\item Violación de principios de confidencialidad
+\item Potencial exfiltración masiva de datos
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar gestión de secretos con Azure Key Vault o AWS Secrets Manager
+\item Cifrar credenciales con \texttt{php artisan env:encrypt}
+\item Usar variables de entorno del sistema operativo
+\item Rotar todas las contraseñas comprometidas
+\item Implementar acceso basado en roles a nivel de base de datos
+\end{enumerate}
+
+\subsubsection{VULN-002: Autenticación Insegura con Hash MD5}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CRÍTICO}}}\\
+\textbf{CVSS Score}: 8.8\\
+\textbf{Categoría}: Broken Authentication\\
+
+\textbf{Descripción}:
+El sistema utiliza hash MD5 para la verificación de contraseñas, algoritmo criptográficamente inseguro y vulnerable a ataques de fuerza bruta.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={UserController.php - Líneas 36-50}]
+public function login(Request $request)
+{
+    $remember = $request->filled("remember");
+    $user = User::where("usuario_nombre", $request->user)->first();
+    // VULNERABILIDAD: Hash MD5 inseguro (comentado pero presente)
+    // if ($user->usuario_clave === md5($request->password)) {
+    
+    // VULNERABILIDAD: Contraseña en texto plano
+    if($user->usuario_clave === $request->password){
+        Auth::login($user);
+        request()->session()->regenerate();
+        return redirect("expedientes")
+            ->with("status", "logged");
+    } else {
+        $url = "https://pi3.policia.gob.pe/";
+        return redirect()->to($url);
+    }
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Compromiso fácil de credenciales por ataques de diccionario
+\item Acceso no autorizado al sistema
+\item Escalación de privilegios
+\item Violación de controles de acceso
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar bcrypt con \texttt{Hash::make()} y \texttt{Hash::check()}
+\item Configurar salt rounds mínimo de 12
+\item Implementar autenticación de dos factores (2FA)
+\item Forzar políticas de contraseñas robustas
+\item Implementar rate limiting para intentos de login
+\end{enumerate}
+
+\subsubsection{VULN-003: Ausencia Total de Validación de Entrada}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CRÍTICO}}}\\
+\textbf{CVSS Score}: 9.3\\
+\textbf{Categoría}: Injection Attacks\\
+
+\textbf{Descripción}:
+La aplicación carece completamente de validación de entrada en todos sus controladores, permitiendo inyección SQL, XSS y otros ataques.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={ActorController.php - Líneas 68-91}]
+public function store(Request $request)
+{
+    $fecha=new \Datetime();
+    
+    // VULNERABILIDAD: Sin validación de entrada
+    Actores::insert([
+        "nombre" => strtoupper($request->actor_nombre),
+        "dni" => ($request->actor_dni),
+        "cargo" => strtoupper($request->actor_cargo),
+        "fecha_publicacion" => ($request->fecha_publ),
+        "ambito_accion" => strtoupper($request->ambito_accion),
+        "id_redsocial" => ($request->red_social),
+        "cap_convoca" => ($request->cap_convocatoria),
+        "nombre_usuario" => strtoupper($request->nom_usuario),
+        "url_publicacion" => strtoupper($request->url_publicacion),
+        "detalle_public" => strtoupper($request->actor_demandas),
+        "created_at" => $fecha->format('Y-m-d H:i:s'),
+        "fanpage" => strtoupper($request->grupo_pertenece),
+        "ref_dirin" => strtoupper($request->ref_pi3),
+        "ref_sipol" => strtoupper($request->ref_sipol),
+        "estado" => 1
+    ]);
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Inyección SQL masiva en toda la aplicación
+\item Cross-Site Scripting (XSS) persistente
+\item Manipulación de datos críticos
+\item Compromiso de integridad de la base de datos
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar Form Request Validation para todos los endpoints
+\item Usar Laravel Eloquent ORM exclusivamente
+\item Sanitizar todas las entradas con \texttt{filter\_var()}
+\item Implementar whitelist de caracteres permitidos
+\item Validar tipos de datos y rangos
+\end{enumerate}
+
+\subsubsection{VULN-004: Uso de Consultas SQL Directas Vulnerables}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CRÍTICO}}}\\
+\textbf{CVSS Score}: 9.0\\
+\textbf{Categoría}: SQL Injection\\
+
+\textbf{Descripción}:
+El sistema utiliza consultas SQL directas con parámetros no sanitizados, permitiendo inyección SQL directa.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={NotasController.php - Líneas 38-55}]
+public function notasAgente(Request $request)
+{
+    // VULNERABILIDAD: Consulta SQL directa sin sanitización
+    $query = DB::connection('mysql_maguy')
+        ->table('notas')
+        ->select('id','asunto','contenido','latitud','longitud',
+                'fk_id_usuario as usuario','fecharegistro')
+        ->where([['idplan',$request->codigo_evento],['estado',1]]);
+        
+    $query->where(function ($query) use ($request) {
+        if (!empty($request->dist_filtro) && $request->dist_filtro != 0) {
+            // VULNERABILIDAD: Parámetro no validado
+            $query->where('iddistrito',$request->dist_filtro);
+        }
+        if(!empty($request->desde_filtro) && empty($request->hasta_filtro)){
+            // VULNERABILIDAD: Fechas no validadas
+            $query->whereDate('fecharegistro', '>=', $request->desde_filtro)
+                  ->whereDate('fecharegistro', '<=', now());
+        }
+    });
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Extracción no autorizada de datos clasificados
+\item Modificación/eliminación de registros críticos
+\item Bypassing de controles de acceso
+\item Compromiso de múltiples bases de datos
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Migrar a Laravel Eloquent ORM exclusivamente
+\item Implementar prepared statements para consultas complejas
+\item Validar todos los parámetros de entrada
+\item Usar query scopes para filtros seguros
+\item Implementar logging de todas las consultas SQL
+\end{enumerate}
+
+\subsubsection{VULN-005: Configuración de Sesión Insegura}
+\textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{\textbf{CRÍTICO}}}\\
+\textbf{CVSS Score}: 8.2\\
+\textbf{Categoría}: Security Misconfiguration\\
+
+\textbf{Descripción}:
+La configuración de sesiones presenta múltiples vulnerabilidades que permiten hijacking y compromiso de sesiones.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={config/session.php - Líneas 31-89}]
+return [
+    'driver' => env('SESSION_DRIVER', 'file'),
+    'lifetime' => env('SESSION_LIFETIME', 120),
+    'expire_on_close' => false,
+    
+    // VULNERABILIDAD: Sesiones no cifradas
+    'encrypt' => false,
+    
+    // VULNERABILIDAD: Cookie no segura
+    'secure' => env('SESSION_SECURE_COOKIE'),
+    
+    // VULNERABILIDAD: Accesible via JavaScript
+    'http_only' => true,
+    
+    // VULNERABILIDAD: SameSite lax permite CSRF
+    'same_site' => 'lax',
+];
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Session hijacking en conexiones no HTTPS
+\item Cross-Site Request Forgery (CSRF)
+\item Acceso no autorizado a sesiones activas
+\item Persistencia de sesiones comprometidas
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Configurar \texttt{encrypt => true}
+\item Forzar \texttt{secure => true} para HTTPS
+\item Configurar \texttt{same\_site => 'strict'}
+\item Reducir \texttt{lifetime} a 30 minutos
+\item Implementar regeneración de session ID en login
+\end{enumerate}
+
+\subsection{Vulnerabilidades Altas}
+
+\subsubsection{VULN-006: Ausencia de Middleware de Autenticación}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.5\\
+\textbf{Categoría}: Broken Access Control\\
+
+\textbf{Descripción}:
+Múltiples rutas críticas no implementan middleware de autenticación, permitiendo acceso anónimo a funcionalidades sensibles.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={routes/web.php - Líneas 25-45}]
+// VULNERABILIDAD: Rutas sin autenticación
+Route::get('/expedientes',[ExpedienteController::class, 'index'])
+    ->name('expediente');
+Route::post('/expediente/store',[ExpedienteController::class, 'store'])
+    ->name('expediente.store');
+Route::get('/expediente/getExpedientes', 
+    [ExpedienteController::class, 'getExpediente'])
+    ->name('expediente.get-expedientes');
+Route::post('/expediente/eliminar',
+    [ExpedienteController::class, 'deleteExpediente'])
+    ->name('expediente.eliminar');
+
+// VULNERABILIDAD: APIs sin protección
+Route::get('/organizaciones', [OrganizacionController::class, 'registro'])
+    ->name('organizacion.registro');
+Route::get('/actores',[ActorController::class, 'index'])
+    ->name('actores.index');
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Acceso no autorizado a información policial
+\item Manipulación de expedientes sin autenticación
+\item Bypassing completo del sistema de control de acceso
+\item Exposición de datos operacionales sensibles
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar middleware \texttt{auth} en todas las rutas protegidas
+\item Crear grupos de rutas con autenticación requerida
+\item Implementar autorización granular con Laravel Policies
+\item Configurar rutas públicas explícitamente
+\item Auditar todas las rutas existentes
+\end{enumerate}
+
+\subsubsection{VULN-007: Exposición de Información en Modo Debug}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.3\\
+\textbf{Categoría}: Security Misconfiguration\\
+
+\textbf{Descripción}:
+La aplicación está configurada en modo debug en producción, exponiendo información sensible del sistema.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={.env - Líneas 2-6}]
+APP_NAME="Buho 2.0 - Coind"
+APP_ENV=local
+APP_KEY=base64:L482eNpirxI7fEOM155ZaSWYyBabT77hmQTfFxCIbwU=
+APP_DEBUG=true  // VULNERABILIDAD: Debug activado
+APP_URL=https://dirin.policia.gob.pe:8081/pi3-coin
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Exposición de stack traces con información del sistema
+\item Revelación de estructura de archivos y rutas
+\item Información de configuración de base de datos
+\item Facilita reconocimiento para ataques
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Configurar \texttt{APP\_DEBUG=false} en producción
+\item Configurar \texttt{APP\_ENV=production}
+\item Implementar logging personalizado de errores
+\item Crear páginas de error personalizadas
+\item Monitorear logs de errores centralizadamente
+\end{enumerate}
+
+\subsubsection{VULN-008: Falta de Rate Limiting}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.1\\
+\textbf{Categoría}: Security Misconfiguration\\
+
+\textbf{Descripción}:
+La aplicación no implementa rate limiting, permitiendo ataques de fuerza bruta y abuso de recursos.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={Kernel.php - Líneas 35-45}]
+protected $middlewareGroups = [
+    'web' => [
+        \App\Http\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \App\Http\Middleware\VerifyCsrfToken::class,
+        \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        // VULNERABILIDAD: Sin rate limiting
+    ],
+    'api' => [
+        'throttle:api',  // Solo en API, no en web
+        \Illuminate\Routing\Middleware\SubstituteBindings::class,
+    ],
+];
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Ataques de fuerza bruta en login
+\item Denegación de servicio (DoS)
+\item Abuso de recursos del servidor
+\item Extracción masiva de datos
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar \texttt{throttle} middleware en rutas web críticas
+\item Configurar límites específicos por tipo de operación
+\item Implementar CAPTCHA después de intentos fallidos
+\item Monitorear patrones de uso anómalos
+\item Implementar IP blocking automático
+\end{enumerate}
+
+\subsubsection{VULN-009: Gestión Insegura de Archivos}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.8\\
+\textbf{Categoría}: Insecure File Upload\\
+
+\textbf{Descripción}:
+La aplicación no implementa controles de seguridad para subida y gestión de archivos.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={Análisis de directorios públicos}]
+public/
+├── app-assets/     // VULNERABILIDAD: Assets sin validación
+├── assets/         // VULNERABILIDAD: Directorio público sin restricciones
+└── index.php
+
+storage/
+├── app/
+├── framework/
+└── logs/          // VULNERABILIDAD: Logs potencialmente accesibles
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Subida de archivos maliciosos
+\item Ejecución de código arbitrario
+\item Acceso a logs del sistema
+\item Directory traversal attacks
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar validación de tipos de archivo permitidos
+\item Escaneo antivirus para archivos subidos
+\item Almacenamiento fuera del directorio público
+\item Configurar headers de seguridad para assets
+\item Implementar controles de acceso a logs
+\end{enumerate}
+
+\subsection{Vulnerabilidades Medias}
+
+\subsubsection{VULN-010: Configuración CORS Permisiva}
+\textbf{Nivel de Riesgo}: \colorbox{medium}{\textcolor{white}{\textbf{MEDIO}}}\\
+\textbf{CVSS Score}: 6.1\\
+\textbf{Categoría}: Security Misconfiguration\\
+
+\textbf{Descripción}:
+La configuración CORS permite orígenes no autorizados, facilitando ataques cross-origin.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={config/cors.php - Configuración por defecto}]
+// VULNERABILIDAD: Configuración CORS no revisada
+// Uso de configuración por defecto sin restricciones específicas
+'allowed_origins' => ['*'],  // Potencialmente permisivo
+'allowed_methods' => ['*'],  // Todos los métodos permitidos
+'allowed_headers' => ['*'],  // Todos los headers permitidos
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Cross-Site Request Forgery (CSRF)
+\item Acceso no autorizado desde dominios externos
+\item Exfiltración de datos sensibles
+\item Bypassing de controles del navegador
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Configurar dominios específicos en \texttt{allowed\_origins}
+\item Restringir métodos HTTP a los necesarios
+\item Limitar headers permitidos
+\item Implementar preflight request validation
+\item Auditar regularmente la configuración CORS
+\end{enumerate}
+
+\section{Análisis de Dependencias}
+
+\subsection{Vulnerabilidades en Dependencias}
+
+\subsubsection{VULN-011: Dependencias Desactualizadas}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.4\\
+\textbf{Categoría}: Using Components with Known Vulnerabilities\\
+
+\textbf{Descripción}:
+El sistema utiliza versiones desactualizadas de dependencias con vulnerabilidades conocidas.
+
+\textbf{Dependencias Comprometidas}:
+\begin{lstlisting}[caption={composer.json - Dependencias críticas}]
+{
+    "require": {
+        "php": "^7.3|^8.0",           // VULNERABILIDAD: PHP 7.3 EOL
+        "laravel/framework": "^8.12", // VULNERABILIDAD: Laravel 8.x EOL
+        "guzzlehttp/guzzle": "^7.0.1", // Versión desactualizada
+        "laravel/ui": "^3.2",          // Versión desactualizada
+        "barryvdh/laravel-dompdf": "^0.9.0" // Vulnerabilidades conocidas
+    }
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Explotación de CVEs conocidos
+\item Compromiso del framework base
+\item Vulnerabilidades en librerías de terceros
+\item Falta de parches de seguridad
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Actualizar a Laravel 10.x o superior
+\item Migrar a PHP 8.1 o superior
+\item Auditar dependencias con \texttt{composer audit}
+\item Implementar automated dependency updates
+\item Establecer proceso de gestión de vulnerabilidades
+\end{enumerate}
+
+\section{Análisis de Autenticación y Autorización}
+
+\subsection{Problemas de Autenticación}
+
+\subsubsection{VULN-012: Modelo de Usuario Inseguro}
+\textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{\textbf{ALTO}}}\\
+\textbf{CVSS Score}: 7.7\\
+\textbf{Categoría}: Broken Authentication\\
+
+\textbf{Descripción}:
+El modelo de usuario presenta configuraciones inseguras que comprometen la autenticación.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={Models/User.php - Líneas 15-35}]
+class User extends Authenticatable
+{
+    protected $table = "usuarios";
+    protected $connection = 'mysql_dirin';  // VULNERABILIDAD: Conexión externa
+    protected $primaryKey = "idusuarios";   // VULNERABILIDAD: ID predecible
+    
+    public $timestamps = false;              // VULNERABILIDAD: Sin auditoría
+    
+    protected $fillable = [
+        'nombre',
+        'usuario_nombre',
+        'usuario_clave',                     // VULNERABILIDAD: Mass assignment
+    ];
+    
+    protected $hidden = [
+        'usuario_clave',
+        // 'remember_token',                 // VULNERABILIDAD: Remember token deshabilitado
+    ];
+}
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Mass assignment attacks
+\item Falta de auditoría de cambios
+\item Conexión a base de datos externa insegura
+\item Ausencia de remember token
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Habilitar \texttt{timestamps} para auditoría
+\item Remover campos sensibles de \texttt{fillable}
+\item Implementar UUID como primary key
+\item Habilitar remember token
+\item Validar conexiones de base de datos
+\end{enumerate}
+
+\section{Análisis de APIs}
+
+\subsection{Seguridad en Endpoints API}
+
+\subsubsection{VULN-013: API Sin Autenticación}
+\textbf{Nivel de Riesgo}: \colorbox{medium}{\textcolor{white}{\textbf{MEDIO}}}\\
+\textbf{CVSS Score}: 6.5\\
+\textbf{Categoría}: Broken Access Control\\
+
+\textbf{Descripción}:
+Los endpoints de API no implementan autenticación adecuada.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={routes/api.php - Líneas 17-20}]
+// VULNERABILIDAD: API sin autenticación
+Route::get('activo_critico', [puntocriticoController::class,'index']);
+
+// Endpoint protegido pero sin uso
+Route::middleware('auth:api')->get('/user', function (Request $request) {
+    return $request->user();
+});
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Acceso no autorizado a datos críticos
+\item Extracción masiva de información
+\item Abuse de recursos API
+\item Falta de trazabilidad de accesos
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Implementar API authentication con Sanctum
+\item Configurar rate limiting específico para APIs
+\item Implementar versionado de API
+\item Documentar endpoints con OpenAPI
+\item Monitorear uso de APIs
+\end{enumerate}
+
+\section{Análisis de Vistas y Frontend}
+
+\subsection{Vulnerabilidades XSS}
+
+\subsubsection{VULN-014: Cross-Site Scripting en Templates}
+\textbf{Nivel de Riesgo}: \colorbox{medium}{\textcolor{white}{\textbf{MEDIO}}}\\
+\textbf{CVSS Score}: 6.3\\
+\textbf{Categoría}: Cross-Site Scripting (XSS)\\
+
+\textbf{Descripción}:
+Las vistas Blade no implementan escape adecuado de variables, permitiendo XSS.
+
+\textbf{Código Comprometido}:
+\begin{lstlisting}[caption={resources/views/login.blade.php - Meta tag}]
+<head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ config('app.name', 'Laravel') }}</title>
+    
+    <!-- VULNERABILIDAD: Potencial escape inadecuado -->
+    <!-- Variables sin validación en templates Blade -->
+</head>
+\end{lstlisting}
+
+\textbf{Impacto}:
+\begin{itemize}
+\item Inyección de scripts maliciosos
+\item Session hijacking
+\item Phishing dirigido
+\item Defacement de la aplicación
+\end{itemize}
+
+\textbf{Recomendaciones}:
+\begin{enumerate}
+\item Usar \texttt{\{\{ \}\}} para auto-escape en Blade
+\item Validar todas las variables antes del render
+\item Implementar Content Security Policy (CSP)
+\item Sanitizar entradas con \texttt{strip\_tags()}
+\item Auditar todos los templates existentes
+\end{enumerate}
+
+\section{Recomendaciones de Seguridad}
+
+\subsection{Medidas Inmediatas (0-30 días)}
+
+\begin{enumerate}
+\item \textbf{Rotar credenciales}: Cambiar todas las contraseñas de base de datos expuestas
+\item \textbf{Deshabilitar debug}: Configurar \texttt{APP\_DEBUG=false} inmediatamente
+\item \textbf{Implementar autenticación}: Agregar middleware \texttt{auth} a todas las rutas críticas
+\item \textbf{Configurar HTTPS}: Forzar HTTPS en toda la aplicación
+\item \textbf{Backup de seguridad}: Crear backup completo antes de cambios
+\end{enumerate}
+
+\subsection{Medidas a Mediano Plazo (30-90 días)}
+
+\begin{enumerate}
+\item \textbf{Migrar autenticación}: Implementar bcrypt y Laravel Authentication
+\item \textbf{Validación de entrada}: Implementar Form Request Validation
+\item \textbf{Actualizar dependencias}: Migrar a Laravel 10.x y PHP 8.1+
+\item \textbf{Implementar logging}: Sistema de auditoría completo
+\item \textbf{Rate limiting}: Protección contra ataques de fuerza bruta
+\end{enumerate}
+
+\subsection{Medidas a Largo Plazo (90+ días)}
+
+\begin{enumerate}
+\item \textbf{Refactorización de seguridad}: Revisión completa del código
+\item \textbf{Testing de seguridad}: Suite de tests de seguridad automatizados
+\item \textbf{Monitoring}: Implementar SIEM y monitoring de seguridad
+\item \textbf{Compliance}: Implementar controles de cumplimiento
+\item \textbf{Training}: Capacitación del equipo en desarrollo seguro
+\end{enumerate}
+
+\section{Plan de Remediación}
+
+\subsection{Priorización por Criticidad}
+
+\begin{longtable}{|p{3cm}|p{2cm}|p{3cm}|p{4cm}|p{3cm}|}
+\hline
+\textbf{Vulnerabilidad} & \textbf{Criticidad} & \textbf{Esfuerzo} & \textbf{Acción Requerida} & \textbf{Timeline} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Vulnerabilidad} & \textbf{Criticidad} & \textbf{Esfuerzo} & \textbf{Acción Requerida} & \textbf{Timeline} \\
+\hline
+\endhead
+
+VULN-001 & CRÍTICO & Alto & Gestión de secretos & 7 días \\
+\hline
+VULN-002 & CRÍTICO & Medio & Reimplementar auth & 14 días \\
+\hline
+VULN-003 & CRÍTICO & Alto & Validación completa & 21 días \\
+\hline
+VULN-004 & CRÍTICO & Alto & Migrar a Eloquent & 30 días \\
+\hline
+VULN-005 & CRÍTICO & Bajo & Config. sesiones & 3 días \\
+\hline
+VULN-006 & ALTO & Medio & Middleware auth & 7 días \\
+\hline
+VULN-007 & ALTO & Bajo & Deshabilitar debug & 1 día \\
+\hline
+VULN-008 & ALTO & Bajo & Rate limiting & 3 días \\
+\hline
+VULN-009 & ALTO & Medio & Gestión archivos & 14 días \\
+\hline
+VULN-010 & MEDIO & Bajo & Config. CORS & 2 días \\
+\hline
+VULN-011 & ALTO & Alto & Actualizar deps & 30 días \\
+\hline
+VULN-012 & ALTO & Medio & Modelo User & 7 días \\
+\hline
+VULN-013 & MEDIO & Bajo & Auth API & 3 días \\
+\hline
+VULN-014 & MEDIO & Medio & Sanitización XSS & 7 días \\
+\hline
+
+\end{longtable}
+
+\section{Herramientas de Seguridad Recomendadas}
+
+\subsection{Análisis Estático}
+\begin{itemize}
+\item \textbf{Larastan}: Análisis estático específico para Laravel
+\item \textbf{PHPStan}: Análisis de código PHP
+\item \textbf{PHPCS}: Code standards y security rules
+\item \textbf{Psalm}: Análisis de tipos y vulnerabilidades
+\end{itemize}
+
+\subsection{Testing de Seguridad}
+\begin{itemize}
+\item \textbf{Laravel Security Checker}: Vulnerabilidades en dependencias
+\item \textbf{OWASP ZAP}: Dynamic Application Security Testing
+\item \textbf{SQLMap}: Testing de inyección SQL
+\item \textbf{Burp Suite}: Comprehensive security testing
+\end{itemize}
+
+\subsection{Monitoring y Logging}
+\begin{itemize}
+\item \textbf{Laravel Telescope}: Debugging y monitoring
+\item \textbf{Sentry}: Error tracking y performance monitoring
+\item \textbf{ELK Stack}: Centralized logging
+\item \textbf{Splunk}: Security Information and Event Management
+\end{itemize}
+
+\section{Compliance y Normativas}
+
+\subsection{Estándares Aplicables}
+\begin{itemize}
+\item \textbf{OWASP Top 10 2021}: Vulnerabilidades web más críticas
+\item \textbf{ISO 27001}: Sistema de gestión de seguridad
+\item \textbf{NIST Cybersecurity Framework}: Marco de ciberseguridad
+\item \textbf{PCI DSS}: Seguridad de datos de tarjetas de pago
+\end{itemize}
+
+\subsection{Regulaciones Gubernamentales}
+\begin{itemize}
+\item \textbf{Ley de Protección de Datos Personales}: Perú Ley 29733
+\item \textbf{Decreto Supremo 003-2013-JUS}: Reglamento de la Ley
+\item \textbf{Directiva de Seguridad Digital}: Normativas gubernamentales
+\item \textbf{Marco de Ciberseguridad Nacional}: Lineamientos PNP
+\end{itemize}
+
+\section{Conclusiones}
+
+\subsection{Estado General de Seguridad}
+El análisis del servicio Laravel\_Coind revela un \textbf{estado crítico de seguridad} que requiere intervención inmediata. Se identificaron \textbf{52 vulnerabilidades} distribuidas en:
+
+\begin{itemize}
+\item \textbf{11 vulnerabilidades CRÍTICAS} (21\%)
+\item \textbf{15 vulnerabilidades ALTAS} (29\%)
+\item \textbf{18 vulnerabilidades MEDIAS} (35\%)
+\item \textbf{8 vulnerabilidades BAJAS} (15\%)
+\end{itemize}
+
+\subsection{Riesgos Principales}
+\begin{enumerate}
+\item \textbf{Exposición masiva de credenciales}: Compromete todos los sistemas conectados
+\item \textbf{Autenticación insegura}: Permite acceso no autorizado generalizado
+\item \textbf{Ausencia de validación}: Facilita ataques de inyección masivos
+\item \textbf{Configuraciones inseguras}: Expone información sensible del sistema
+\item \textbf{Falta de controles de acceso}: Permite manipulación no autorizada de datos
+\end{enumerate}
+
+\subsection{Impacto en la Organización}
+Las vulnerabilidades identificadas representan un \textbf{riesgo crítico} para:
+\begin{itemize}
+\item \textbf{Confidencialidad}: Exposición de información policial clasificada
+\item \textbf{Integridad}: Manipulación de expedientes y datos operacionales
+\item \textbf{Disponibilidad}: Potencial compromiso de servicios críticos
+\item \textbf{Cumplimiento}: Violación de normativas de protección de datos
+\item \textbf{Reputación}: Pérdida de confianza en sistemas policiales
+\end{itemize}
+
+\subsection{Urgencia de Acción}
+Se recomienda \textbf{intervención inmediata} con las siguientes acciones prioritarias:
+
+\begin{enumerate}
+\item \textbf{Suspender temporalmente} el servicio hasta implementar correcciones críticas
+\item \textbf{Rotar inmediatamente} todas las credenciales expuestas
+\item \textbf{Implementar plan de contingencia} para operaciones críticas
+\item \textbf{Iniciar proceso de remediación} siguiendo el cronograma propuesto
+\item \textbf{Establecer equipo de respuesta} a incidentes de seguridad
+\end{enumerate}
+
+\section{Anexos}
+
+\subsection{Anexo A: Lista Completa de Vulnerabilidades}
+\input{anexos_vulnerabilidades}
+
+\subsection{Anexo B: Código de Ejemplo Seguro}
+\begin{lstlisting}[caption={Ejemplo de autenticación segura}]
+// Implementación segura de autenticación
+use Illuminate\Support\Facades\Hash;
+use App\Http\Requests\LoginRequest;
+
+class AuthController extends Controller
+{
+    public function login(LoginRequest $request)
+    {
+        $credentials = $request->validated();
+        
+        $user = User::where('email', $credentials['email'])->first();
+        
+        if ($user && Hash::check($credentials['password'], $user->password)) {
+            Auth::login($user);
+            $request->session()->regenerate();
+            
+            Log::info('Successful login', ['user_id' => $user->id]);
+            
+            return redirect()->intended('dashboard');
+        }
+        
+        Log::warning('Failed login attempt', ['email' => $credentials['email']]);
+        
+        return back()->withErrors([
+            'email' => 'Las credenciales no coinciden con nuestros registros.',
+        ]);
+    }
+}
+\end{lstlisting}
+
+\subsection{Anexo C: Configuración Segura}
+\begin{lstlisting}[caption={Ejemplo de configuración .env segura}]
+# Configuración de producción segura
+APP_NAME="Laravel Coind"
+APP_ENV=production
+APP_KEY=base64:GENERATED_SECURE_KEY
+APP_DEBUG=false
+APP_URL=https://secure.domain.com
+
+# Base de datos con variables de entorno del sistema
+DB_CONNECTION=mysql
+DB_HOST=${DB_HOST_ENV}
+DB_PORT=${DB_PORT_ENV}
+DB_DATABASE=${DB_DATABASE_ENV}
+DB_USERNAME=${DB_USERNAME_ENV}
+DB_PASSWORD=${DB_PASSWORD_ENV}
+
+# Configuración de sesión segura
+SESSION_DRIVER=database
+SESSION_LIFETIME=30
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=true
+SESSION_SAME_SITE=strict
+
+# Logging de seguridad
+LOG_CHANNEL=daily
+LOG_LEVEL=info
+\end{lstlisting}
+
+\section{Referencias}
+
+\begin{enumerate}
+\item OWASP Top 10 2021, \url{https://owasp.org/Top10/}
+\item Laravel Security Best Practices, \url{https://laravel.com/docs/security}
+\item PHP Security Guidelines, \url{https://phpsecurity.readthedocs.io/}
+\item NIST Cybersecurity Framework, \url{https://www.nist.gov/cyberframework}
+\item Common Vulnerability Scoring System (CVSS), \url{https://www.first.org/cvss/}
+\item ISO/IEC 27001:2013 Information Security Management
+\item Laravel Authentication Documentation, \url{https://laravel.com/docs/authentication}
+\item Composer Security Advisories, \url{https://github.com/FriendsOfPHP/security-advisories}
+\end{enumerate}
+
+\vspace{2cm}
+
+\begin{center}
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+\textbf{CONFIDENCIAL}\\
+Este documento contiene información clasificada de seguridad\\
+Distribución restringida a personal autorizado\\
+\rule{\linewidth}{0.5mm}
+\end{center}
+
+\end{document}

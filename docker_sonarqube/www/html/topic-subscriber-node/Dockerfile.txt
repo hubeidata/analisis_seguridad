@@ -1,0 +1,20 @@
+# Usa una versión de Node.js compatible con firebase-admin (>=18)
+FROM node:18
+
+# Directorio de trabajo dentro del contenedor
+WORKDIR /app
+
+# Copia package.json y package-lock.json (si existe)
+COPY package*.json ./
+
+# Instala las dependencias
+RUN npm install
+
+# Copia todo el código al contenedor
+COPY . .
+
+# Exponer puerto (si tu app usa alguno, ej: 3000)
+EXPOSE 3000
+
+# Comando para iniciar la app
+CMD ["node", "index.js"]

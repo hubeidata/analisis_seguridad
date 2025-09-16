@@ -1,0 +1,57 @@
+Aplicación,Tipo,Framework,URL,Base de Datos,Servidor BD,Estado Seguridad,Vulnerabilidades
+Laravel COIND,Laravel,Laravel 8.12+,/pi3-coin,"bd_evento_conflicto, bd_dirin, proyecto_maguy",192.168.15.23,RIESGO ALTO,"APP_DEBUG=true, credenciales expuestas"
+Laravel DIRCRI,Laravel,Laravel 8.40+,/dircri-cims,"bd_dircri, bd_serpol",192.168.15.23,BUENO,"Configuración segura"
+Laravel DIVSEDIG,Laravel,Laravel 8.0+,/divsedig-app,bd_divsedig,192.168.15.23,CRÍTICO,"APP_DEBUG=true, auth básico"
+Laravel RENIEC,Laravel,Laravel 8.12+,/sistema-reniec,"bd_reniec, bd_dirin",192.168.15.23,CRÍTICO,"APP_DEBUG=true, credenciales expuestas"
+Laravel SuperBuho,Laravel,Laravel 8.12+,/superbuho,"bd_saga, bd_dirin, bd_evento_elecciones",192.168.10.201,BUENO,"Configuración segura"
+Topic Subscriber,Node.js,Express 4.x,Puerto 3001,Firebase,N/A,RIESGO MEDIO,"serviceAccountKey.json expuesto"
+RecuperaTuCelularYa,PHP,PHP Puro,/RecuperaTuCelularYa,recuperacelularya,192.168.15.23,RIESGO MEDIO,"Configuraciones básicas"
+Buh0_Servici0s,PHP,PHP Servicios Web,/Buh0_Servici0s,"Múltiples (MASPOL, RENIEC)",Múltiples,CRÍTICO,"APIs sin autenticación"
+
+Tecnología Frontend,Aplicaciones Usadas,Versión,Propósito
+Vue.js,3,"2.6-2.7","Framework JavaScript reactivo"
+Bootstrap,4,"4.x-5.x","Framework CSS responsive"
+jQuery,5,"3.x","Librería JavaScript"
+Google Maps API,2,"v3","Mapas interactivos"
+Leaflet,1,"1.x","Mapas alternativos"
+SweetAlert2,2,"11.x","Notificaciones elegantes"
+DataTables,2,"1.x","Tablas interactivas"
+Axios,3,"0.x","Cliente HTTP"
+
+Dependencia Backend,Aplicaciones,Propósito,Criticidad
+Laravel Framework,5,"Framework principal","CRÍTICA"
+Guzzle HTTP,3,"Cliente HTTP","ALTA"
+DomPDF,2,"Generación PDFs","MEDIA"
+Laravel Excel,2,"Manejo archivos Excel","MEDIA"
+Laravel Fortify,1,"Autenticación","ALTA"
+Spatie Permissions,1,"Manejo de roles","ALTA"
+Firebase Admin SDK,1,"Notificaciones push","MEDIA"
+
+Vulnerabilidad,Aplicaciones Afectadas,Nivel Riesgo,Acción Requerida
+Credenciales Hardcodeadas,"COIND, DIRCRI, DIVSEDIG, RENIEC, SuperBuho",CRÍTICO,"Mover a variables entorno"
+Debug Activado,"COIND, DIVSEDIG, RENIEC",ALTO,"APP_DEBUG=false"
+Contraseñas Reutilizadas,"DIRCRI, RENIEC, SuperBuho",CRÍTICO,"Cambiar credenciales únicas"
+Archivos Sensibles Expuestos,Todas,ALTO,"Proteger con .htaccess"
+APIs Sin Autenticación,Buh0_Servici0s,CRÍTICO,"Implementar auth"
+Configuraciones Inseguras,"Node.js, SMTP",ALTO,"Revisar configuraciones"
+
+Base de Datos,Aplicaciones Conectadas,Servidor,Tipo Datos
+bd_evento_conflicto,Laravel COIND,192.168.15.23,"Gestión conflictos"
+bd_dircri,Laravel DIRCRI,192.168.15.23,"Datos criminalística"
+bd_divsedig,Laravel DIVSEDIG,192.168.15.23,"Seguridad digital"
+bd_reniec,"Laravel RENIEC, Laravel COIND",192.168.15.23,"Datos RENIEC"
+bd_dirin,"Laravel COIND, Laravel RENIEC, Laravel SuperBuho",192.168.15.23,"Datos inteligencia"
+bd_saga,Laravel SuperBuho,192.168.10.201,"Sistema inteligencia"
+bd_serpol,Laravel DIRCRI,192.168.15.23,"Datos policiales"
+proyecto_maguy,"Laravel COIND, Laravel SuperBuho",192.168.15.23,"Proyecto especial"
+bd_evento_elecciones,Laravel SuperBuho,192.168.15.23,"Eventos electorales"
+recuperacelularya,RecuperaTuCelularYa,192.168.15.23,"Recuperación dispositivos"
+
+Servicio Externo,Aplicaciones,Configuración,Estado
+Google Maps API,"COIND, SuperBuho","API Keys configuradas","ACTIVO"
+Google reCAPTCHA,DIRCRI,"Site/Secret keys","ACTIVO"
+Firebase,Node.js App,"Service Account","ACTIVO"
+Servicios MASPOL,DIRCRI,"HTTP endpoints","ACTIVO"
+Servicios RENIEC,"DIRCRI, RENIEC","HTTP endpoints","ACTIVO"
+SMTP Gmail,"DIRCRI, RENIEC","Credenciales configuradas","ACTIVO"
+Sistema Águila,Buh0_Servici0s,"Validaciones","ACTIVO"

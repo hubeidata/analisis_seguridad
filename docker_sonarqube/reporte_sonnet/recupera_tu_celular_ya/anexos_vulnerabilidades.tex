@@ -1,0 +1,773 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+
+\geometry{left=2.5cm,right=2cm,top=2.5cm,bottom=2.5cm}
+
+\definecolor{criticalcolor}{RGB}{220,53,69}
+\definecolor{highcolor}{RGB}{255,193,7}
+\definecolor{mediumcolor}{RGB}{0,123,255}
+\definecolor{lowcolor}{RGB}{40,167,69}
+
+\tcbuselibrary{skins,breakable}
+
+% Configuración para el código
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{gray!10},
+    commentstyle=\color{green!50!black},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{gray},
+    stringstyle=\color{red},
+    basicstyle=\footnotesize\ttfamily,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+
+\lstset{style=codestyle}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Anexos Técnicos - RecuperaTuCelularYa}
+\fancyhead[R]{\small \today}
+\fancyfoot[C]{\thepage}
+
+\title{
+    \textbf{\LARGE ANEXOS TÉCNICOS}\\[0.3cm]
+    \textbf{\Large Sistema RecuperaTuCelularYa}\\[0.2cm]
+    \textbf{\large Detalles de Vulnerabilidades y Correcciones}
+}
+
+\author{
+    \textbf{Analista:} Vidal Alvarez Manuel\\
+    \textbf{División:} Ciberseguridad - PNP
+}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{ANEXO A: ANÁLISIS DETALLADO DE CÓDIGO VULNERABLE}
+
+\subsection{A.1 Exposición de Credenciales en LocalStorage}
+
+\subsubsection{Código Vulnerable Identificado}
+\begin{lstlisting}[language=JavaScript,caption=Almacenamiento inseguro en localStorage]
+// Archivo: js/app.js - Líneas aproximadas 2500-2520
+localStorage.setItem("YkpY", E);
+localStorage.setItem("MpJi", M);
+window.globalVariable = "Continuar";
+t.$router.push({name:"panelcontrol"});
+t.registrarsesion(n.data.usuario.id);
+
+// Datos cifrados almacenados en sessionStorage
+sessionStorage.setItem("qGbs", encryptedData);
+var decrypted = c.AES.decrypt(t, "fWsBDNph").toString(c.enc.Utf8);
+\end{lstlisting}
+
+\subsubsection{Problema de Seguridad}
+\begin{itemize}
+    \item Los tokens de autenticación se almacenan en localStorage
+    \item Accesible desde cualquier script JavaScript (XSS)
+    \item Persiste incluso después del cierre del navegador
+    \item No tiene protección automática contra ataques client-side
+\end{itemize}
+
+\subsubsection{Código Corregido}
+\begin{lstlisting}[language=JavaScript,caption=Almacenamiento seguro con httpOnly cookies]
+// Frontend - Remover localStorage completamente
+// Los tokens se manejan automáticamente vía cookies httpOnly
+
+// Backend Laravel - Configuración segura
+// config/session.php
+'secure' => true,           // Solo HTTPS
+'http_only' => true,        // No accesible vía JavaScript
+'same_site' => 'strict',    // Protección CSRF
+
+// Middleware de autenticación
+public function authenticate(Request $request)
+{
+    // Validar token desde cookie httpOnly
+    $token = $request->cookie('auth_token');
+    
+    if (!$this->validateToken($token)) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+    
+    return $next($request);
+}
+\end{lstlisting}
+
+\subsection{A.2 Cifrado Débil con Clave Hardcodeada}
+
+\subsubsection{Código Vulnerable}
+\begin{lstlisting}[language=JavaScript,caption=Clave de cifrado hardcodeada]
+// Archivo: js/app.js
+var e = "fWsBDNph";  // Clave hardcodeada
+var decrypted = c.AES.decrypt(t, e).toString(c.enc.Utf8);
+
+// Cifrado predecible
+var encrypted = c.AES.encrypt(data, "fWsBDNph").toString();
+\end{lstlisting}
+
+\subsubsection{Código Corregido}
+\begin{lstlisting}[language=PHP,caption=Generación segura de claves]
+// Backend Laravel - Generación dinámica de claves
+class EncryptionService 
+{
+    private $key;
+    
+    public function __construct()
+    {
+        // Generar clave única por sesión
+        $this->key = hash('sha256', 
+            config('app.key') . 
+            session()->getId() . 
+            now()->timestamp
+        );
+    }
+    
+    public function encrypt($data)
+    {
+        return Crypt::encrypt($data);  // Usar Laravel Crypt
+    }
+    
+    public function decrypt($encrypted)
+    {
+        return Crypt::decrypt($encrypted);
+    }
+}
+
+// Frontend - Sin claves expuestas
+// Los datos sensibles nunca se cifran en el cliente
+fetch('/api/secure-data', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken
+    },
+    body: JSON.stringify({data: sensitiveData})
+});
+\end{lstlisting}
+
+\subsection{A.3 Falta de Protección CSRF}
+
+\subsubsection{Código Vulnerable}
+\begin{lstlisting}[language=JavaScript,caption=Peticiones sin protección CSRF]
+// js/app.js - Peticiones vulnerables
+axios.post(this.publicPath + "enviar_codigo", formData)
+    .then(function(response) {
+        // Procesar respuesta
+    });
+
+// Sin token CSRF
+s.append("metodoElegido", this.correo1);
+s.append("dni", o);
+\end{lstlisting}
+
+\subsubsection{Código Corregido}
+\begin{lstlisting}[language=JavaScript,caption=Implementación de protección CSRF]
+// Frontend - Configuración de CSRF
+// Obtener token CSRF del meta tag
+const csrfToken = document.querySelector('meta[name="csrf-token"]')
+    .getAttribute('content');
+
+// Configurar axios globalmente
+axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
+
+// Petición segura
+const formData = new FormData();
+formData.append("metodoElegido", this.correo1);
+formData.append("dni", encryptedDni);
+formData.append("_token", csrfToken);
+
+axios.post(this.publicPath + "enviar_codigo", formData)
+    .then(response => {
+        // Procesar respuesta
+    })
+    .catch(error => {
+        if (error.response.status === 419) {
+            // Token CSRF expirado - recargar página
+            window.location.reload();
+        }
+    });
+\end{lstlisting}
+
+\begin{lstlisting}[language=PHP,caption=Backend Laravel - Middleware CSRF]
+// app/Http/Middleware/VerifyCsrfToken.php
+class VerifyCsrfToken extends Middleware
+{
+    protected $except = [
+        // Ninguna ruta excluida para máxima seguridad
+    ];
+    
+    protected function tokensMatch($request)
+    {
+        $token = $request->input('_token') ?: 
+                 $request->header('X-CSRF-TOKEN') ?: 
+                 $request->header('X-XSRF-TOKEN');
+                 
+        return is_string($session = $request->session()->token()) &&
+               is_string($token) &&
+               hash_equals($session, $token);
+    }
+}
+
+// Rutas protegidas
+Route::middleware(['web', 'csrf'])->group(function () {
+    Route::post('/enviar_codigo', 'AuthController@enviarCodigo');
+    Route::post('/registrar_devolucion', 'DevolucionController@registrar');
+    Route::post('/consultar_imei', 'ConsultaController@consultarImei');
+});
+\end{lstlisting}
+
+\section{ANEXO B: SCRIPTS DE CORRECCIÓN}
+
+\subsection{B.1 Script de Configuración Segura}
+
+\begin{lstlisting}[language=bash,caption=Script de hardening del sistema]
+#!/bin/bash
+# securizar_recupera_celular.sh
+# Script de configuración segura para RecuperaTuCelularYa
+
+echo "=== Configuración de Seguridad RecuperaTuCelularYa ==="
+
+# 1. Configurar variables de entorno seguras
+cat > .env.secure << EOF
+APP_NAME="RecuperaTuCelularYa"
+APP_ENV=production
+APP_KEY=$(php artisan key:generate --show)
+APP_DEBUG=false
+APP_URL=https://recuperacelular.pnp.gob.pe
+
+# Base de datos con credenciales seguras
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=recupera_celular_secure
+DB_USERNAME=recupera_user
+DB_PASSWORD=$(openssl rand -base64 32)
+
+# Configuración de sesiones seguras
+SESSION_DRIVER=database
+SESSION_LIFETIME=30
+SESSION_ENCRYPT=true
+SESSION_HTTP_ONLY=true
+SESSION_SAME_SITE=strict
+
+# Cache y cola seguros
+CACHE_DRIVER=redis
+QUEUE_CONNECTION=redis
+REDIS_PASSWORD=$(openssl rand -base64 24)
+
+# Mail configuration
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.pnp.gob.pe
+MAIL_PORT=587
+MAIL_ENCRYPTION=tls
+
+# Configuración de logging
+LOG_CHANNEL=daily
+LOG_LEVEL=warning
+EOF
+
+# 2. Configurar headers de seguridad
+cat > public/.htaccess.secure << EOF
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Headers de seguridad
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Prevenir acceso a archivos sensibles
+<FilesMatch "\.(env|log|md)$">
+    Require all denied
+</FilesMatch>
+EOF
+
+# 3. Configurar rate limiting
+cat > config/rate_limiting.php << EOF
+<?php
+return [
+    'api' => [
+        'max_attempts' => 60,
+        'decay_minutes' => 1,
+    ],
+    'login' => [
+        'max_attempts' => 5,
+        'decay_minutes' => 15,
+    ],
+    'password_reset' => [
+        'max_attempts' => 3,
+        'decay_minutes' => 60,
+    ],
+];
+EOF
+
+echo "✓ Configuración de seguridad completada"
+echo "⚠️  Revisar y ajustar configuraciones según el entorno"
+\end{lstlisting}
+
+\subsection{B.2 Middleware de Seguridad}
+
+\begin{lstlisting}[language=PHP,caption=Middleware personalizado de seguridad]
+<?php
+// app/Http/Middleware/SecurityHeaders.php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+
+class SecurityHeaders
+{
+    public function handle(Request $request, Closure $next)
+    {
+        $response = $next($request);
+
+        // Headers de seguridad
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('X-Frame-Options', 'DENY');
+        $response->headers->set('X-XSS-Protection', '1; mode=block');
+        $response->headers->set('Strict-Transport-Security', 
+            'max-age=31536000; includeSubDomains; preload');
+        
+        // CSP restrictivo
+        $csp = "default-src 'self'; " .
+               "script-src 'self' 'unsafe-inline' https://www.google-analytics.com; " .
+               "style-src 'self' 'unsafe-inline'; " .
+               "img-src 'self' data: https:; " .
+               "font-src 'self'; " .
+               "connect-src 'self'; " .
+               "frame-ancestors 'none'";
+        
+        $response->headers->set('Content-Security-Policy', $csp);
+        
+        // Remover headers que exponen información
+        $response->headers->remove('X-Powered-By');
+        $response->headers->remove('Server');
+        
+        return $response;
+    }
+}
+
+// app/Http/Middleware/ValidateInput.php
+class ValidateInput
+{
+    public function handle(Request $request, Closure $next)
+    {
+        // Validar y limpiar entradas
+        $input = $request->all();
+        
+        foreach ($input as $key => $value) {
+            if (is_string($value)) {
+                // Detectar posibles ataques
+                if ($this->detectSQLInjection($value) || 
+                    $this->detectXSS($value)) {
+                    
+                    Log::warning('Posible ataque detectado', [
+                        'ip' => $request->ip(),
+                        'input' => $key,
+                        'value' => $value,
+                        'user_agent' => $request->userAgent()
+                    ]);
+                    
+                    return response()->json([
+                        'error' => 'Invalid input detected'
+                    ], 400);
+                }
+                
+                // Limpiar entrada
+                $input[$key] = $this->sanitizeInput($value);
+            }
+        }
+        
+        $request->merge($input);
+        return $next($request);
+    }
+    
+    private function detectSQLInjection($input)
+    {
+        $patterns = [
+            '/(\b(select|insert|update|delete|drop|create|alter)\b)/i',
+            '/(\bunion\b.*\bselect\b)/i',
+            '/(\'|\"|;|--|\/\*|\*\/)/i'
+        ];
+        
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $input)) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    private function detectXSS($input)
+    {
+        $patterns = [
+            '/<script[^>]*>.*<\/script>/is',
+            '/javascript:/i',
+            '/on\w+\s*=/i'
+        ];
+        
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $input)) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    private function sanitizeInput($input)
+    {
+        return htmlspecialchars(strip_tags(trim($input)), 
+            ENT_QUOTES, 'UTF-8');
+    }
+}
+\end{lstlisting}
+
+\section{ANEXO C: CONFIGURACIONES DE PRODUCCIÓN}
+
+\subsection{C.1 Configuración de Nginx Segura}
+
+\begin{lstlisting}[language=nginx,caption=Configuración nginx para RecuperaTuCelularYa]
+# /etc/nginx/sites-available/recupera-celular
+server {
+    listen 443 ssl http2;
+    server_name recuperacelular.pnp.gob.pe;
+    root /var/www/recupera-celular/public;
+    index index.php;
+
+    # Certificados SSL
+    ssl_certificate /etc/ssl/certs/recupera-celular.pem;
+    ssl_certificate_key /etc/ssl/private/recupera-celular.key;
+    
+    # Configuración SSL segura
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-RSA-AES256-GCM-SHA512:DHE-RSA-AES256-GCM-SHA512;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+    
+    # Headers de seguridad
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    
+    # Ocultar versión de nginx
+    server_tokens off;
+    
+    # Rate limiting
+    limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+    limit_req_zone $binary_remote_addr zone=api:10m rate=60r/m;
+    
+    # Bloquear archivos sensibles
+    location ~ /\. {
+        deny all;
+    }
+    
+    location ~ \.(env|log|md|txt)$ {
+        deny all;
+    }
+    
+    # Rate limiting para login
+    location /api/auth {
+        limit_req zone=login burst=3 nodelay;
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+    
+    # Rate limiting para API
+    location /api/ {
+        limit_req zone=api burst=20 nodelay;
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+    
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+    
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+        
+        # Timeout configuration
+        fastcgi_read_timeout 30;
+        fastcgi_connect_timeout 30;
+        fastcgi_send_timeout 30;
+    }
+}
+
+# Redirección HTTP a HTTPS
+server {
+    listen 80;
+    server_name recuperacelular.pnp.gob.pe;
+    return 301 https://$server_name$request_uri;
+}
+\end{lstlisting}
+
+\subsection{C.2 Configuración de Base de Datos Segura}
+
+\begin{lstlisting}[language=sql,caption=Script de configuración segura MySQL]
+-- Configuración segura de base de datos para RecuperaTuCelularYa
+-- Ejecutar como root de MySQL
+
+-- 1. Crear base de datos
+CREATE DATABASE recupera_celular_secure 
+CHARACTER SET utf8mb4 
+COLLATE utf8mb4_unicode_ci;
+
+-- 2. Crear usuario con permisos limitados
+CREATE USER 'recupera_user'@'localhost' 
+IDENTIFIED BY 'PASSWORD_SEGURO_AQUI';
+
+-- 3. Otorgar permisos específicos (principio de menor privilegio)
+GRANT SELECT, INSERT, UPDATE, DELETE 
+ON recupera_celular_secure.* 
+TO 'recupera_user'@'localhost';
+
+-- 4. Crear usuario de solo lectura para reportes
+CREATE USER 'recupera_readonly'@'localhost' 
+IDENTIFIED BY 'PASSWORD_READONLY_AQUI';
+
+GRANT SELECT 
+ON recupera_celular_secure.* 
+TO 'recupera_readonly'@'localhost';
+
+-- 5. Configurar SSL para conexiones
+-- En /etc/mysql/mysql.conf.d/mysqld.cnf
+-- ssl-ca=/etc/mysql/ssl/ca-cert.pem
+-- ssl-cert=/etc/mysql/ssl/server-cert.pem
+-- ssl-key=/etc/mysql/ssl/server-key.pem
+
+-- 6. Habilitar logs de auditoría
+SET GLOBAL general_log = 'ON';
+SET GLOBAL log_output = 'TABLE';
+
+-- 7. Configurar timeouts de seguridad
+SET GLOBAL interactive_timeout = 300;
+SET GLOBAL wait_timeout = 300;
+SET GLOBAL max_connections = 50;
+
+FLUSH PRIVILEGES;
+\end{lstlisting}
+
+\section{ANEXO D: PLAN DE MONITOREO Y DETECCIÓN}
+
+\subsection{D.1 Sistema de Alertas}
+
+\begin{lstlisting}[language=PHP,caption=Sistema de alertas de seguridad]
+<?php
+// app/Services/SecurityMonitoringService.php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
+
+class SecurityMonitoringService
+{
+    public function logSecurityEvent($type, $details, $severity = 'medium')
+    {
+        $event = [
+            'timestamp' => now(),
+            'type' => $type,
+            'severity' => $severity,
+            'details' => $details,
+            'ip' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'user_id' => auth()->id()
+        ];
+        
+        // Log del evento
+        Log::channel('security')->{$severity}('Security Event', $event);
+        
+        // Alertas críticas
+        if ($severity === 'critical') {
+            $this->sendCriticalAlert($event);
+        }
+        
+        // Detectar patrones de ataque
+        $this->detectAttackPatterns($type, $details);
+        
+        return $event;
+    }
+    
+    private function sendCriticalAlert($event)
+    {
+        Mail::to('seguridad@pnp.gob.pe')->send(
+            new CriticalSecurityAlert($event)
+        );
+    }
+    
+    private function detectAttackPatterns($type, $details)
+    {
+        $key = "security_pattern_{$type}_" . request()->ip();
+        $count = Cache::increment($key);
+        
+        if ($count === 1) {
+            Cache::put($key, 1, now()->addMinutes(60));
+        }
+        
+        // Múltiples intentos desde misma IP
+        if ($count >= 5) {
+            $this->logSecurityEvent('pattern_detected', [
+                'pattern' => 'multiple_attempts',
+                'type' => $type,
+                'count' => $count,
+                'ip' => request()->ip()
+            ], 'critical');
+            
+            // Bloquear IP temporalmente
+            Cache::put('blocked_ip_' . request()->ip(), true, now()->addHours(24));
+        }
+    }
+    
+    public function checkBlockedIP()
+    {
+        $ip = request()->ip();
+        return Cache::has('blocked_ip_' . $ip);
+    }
+}
+
+// app/Http/Middleware/SecurityMonitoring.php
+class SecurityMonitoring
+{
+    public function handle(Request $request, Closure $next)
+    {
+        $monitor = app(SecurityMonitoringService::class);
+        
+        // Verificar IP bloqueada
+        if ($monitor->checkBlockedIP()) {
+            return response()->json(['error' => 'Access denied'], 403);
+        }
+        
+        // Procesar request
+        $response = $next($request);
+        
+        // Monitorear respuestas de error
+        if ($response->getStatusCode() >= 400) {
+            $monitor->logSecurityEvent('error_response', [
+                'status_code' => $response->getStatusCode(),
+                'route' => $request->route()->getName(),
+                'method' => $request->method()
+            ]);
+        }
+        
+        return $response;
+    }
+}
+\end{lstlisting}
+
+\subsection{D.2 Dashboard de Seguridad}
+
+\begin{lstlisting}[language=PHP,caption=Controller para dashboard de seguridad]
+<?php
+// app/Http/Controllers/SecurityDashboardController.php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class SecurityDashboardController extends Controller
+{
+    public function index()
+    {
+        return view('security.dashboard', [
+            'metrics' => $this->getSecurityMetrics(),
+            'alerts' => $this->getRecentAlerts(),
+            'blocked_ips' => $this->getBlockedIPs()
+        ]);
+    }
+    
+    private function getSecurityMetrics()
+    {
+        return [
+            'failed_logins_24h' => $this->getFailedLogins(),
+            'blocked_ips_count' => $this->getBlockedIPsCount(),
+            'critical_alerts' => $this->getCriticalAlerts(),
+            'api_abuse_attempts' => $this->getAPIAbuseAttempts()
+        ];
+    }
+    
+    private function getFailedLogins()
+    {
+        return DB::table('security_logs')
+            ->where('type', 'failed_login')
+            ->where('created_at', '>=', now()->subHours(24))
+            ->count();
+    }
+    
+    private function getRecentAlerts()
+    {
+        return DB::table('security_logs')
+            ->where('severity', 'critical')
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+    }
+    
+    private function getBlockedIPs()
+    {
+        return DB::table('blocked_ips')
+            ->where('blocked_until', '>', now())
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+}
+\end{lstlisting}
+
+\vspace{1cm}
+
+\begin{center}
+\textbf{Fin de Anexos Técnicos}\\
+\textbf{Analista:} Vidal Alvarez Manuel\\
+\textbf{División de Ciberseguridad - PNP}\\
+\textbf{Fecha:} \today
+\end{center}
+
+\end{document}

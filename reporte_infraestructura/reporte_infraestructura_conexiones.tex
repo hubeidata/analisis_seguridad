@@ -1,0 +1,564 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgf-pie}
+\usetikzlibrary{shapes,arrows,positioning,fit,backgrounds}
+\pgfplotsset{compat=1.16}
+
+\geometry{left=2.5cm,right=2.5cm,top=3cm,bottom=3cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Reporte de Infraestructura de Conexiones}
+\lhead{DIRIN - PNP}
+\cfoot{\thepage}
+
+\title{\textbf{REPORTE DE ANÁLISIS DE INFRAESTRUCTURA\\DE CONEXIONES DE BASE DE DATOS}}
+\author{Dirección de Inteligencia - Policía Nacional del Perú}
+\date{Septiembre 2025}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Resumen Ejecutivo}
+
+Este reporte presenta un análisis exhaustivo de la infraestructura de conexiones de base de datos identificada en los sistemas de la Dirección de Inteligencia de la Policía Nacional del Perú (DIRIN-PNP). El análisis se realizó sobre archivos de configuración de aplicaciones Laravel y scripts PHP que contienen información sensible sobre las conexiones a diferentes sistemas de base de datos.
+
+\subsection{Hallazgos Principales}
+\begin{itemize}
+    \item Se identificaron \textbf{2 servidores principales} de base de datos
+    \item Se encontraron \textbf{15+ bases de datos} diferentes en uso
+    \item Se detectaron \textbf{múltiples vulnerabilidades de seguridad} críticas
+    \item Se identificaron \textbf{4 tipos de conexión} diferentes (MySQL, ODBC/SQL Server)
+    \item Se encontraron \textbf{credenciales hardcodeadas} en archivos de configuración
+\end{itemize}
+
+\section{Análisis de Servidores de Base de Datos}
+
+\subsection{Servidor Principal DIRIN (192.168.10.201)}
+
+Este servidor aloja las bases de datos críticas del sistema DIRIN y sistemas relacionados.
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{Base de Datos} & \textbf{Usuario} & \textbf{Contraseña} & \textbf{Aplicación/Sistema} \\
+\hline
+\endhead
+bd\_dirin & hera & Edison831.1 & Conexiones principales DIRIN \\
+\hline
+bd\_dirin & user55 & bdDirinS3rpol & Laravel RENIEC, SuperBuho, COIND \\
+\hline
+bd\_referencias & hera & Edison831.1 & Sistema de referencias \\
+\hline
+sagitario & hera & Edison831.1 & Sistema Sagitario \\
+\hline
+\end{longtable}
+
+\subsection{Servidor de Aplicaciones (192.168.15.23)}
+
+Servidor que aloja múltiples bases de datos de aplicaciones y sistemas especializados.
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{Base de Datos} & \textbf{Usuario} & \textbf{Contraseña} & \textbf{Aplicación/Sistema} \\
+\hline
+\endhead
+bd\_entidades & prueba & vehiculos123@. & Sistema de entidades \\
+\hline
+bd\_reniec & prueba & vehiculos123@. & Conexión RENIEC principal \\
+\hline
+bd\_reniec & user55 & 4rt3m1saS3rpol & Laravel sistema RENIEC \\
+\hline
+bd\_ig & prueba & vehiculos123@. & Sistema IG \\
+\hline
+bd\_saga & prueba & vehiculos123@. & Sistema SAGA \\
+\hline
+bd\_dircri & prueba & vehiculos123@. & Sistema DIRCRI \\
+\hline
+serpol & prueba & vehiculos123@. & Sistema SERPOL \\
+\hline
+orion & prueba & vehiculos123@. & Sistema ORION \\
+\hline
+bd\_personalpnp & dbcocor & dbcocor & Base de datos de personal PNP \\
+\hline
+bd\_evento\_elecciones & user55 & 4rt3m1saS3rpol & Eventos electorales \\
+\hline
+bd\_evento\_conflicto & user55 & 4rt3m1saS3rpol & Eventos de conflicto \\
+\hline
+proyecto\_maguy & user55 & 4rt3m1saS3rpol & Proyecto MAGUY \\
+\hline
+recuperacelularya & user55 & 4rt3m1saS3rpol & Sistema RecuperaCelularYa \\
+\hline
+\end{longtable}
+
+\section{Conexiones ODBC/SQL Server}
+
+Se identificaron múltiples conexiones ODBC para sistemas SQL Server externos:
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{DSN} & \textbf{Usuario} & \textbf{Contraseña} & \textbf{Sistema} \\
+\hline
+\endhead
+MSSQLTest & usuario\_DIRIN & Edison831.1 & Sistema DIPER \\
+\hline
+MSSQLDIRTELNEW & usuario\_bedoya & EdisonMasp0l831.1..... & DIPER DIRTEL Nuevo \\
+\hline
+MSSQLDIPER\_DIRTEL & usuario\_bedoya & Masp0l195. & DIPER DIRTEL \\
+\hline
+MySDNNAME & usuario\_bedoya & Edison831.1 & Sistema de denuncias \\
+\hline
+MSSQLCENOPOL\_DIRTEL & usuario\_esalas & CenoP0L195...... & Sistema CENOPOL \\
+\hline
+MyDSNName & usuario\_esalas & Denuncia.195 & Sistema SIDPOL \\
+\hline
+\end{longtable}
+
+\section{Análisis de Aplicaciones Laravel}
+
+\subsection{Laravel Sistema RENIEC}
+\textbf{Ubicación:} \texttt{/laravel\_sistema-reniec/}
+
+\textbf{Conexiones configuradas:}
+\begin{itemize}
+    \item \textbf{Principal:} 192.168.15.23:3306/bd\_reniec (user55)
+    \item \textbf{Secundaria:} 192.168.10.201:3306/bd\_dirin (user55)
+\end{itemize}
+
+\subsection{Laravel SuperBuho}
+\textbf{Ubicación:} \texttt{/laravel\_superbuho/}
+
+\textbf{Conexiones múltiples configuradas:}
+\begin{itemize}
+    \item \textbf{Local:} 127.0.0.1:3306/bd\_saga (root)
+    \item \textbf{DIRIN:} 192.168.10.201:3306/bd\_dirin (user55)
+    \item \textbf{Agente:} 192.168.15.23:3306/bd\_evento\_elecciones (user55)
+    \item \textbf{MAGUY:} 192.168.15.23:3306/proyecto\_maguy (user55)
+\end{itemize}
+
+\subsection{Laravel COIND}
+\textbf{Ubicación:} \texttt{/laravel\_coind/}
+
+\textbf{Conexiones configuradas:}
+\begin{itemize}
+    \item \textbf{Principal:} 192.168.15.23:3306/bd\_evento\_conflicto (user55)
+    \item \textbf{DIRIN:} 192.168.10.201:3306/bd\_dirin (user55)
+    \item \textbf{MAGUY:} 192.168.15.23:3306/proyecto\_maguy (user55)
+\end{itemize}
+
+\section{Vulnerabilidades de Seguridad Identificadas}
+
+\subsection{Críticas}
+\begin{enumerate}
+    \item \textcolor{red}{\textbf{Credenciales hardcodeadas}} en archivos de configuración accesibles
+    \item \textcolor{red}{\textbf{Contraseñas reutilizadas}} entre múltiples sistemas
+    \item \textcolor{red}{\textbf{Archivos .env expuestos}} con información sensible
+    \item \textcolor{red}{\textbf{Contraseñas débiles}} como "prueba", "dbcocor"
+\end{enumerate}
+
+\subsection{Altas}
+\begin{enumerate}
+    \item \textcolor{orange}{\textbf{Múltiples usuarios}} con acceso a la misma base de datos
+    \item \textcolor{orange}{\textbf{Configuración de depuración activada}} en producción
+    \item \textcolor{orange}{\textbf{Conexiones sin cifrado}} explícito configurado
+\end{enumerate}
+
+\subsection{Medias}
+\begin{enumerate}
+    \item Falta de documentación de conexiones
+    \item Inconsistencias en nomenclatura de bases de datos
+    \item Configuraciones duplicadas entre aplicaciones
+\end{enumerate}
+
+\section{Mapeo de Red y Arquitectura}
+
+\subsection{Diagrama de Topología de Red}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    server/.style={rectangle, draw=blue!60, fill=blue!5, very thick, minimum size=1cm, text width=2.5cm, align=center},
+    database/.style={cylinder, draw=green!60, fill=green!5, very thick, minimum size=0.8cm, text width=2cm, align=center, aspect=0.25},
+    app/.style={rectangle, draw=orange!60, fill=orange!5, very thick, minimum size=0.8cm, text width=2cm, align=center},
+    odbc/.style={diamond, draw=red!60, fill=red!5, very thick, minimum size=0.8cm, text width=1.5cm, align=center},
+    network/.style={ellipse, draw=gray!60, fill=gray!5, very thick, minimum size=1.5cm, text width=3cm, align=center}
+]
+
+% Network segments
+\node[network] (net1) at (0,8) {Red DIRIN\\192.168.10.0/24};
+\node[network] (net2) at (8,8) {Red Aplicaciones\\192.168.15.0/24};
+\node[network] (net3) at (4,2) {Servicios Locales\\127.0.0.1};
+
+% Main servers
+\node[server] (server1) at (0,6) {Servidor DIRIN\\192.168.10.201};
+\node[server] (server2) at (8,6) {Servidor Apps\\192.168.15.23};
+\node[server] (server3) at (10,6) {Servidor PNP\\192.168.15.25};
+
+% Databases on DIRIN server
+\node[database] (db1) at (-2,4) {bd\_dirin};
+\node[database] (db2) at (0,4) {bd\_referencias};
+\node[database] (db3) at (2,4) {sagitario};
+
+% Databases on Apps server
+\node[database] (db4) at (6,4) {bd\_reniec};
+\node[database] (db5) at (7,4) {bd\_saga};
+\node[database] (db6) at (8,4) {bd\_dircri};
+\node[database] (db7) at (9,4) {bd\_ig};
+\node[database] (db8) at (10,4) {serpol};
+\node[database] (db9) at (6,3) {orion};
+\node[database] (db10) at (7,3) {proyecto\_maguy};
+\node[database] (db11) at (8,3) {bd\_entidades};
+\node[database] (db12) at (9,3) {recuperacelularya};
+
+% Database on PNP server
+\node[database] (db13) at (10,4.5) {bd\_personalpnp};
+
+% Laravel applications
+\node[app] (app1) at (2,0) {Laravel\\RENIEC};
+\node[app] (app2) at (4,0) {Laravel\\SuperBuho};
+\node[app] (app3) at (6,0) {Laravel\\COIND};
+
+% ODBC connections
+\node[odbc] (odbc1) at (12,6) {DIPER};
+\node[odbc] (odbc2) at (12,5) {CENOPOL};
+\node[odbc] (odbc3) at (12,4) {SIDPOL};
+
+% Network connections
+\draw[thick] (net1) -- (server1);
+\draw[thick] (net2) -- (server2);
+\draw[thick] (net2) -- (server3);
+
+% Server to database connections
+\draw[blue] (server1) -- (db1);
+\draw[blue] (server1) -- (db2);
+\draw[blue] (server1) -- (db3);
+
+\draw[blue] (server2) -- (db4);
+\draw[blue] (server2) -- (db5);
+\draw[blue] (server2) -- (db6);
+\draw[blue] (server2) -- (db7);
+\draw[blue] (server2) -- (db8);
+\draw[blue] (server2) -- (db9);
+\draw[blue] (server2) -- (db10);
+\draw[blue] (server2) -- (db11);
+\draw[blue] (server2) -- (db12);
+
+\draw[blue] (server3) -- (db13);
+
+% Application connections
+\draw[orange, dashed] (app1) -- (db4);
+\draw[orange, dashed] (app1) -- (db1);
+\draw[orange, dashed] (app2) -- (db1);
+\draw[orange, dashed] (app2) -- (db5);
+\draw[orange, dashed] (app2) -- (db10);
+\draw[orange, dashed] (app3) -- (db1);
+\draw[orange, dashed] (app3) -- (db10);
+
+% ODBC connections
+\draw[red, dotted, thick] (odbc1) -- (server2);
+\draw[red, dotted, thick] (odbc2) -- (server2);
+\draw[red, dotted, thick] (odbc3) -- (server2);
+
+\end{tikzpicture}
+\caption{Topología de Red y Distribución de Servidores de Base de Datos}
+\label{fig:topology}
+\end{figure}
+
+\subsection{Segmentación de Red}
+\begin{itemize}
+    \item \textbf{Red DIRIN:} 192.168.10.0/24 (Servidor 192.168.10.201)
+    \item \textbf{Red Aplicaciones:} 192.168.15.0/24 (Servidor 192.168.15.23)
+    \item \textbf{Servicios Locales:} 127.0.0.1 (Instancias locales)
+\end{itemize}
+
+\subsection{Patrones de Conectividad}
+\begin{itemize}
+    \item Las aplicaciones Laravel mantienen conexiones múltiples
+    \item Los scripts PHP utilizan funciones específicas por sistema
+    \item Existe redundancia en las configuraciones de conexión
+    \item Los sistemas ODBC se conectan a servidores SQL Server externos
+\end{itemize}
+
+\section{Análisis Gráfico de la Infraestructura}
+
+\subsection{Distribución de Bases de Datos por Servidor}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=20pt,
+    xlabel={Servidores},
+    ylabel={Número de Bases de Datos},
+    ymin=0,
+    ymax=15,
+    symbolic x coords={DIRIN\\192.168.10.201, Apps\\192.168.15.23, PNP\\192.168.15.25, Local\\127.0.0.1},
+    xtick=data,
+    x tick label style={align=center},
+    nodes near coords,
+    enlarge x limits=0.2,
+    legend style={at={(0.5,-0.2)},anchor=north,legend columns=-1},
+    width=12cm,
+    height=8cm
+]
+\addplot[fill=blue!60] coordinates {
+    (DIRIN\\192.168.10.201, 3)
+    (Apps\\192.168.15.23, 12)
+    (PNP\\192.168.15.25, 1)
+    (Local\\127.0.0.1, 1)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Distribución de Bases de Datos por Servidor}
+\label{fig:db_distribution}
+\end{figure}
+
+\subsection{Análisis de Riesgo de Seguridad por Servidor}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\pie[
+    radius=3,
+    text=legend,
+    color={red!70, orange!70, yellow!70}
+]{
+    75/Riesgo Crítico,
+    20/Riesgo Alto,
+    5/Riesgo Medio
+}
+\end{tikzpicture}
+\caption{Distribución de Riesgos de Seguridad Identificados}
+\label{fig:security_risks}
+\end{figure}
+
+\subsection{Tipos de Conexión de Base de Datos}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    bar width=15pt,
+    xlabel={Número de Conexiones},
+    ylabel={Tipo de Conexión},
+    ymin=-0.5,
+    ymax=3.5,
+    ytick={0,1,2,3},
+    yticklabels={MySQL Local, MySQL Remoto, ODBC/SQL Server, Localhost},
+    nodes near coords,
+    enlarge y limits=0.2,
+    width=12cm,
+    height=8cm
+]
+\addplot[fill=green!60] coordinates {
+    (1, 0)
+    (17, 1)
+    (6, 2)
+    (1, 3)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Distribución por Tipo de Conexión de Base de Datos}
+\label{fig:connection_types}
+\end{figure}
+
+\subsection{Mapa de Vulnerabilidades por Sistema}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    vuln/.style={rectangle, draw=red!60, fill=red!20, very thick, minimum size=1cm, text width=2.5cm, align=center},
+    system/.style={ellipse, draw=blue!60, fill=blue!10, very thick, minimum size=1cm, text width=2cm, align=center}
+]
+
+% Systems
+\node[system] (sys1) at (0,6) {DIRIN};
+\node[system] (sys2) at (4,6) {RENIEC};
+\node[system] (sys3) at (8,6) {SuperBuho};
+\node[system] (sys4) at (12,6) {COIND};
+
+\node[system] (sys5) at (0,3) {DIRCRI};
+\node[system] (sys6) at (4,3) {SERPOL};
+\node[system] (sys7) at (8,3) {CENOPOL};
+\node[system] (sys8) at (12,3) {DIPER};
+
+% Vulnerabilities
+\node[vuln] (v1) at (2,8) {Credenciales\\Hardcodeadas};
+\node[vuln] (v2) at (6,8) {Contraseñas\\Débiles};
+\node[vuln] (v3) at (10,8) {Debug\\Activado};
+\node[vuln] (v4) at (2,1) {Sin\\Cifrado};
+\node[vuln] (v5) at (6,1) {Acceso\\Múltiple};
+\node[vuln] (v6) at (10,1) {Config\\Expuesta};
+
+% Connections showing vulnerabilities affecting systems
+\draw[red, thick] (v1) -- (sys1);
+\draw[red, thick] (v1) -- (sys2);
+\draw[red, thick] (v1) -- (sys3);
+\draw[red, thick] (v1) -- (sys4);
+\draw[red, thick] (v1) -- (sys5);
+\draw[red, thick] (v1) -- (sys6);
+\draw[red, thick] (v1) -- (sys7);
+\draw[red, thick] (v1) -- (sys8);
+
+\draw[orange, thick] (v2) -- (sys5);
+\draw[orange, thick] (v2) -- (sys6);
+
+\draw[orange, thick] (v3) -- (sys2);
+\draw[orange, thick] (v3) -- (sys4);
+
+\draw[yellow, thick] (v4) -- (sys1);
+\draw[yellow, thick] (v4) -- (sys2);
+\draw[yellow, thick] (v4) -- (sys3);
+
+\draw[yellow, thick] (v5) -- (sys1);
+\draw[yellow, thick] (v5) -- (sys8);
+
+\draw[orange, thick] (v6) -- (sys2);
+\draw[orange, thick] (v6) -- (sys3);
+\draw[orange, thick] (v6) -- (sys4);
+
+\end{tikzpicture}
+\caption{Mapa de Vulnerabilidades por Sistema}
+\label{fig:vulnerability_map}
+\end{figure}
+
+\section{Sistemas y Servicios Identificados}
+
+\subsection{Sistemas Core}
+\begin{itemize}
+    \item \textbf{DIRIN:} Sistema principal de inteligencia
+    \item \textbf{RENIEC:} Integración con Registro Nacional de Identificación
+    \item \textbf{SERPOL:} Sistema de servicios policiales
+    \item \textbf{SAGA:} Sistema de gestión administrativa
+\end{itemize}
+
+\subsection{Sistemas Especializados}
+\begin{itemize}
+    \item \textbf{DIRCRI:} Dirección de Criminalística
+    \item \textbf{CENOPOL:} Centro de Operaciones Policiales
+    \item \textbf{DIPER:} Sistema DIPER/DIRTEL
+    \item \textbf{SuperBuho:} Sistema de inteligencia avanzada
+\end{itemize}
+
+\subsection{Sistemas de Apoyo}
+\begin{itemize}
+    \item \textbf{RecuperaCelularYa:} Sistema de recuperación de dispositivos
+    \item \textbf{Proyecto MAGUY:} Sistema especializado
+    \item \textbf{ORION:} Sistema de monitoreo
+    \item \textbf{SAGITARIO:} Sistema complementario
+\end{itemize}
+
+\section{Análisis de Configuración de Correo}
+
+\subsection{Configuraciones SMTP}
+Se identificaron las siguientes configuraciones de correo:
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{Sistema} & \textbf{Servidor SMTP} & \textbf{Puerto} & \textbf{Cuenta} \\
+\hline
+\endhead
+RENIEC & smtp.gmail.com & 587 & 72752496@continental.edu.pe \\
+\hline
+SuperBuho & smtp.gmail.com & 587 & buho.unintec@gmail.com \\
+\hline
+General & smtp.gmail.com & 465 & luisantonyhg@gmail.com \\
+\hline
+COIND & mailhog & 1025 & Local (desarrollo) \\
+\hline
+\end{longtable}
+
+\section{Recomendaciones de Seguridad}
+
+\subsection{Inmediatas (Críticas)}
+\begin{enumerate}
+    \item \textbf{Migrar credenciales} a variables de entorno o gestores de secretos
+    \item \textbf{Cambiar todas las contraseñas} hardcodeadas identificadas
+    \item \textbf{Implementar rotación} de credenciales automática
+    \item \textbf{Restringir acceso} a archivos de configuración
+    \item \textbf{Desactivar modo debug} en entornos de producción
+\end{enumerate}
+
+\subsection{A Corto Plazo (Altas)}
+\begin{enumerate}
+    \item \textbf{Implementar cifrado} en conexiones de base de datos
+    \item \textbf{Auditar permisos} de usuarios de base de datos
+    \item \textbf{Segmentar red} con firewalls entre servidores
+    \item \textbf{Implementar monitoring} de conexiones
+    \item \textbf{Documentar oficialmente} toda la infraestructura
+\end{enumerate}
+
+\subsection{A Mediano Plazo (Medias)}
+\begin{enumerate}
+    \item \textbf{Centralizar gestión} de configuraciones
+    \item \textbf{Implementar backup} automático de configuraciones
+    \item \textbf{Establecer políticas} de nomenclatura estándar
+    \item \textbf{Crear entornos} separados de desarrollo/producción
+    \item \textbf{Implementar logs} centralizados de acceso
+\end{enumerate}
+
+\section{Plan de Remediación}
+
+\subsection{Fase 1: Seguridad Inmediata (1-2 semanas)}
+\begin{itemize}
+    \item Inventario completo de credenciales expuestas
+    \item Cambio masivo de contraseñas
+    \item Implementación de variables de entorno
+    \item Restricción de acceso a archivos críticos
+\end{itemize}
+
+\subsection{Fase 2: Fortalecimiento (1-2 meses)}
+\begin{itemize}
+    \item Implementación de gestor de secretos
+    \item Configuración de conexiones cifradas
+    \item Auditoría de permisos de base de datos
+    \item Implementación de monitoreo básico
+\end{itemize}
+
+\subsection{Fase 3: Optimización (3-6 meses)}
+\begin{itemize}
+    \item Centralización de configuraciones
+    \item Automatización de despliegues
+    \item Implementación de CI/CD seguro
+    \item Documentación completa de procesos
+\end{itemize}
+
+\section{Conclusiones}
+
+El análisis revela una infraestructura compleja con múltiples sistemas interconectados que presenta serios riesgos de seguridad debido a la exposición de credenciales y configuraciones inseguras. La implementación inmediata de las recomendaciones de seguridad es crítica para proteger los sistemas de la DIRIN-PNP.
+
+Se recomienda priorizar la remediación de vulnerabilidades críticas y establecer un programa continuo de gestión de seguridad de la infraestructura de base de datos.
+
+\subsection{Métricas Clave}
+\begin{itemize}
+    \item \textbf{Servidores de BD identificados:} 2 principales + servicios locales
+    \item \textbf{Bases de datos catalogadas:} 15+
+    \item \textbf{Vulnerabilidades críticas:} 4
+    \item \textbf{Sistemas afectados:} 10+ aplicaciones
+    \item \textbf{Tipos de conexión:} MySQL, ODBC/SQL Server
+\end{itemize}
+
+\vspace{1cm}
+\hrule
+\vspace{0.5cm}
+\small
+\textbf{Documento generado automáticamente el \today}\\
+\textbf{Clasificación:} Confidencial - Solo personal autorizado\\
+\textbf{Distribución:} Dirección de Inteligencia - PNP
+\end{document}

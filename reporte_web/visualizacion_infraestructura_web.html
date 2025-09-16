@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infraestructura Web DIRIN-PNP - Visualización Interactiva</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        .widget {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .widget:hover {
+            transform: translateY(-5px);
+        }
+        .widget h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+        }
+        .metric.warning {
+            border-left-color: #ffc107;
+        }
+        .metric.danger {
+            border-left-color: #dc3545;
+        }
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .app-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .app-card.laravel {
+            border-left-color: #ff2d20;
+        }
+        .app-card.nodejs {
+            border-left-color: #68a063;
+        }
+        .app-card.php {
+            border-left-color: #777bb3;
+        }
+        .app-card h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .app-card p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+        .status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .status.good {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status.critical {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        .architecture-diagram {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        .vulnerability-alert {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #721c24;
+        }
+        .vulnerability-alert h4 {
+            margin: 0 0 10px 0;
+            color: #721c24;
+        }
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .tech-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .network-diagram {
+            width: 100%;
+            height: 400px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Infraestructura Web DIRIN-PNP</h1>
+            <p>Dashboard Interactivo de Análisis y Monitoreo</p>
+        </div>
+
+        <div class="dashboard">
+            <!-- Métricas Generales -->
+            <div class="widget">
+                <h3>📊 Métricas Generales</h3>
+                <div class="metric">
+                    <span>Total Aplicaciones Web</span>
+                    <strong>8</strong>
+                </div>
+                <div class="metric">
+                    <span>Aplicaciones Laravel</span>
+                    <strong>5</strong>
+                </div>
+                <div class="metric warning">
+                    <span>Vulnerabilidades Críticas</span>
+                    <strong>6</strong>
+                </div>
+                <div class="metric">
+                    <span>Bases de Datos Conectadas</span>
+                    <strong>12</strong>
+                </div>
+                <div class="metric">
+                    <span>APIs Externas</span>
+                    <strong>6</strong>
+                </div>
+            </div>
+
+            <!-- Alertas de Seguridad -->
+            <div class="widget">
+                <h3>🚨 Alertas de Seguridad</h3>
+                <div class="vulnerability-alert">
+                    <h4>Crítico: Credenciales Hardcodeadas</h4>
+                    <p>5 aplicaciones tienen credenciales expuestas en archivos .env</p>
+                </div>
+                <div class="vulnerability-alert">
+                    <h4>Alto: Debug Activado en Producción</h4>
+                    <p>3 aplicaciones Laravel tienen APP_DEBUG=true</p>
+                </div>
+                <div class="metric danger">
+                    <span>Nivel de Riesgo General</span>
+                    <strong>ALTO</strong>
+                </div>
+            </div>
+
+            <!-- Estado de Aplicaciones -->
+            <div class="widget">
+                <h3>🖥️ Estado de Aplicaciones</h3>
+                <div class="chart-container">
+                    <canvas id="appStatusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Tecnologías Frontend -->
+            <div class="widget">
+                <h3>🎨 Tecnologías Frontend</h3>
+                <div class="chart-container">
+                    <canvas id="frontendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventario de Aplicaciones -->
+        <div class="section">
+            <h3>📱 Inventario de Aplicaciones Web</h3>
+            <div class="app-grid">
+                <div class="app-card laravel">
+                    <h4>Laravel COIND</h4>
+                    <p><strong>Propósito:</strong> Gestión de Conflictos y Eventos</p>
+                    <p><strong>URL:</strong> /pi3-coin</p>
+                    <p><strong>Framework:</strong> Laravel 8.12+</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">Vue.js 2.7</span>
+                        <span class="tech-tag">Bootstrap 5.3</span>
+                        <span class="tech-tag">Google Maps</span>
+                    </div>
+                    <span class="status warning">Riesgo Alto</span>
+                </div>
+
+                <div class="app-card laravel">
+                    <h4>Laravel DIRCRI</h4>
+                    <p><strong>Propósito:</strong> Sistema de Criminalística</p>
+                    <p><strong>URL:</strong> /dircri-cims</p>
+                    <p><strong>Framework:</strong> Laravel 8.40+</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">Laravel Fortify</span>
+                        <span class="tech-tag">DataTables</span>
+                        <span class="tech-tag">reCAPTCHA</span>
+                    </div>
+                    <span class="status good">Seguro</span>
+                </div>
+
+                <div class="app-card laravel">
+                    <h4>Laravel DIVSEDIG</h4>
+                    <p><strong>Propósito:</strong> División Seguridad Digital</p>
+                    <p><strong>URL:</strong> /divsedig-app</p>
+                    <p><strong>Framework:</strong> Laravel 8.0+</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">PHP 7.3+</span>
+                        <span class="tech-tag">MySQL</span>
+                    </div>
+                    <span class="status critical">Crítico</span>
+                </div>
+
+                <div class="app-card laravel">
+                    <h4>Laravel RENIEC</h4>
+                    <p><strong>Propósito:</strong> Integración RENIEC</p>
+                    <p><strong>URL:</strong> /sistema-reniec</p>
+                    <p><strong>Framework:</strong> Laravel 8.12+</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">RENIEC API</span>
+                        <span class="tech-tag">SMTP Gmail</span>
+                    </div>
+                    <span class="status critical">Crítico</span>
+                </div>
+
+                <div class="app-card laravel">
+                    <h4>Laravel SuperBuho</h4>
+                    <p><strong>Propósito:</strong> Sistema de Inteligencia</p>
+                    <p><strong>URL:</strong> /superbuho</p>
+                    <p><strong>Framework:</strong> Laravel 8.12+</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">Vue.js 2.6</span>
+                        <span class="tech-tag">Leaflet</span>
+                        <span class="tech-tag">QR Generator</span>
+                    </div>
+                    <span class="status good">Seguro</span>
+                </div>
+
+                <div class="app-card nodejs">
+                    <h4>Topic Subscriber</h4>
+                    <p><strong>Propósito:</strong> Notificaciones Firebase</p>
+                    <p><strong>Puerto:</strong> 3001</p>
+                    <p><strong>Framework:</strong> Node.js + Express</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">Firebase Admin</span>
+                        <span class="tech-tag">CORS</span>
+                    </div>
+                    <span class="status warning">Riesgo Medio</span>
+                </div>
+
+                <div class="app-card php">
+                    <h4>RecuperaTuCelularYa</h4>
+                    <p><strong>Propósito:</strong> Recuperación de Dispositivos</p>
+                    <p><strong>Tecnología:</strong> PHP Puro</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">MySQL</span>
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">CSS Custom</span>
+                    </div>
+                    <span class="status warning">Riesgo Medio</span>
+                </div>
+
+                <div class="app-card php">
+                    <h4>Buh0_Servici0s</h4>
+                    <p><strong>Propósito:</strong> Servicios Web Centralizados</p>
+                    <p><strong>Tecnología:</strong> PHP Web Services</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">SOAP/REST</span>
+                        <span class="tech-tag">SQL Server</span>
+                        <span class="tech-tag">MySQL</span>
+                    </div>
+                    <span class="status critical">APIs Sin Auth</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagrama de Arquitectura -->
+        <div class="section">
+            <h3>🏗️ Arquitectura de Red</h3>
+            <div class="architecture-diagram">
+                <svg class="network-diagram" id="networkDiagram"></svg>
+            </div>
+        </div>
+
+        <!-- Análisis de Dependencias -->
+        <div class="section">
+            <h3>📦 Análisis de Dependencias</h3>
+            <div class="dashboard">
+                <div class="widget">
+                    <h3>Backend Dependencies</h3>
+                    <div class="chart-container">
+                        <canvas id="backendChart"></canvas>
+                    </div>
+                </div>
+                <div class="widget">
+                    <h3>Versiones de Laravel</h3>
+                    <div class="chart-container">
+                        <canvas id="laravelChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recomendaciones -->
+        <div class="section">
+            <h3>💡 Recomendaciones Prioritarias</h3>
+            <div class="vulnerability-alert">
+                <h4>🔴 Acción Inmediata (0-1 semana)</h4>
+                <ul>
+                    <li>Desactivar APP_DEBUG=false en DIVSEDIG, RENIEC y COIND</li>
+                    <li>Mover credenciales de .env a variables de entorno seguras</li>
+                    <li>Cambiar contraseñas reutilizadas entre aplicaciones</li>
+                    <li>Proteger serviceAccountKey.json de Firebase</li>
+                </ul>
+            </div>
+            <div class="metric warning">
+                <span>🟡 Prioridad Alta (1-2 semanas)</span>
+                <span>Implementar autenticación robusta y CORS</span>
+            </div>
+            <div class="metric">
+                <span>🟢 Prioridad Media (1-2 meses)</span>
+                <span>Migrar a Laravel LTS y optimizar performance</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de gráficos
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        Chart.defaults.plugins.legend.position = 'bottom';
+
+        // Gráfico de Estado de Aplicaciones
+        const appStatusCtx = document.getElementById('appStatusChart').getContext('2d');
+        new Chart(appStatusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Seguras', 'Riesgo Alto', 'Críticas'],
+                datasets: [{
+                    data: [2, 3, 3],
+                    backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Gráfico de Tecnologías Frontend
+        const frontendCtx = document.getElementById('frontendChart').getContext('2d');
+        new Chart(frontendCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Vue.js 2.x', 'Bootstrap', 'jQuery', 'Google Maps', 'Leaflet'],
+                datasets: [{
+                    label: 'Uso en Aplicaciones',
+                    data: [3, 4, 5, 2, 1],
+                    backgroundColor: '#667eea',
+                    borderColor: '#5a67d8',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 6
+                    }
+                }
+            }
+        });
+
+        // Gráfico de Dependencias Backend
+        const backendCtx = document.getElementById('backendChart').getContext('2d');
+        new Chart(backendCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Laravel Framework', 'Guzzle HTTP', 'DomPDF', 'Excel', 'Auth Systems'],
+                datasets: [{
+                    data: [5, 3, 2, 2, 4],
+                    backgroundColor: ['#ff2d20', '#36a2eb', '#ff9f40', '#4bc0c0', '#9966ff'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Gráfico de Versiones Laravel
+        const laravelCtx = document.getElementById('laravelChart').getContext('2d');
+        new Chart(laravelCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Laravel 8.0', 'Laravel 8.12+', 'Laravel 8.40+'],
+                datasets: [{
+                    label: 'Aplicaciones',
+                    data: [1, 3, 1],
+                    backgroundColor: ['#ff9f40', '#ff2d20', '#36a2eb'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 4
+                    }
+                }
+            }
+        });
+
+        // Diagrama de Red con D3.js
+        const networkSvg = d3.select("#networkDiagram");
+        const width = networkSvg.node().getBoundingClientRect().width;
+        const height = 400;
+
+        // Datos del diagrama de red
+        const nodes = [
+            {id: "internet", label: "Internet", type: "external", x: width/2, y: 50},
+            {id: "loadbalancer", label: "Load Balancer", type: "infrastructure", x: width/2, y: 120},
+            {id: "webserver", label: "Web Server", type: "server", x: width/2, y: 190},
+            {id: "laravel1", label: "COIND", type: "laravel", x: width/6, y: 260},
+            {id: "laravel2", label: "DIRCRI", type: "laravel", x: width/3, y: 260},
+            {id: "laravel3", label: "DIVSEDIG", type: "laravel", x: width/2, y: 260},
+            {id: "laravel4", label: "RENIEC", type: "laravel", x: 2*width/3, y: 260},
+            {id: "laravel5", label: "SuperBuho", type: "laravel", x: 5*width/6, y: 260},
+            {id: "nodejs", label: "Node.js", type: "nodejs", x: width/4, y: 330},
+            {id: "php", label: "PHP Apps", type: "php", x: 3*width/4, y: 330},
+            {id: "database", label: "MySQL Cluster", type: "database", x: width/2, y: 380}
+        ];
+
+        const links = [
+            {source: "internet", target: "loadbalancer"},
+            {source: "loadbalancer", target: "webserver"},
+            {source: "webserver", target: "laravel1"},
+            {source: "webserver", target: "laravel2"},
+            {source: "webserver", target: "laravel3"},
+            {source: "webserver", target: "laravel4"},
+            {source: "webserver", target: "laravel5"},
+            {source: "webserver", target: "nodejs"},
+            {source: "webserver", target: "php"},
+            {source: "laravel1", target: "database"},
+            {source: "laravel2", target: "database"},
+            {source: "laravel3", target: "database"},
+            {source: "laravel4", target: "database"},
+            {source: "laravel5", target: "database"},
+            {source: "php", target: "database"}
+        ];
+
+        // Colores por tipo
+        const nodeColors = {
+            external: "#ff4757",
+            infrastructure: "#3742fa",
+            server: "#2f3542",
+            laravel: "#ff2d20",
+            nodejs: "#68a063",
+            php: "#777bb3",
+            database: "#f39c12"
+        };
+
+        // Dibujar enlaces
+        networkSvg.selectAll("line")
+            .data(links)
+            .enter()
+            .append("line")
+            .attr("x1", d => nodes.find(n => n.id === d.source).x)
+            .attr("y1", d => nodes.find(n => n.id === d.source).y)
+            .attr("x2", d => nodes.find(n => n.id === d.target).x)
+            .attr("y2", d => nodes.find(n => n.id === d.target).y)
+            .attr("stroke", "#ddd")
+            .attr("stroke-width", 2);
+
+        // Dibujar nodos
+        const nodeGroups = networkSvg.selectAll("g")
+            .data(nodes)
+            .enter()
+            .append("g");
+
+        nodeGroups.append("circle")
+            .attr("cx", d => d.x)
+            .attr("cy", d => d.y)
+            .attr("r", 25)
+            .attr("fill", d => nodeColors[d.type])
+            .attr("stroke", "#fff")
+            .attr("stroke-width", 3);
+
+        nodeGroups.append("text")
+            .attr("x", d => d.x)
+            .attr("y", d => d.y + 35)
+            .attr("text-anchor", "middle")
+            .attr("font-size", "12px")
+            .attr("font-weight", "bold")
+            .attr("fill", "#333")
+            .text(d => d.label);
+
+        // Actualización en tiempo real del dashboard
+        setInterval(() => {
+            const timestamp = new Date().toLocaleTimeString();
+            console.log(`Dashboard actualizado: ${timestamp}`);
+        }, 30000);
+
+    </script>
+</body>
+</html>

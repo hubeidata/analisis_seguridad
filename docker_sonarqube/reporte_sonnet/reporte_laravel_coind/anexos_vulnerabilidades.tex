@@ -1,0 +1,76 @@
+# Anexo de Vulnerabilidades Detalladas - Laravel_Coind
+
+## Vulnerabilidades Críticas Adicionales
+
+### VULN-015: Inyección SQL en Consultas de Ubicación
+**Archivo**: `UbicacionesController.php`
+**Línea**: 45-60
+**Descripción**: Parámetros de filtro sin sanitización en consultas de ubicación.
+
+### VULN-016: Exposición de Datos Sensibles en Logs
+**Archivo**: `config/logging.php`
+**Línea**: Todo el archivo
+**Descripción**: Configuración de logs que puede exponer información sensible.
+
+## Vulnerabilidades Altas Adicionales
+
+### VULN-017: Falta de Validación en Expedientes
+**Archivo**: `ExpedienteController.php`
+**Línea**: 80-120
+**Descripción**: Creación y actualización de expedientes sin validación.
+
+### VULN-018: Gestión Insegura de Organizaciones
+**Archivo**: `OrganizacionController.php`
+**Línea**: 25-45
+**Descripción**: Manipulación de datos organizacionales sin controles.
+
+### VULN-019: API de Eventos sin Protección
+**Archivo**: `EventosController.php`
+**Línea**: 190-250
+**Descripción**: Endpoints de eventos accesibles sin autenticación.
+
+## Vulnerabilidades Medias Adicionales
+
+### VULN-020: Headers de Seguridad Ausentes
+**Archivo**: `public/.htaccess`
+**Descripción**: Falta de headers de seguridad HTTP.
+
+### VULN-021: Configuración de Mail Insegura
+**Archivo**: `.env`
+**Línea**: 42-48
+**Descripción**: Configuración de correo con credenciales expuestas.
+
+### VULN-022: Manejo Inseguro de Archivos Excel
+**Archivo**: `ExcelController.php`
+**Descripción**: Generación y descarga de archivos sin validación.
+
+## Código Ejemplo para Correcciones
+
+### Validación Segura de Entrada
+```php
+// Ejemplo de Form Request Validation
+class ExpedienteRequest extends FormRequest
+{
+    public function rules()
+    {
+        return [
+            'titulo' => 'required|string|max:255|regex:/^[a-zA-Z0-9\s]+$/',
+            'descripcion' => 'required|string|max:1000',
+            'fecha' => 'required|date|before_or_equal:today',
+            'ubicacion' => 'required|array',
+            'ubicacion.latitud' => 'required|numeric|between:-90,90',
+            'ubicacion.longitud' => 'required|numeric|between:-180,180'
+        ];
+    }
+}
+```
+
+### Autenticación Segura con Middleware
+```php
+// Protección de rutas con middleware
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('expedientes', ExpedienteController::class);
+    Route::resource('eventos', EventosController::class);
+    Route::resource('actores', ActorController::class);
+});
+```

@@ -1,0 +1,43 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Resumen Ejecutivo}{5}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Introducción}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Alcance del Análisis}{5}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Principales Hallazgos}{5}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Riesgo General del Sistema}{5}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Recomendaciones Inmediatas}{5}{subsection.1.5}%
+\contentsline {section}{\numberline {2}Análisis Detallado de Vulnerabilidades}{6}{section.2}%
+\contentsline {subsection}{\numberline {2.1}VULNERABILIDAD CRÍTICA 001: Exposición Masiva de Credenciales}{6}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}VULNERABILIDAD CRÍTICA 002: Servicio MASPOL Sin Validación}{7}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}VULNERABILIDAD CRÍTICA 003: SQL Injection en Consultas AJAX}{8}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}VULNERABILIDAD CRÍTICA 004: Múltiples Bases de Datos Sin Cifrado}{9}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}VULNERABILIDAD CRÍTICA 005: Upload de Archivos Sin Validación}{9}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}VULNERABILIDAD CRÍTICA 006: Exposición de Token de Sesión}{10}{subsection.2.6}%
+\contentsline {section}{\numberline {3}Vulnerabilidades de Nivel Alto}{11}{section.3}%
+\contentsline {subsection}{\numberline {3.1}VULNERABILIDAD ALTA 007: Falta de Rate Limiting}{11}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}VULNERABILIDAD ALTA 008: Gestión Insegura de Archivos}{11}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}VULNERABILIDAD ALTA 009: Logging Insuficiente}{11}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}VULNERABILIDAD ALTA 010-024: [Otras vulnerabilidades altas]}{11}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Matriz de Riesgos y Recomendaciones}{12}{section.4}%
+\contentsline {section}{\numberline {5}Plan de Remediación Urgente}{12}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Fase Crítica Inmediata (6-24 horas)}{12}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Fase Crítica Extendida (1-3 días)}{13}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Fase de Fortalecimiento (1-2 semanas)}{13}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Cumplimiento Legal y Normativo}{13}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Ley de Protección de Datos Personales}{13}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Recomendaciones de Cumplimiento}{13}{subsection.6.2}%
+\contentsline {section}{\numberline {7}Conclusiones}{14}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Anexos}{14}{subsection.7.1}%
+\contentsline {section}{\numberline {8}Anexo A: Vulnerabilidades Críticas Detalladas}{14}{section.8}%
+\contentsline {subsection}{\numberline {8.1}A.1 - Análisis de Configuración Comprometida}{14}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}A.2 - Servicios Web Comprometidos}{15}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}A.3 - Controlador AJAX con Inyección SQL}{16}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}A.4 - Rutas Expuestas Sin Protección}{17}{subsection.8.4}%
+\contentsline {section}{\numberline {9}Anexo B: Análisis de Dependencias Vulnerables}{18}{section.9}%
+\contentsline {subsection}{\numberline {9.1}B.1 - Composer.json con Dependencias Inseguras}{18}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}B.2 - Análisis de Vulnerabilidades por CVE}{20}{subsection.9.2}%
+\contentsline {section}{\numberline {10}Anexo C: Scripts de Corrección}{20}{section.10}%
+\contentsline {subsection}{\numberline {10.1}C.1 - Script de Configuración Segura}{20}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}C.2 - Middleware de Validación}{21}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}C.3 - Controlador Seguro para MASPOL}{22}{subsection.10.3}%
+\contentsline {section}{\numberline {11}Anexo D: Configuración de Seguridad Recomendada}{24}{section.11}%
+\contentsline {subsection}{\numberline {11.1}D.1 - .env.production.example}{24}{subsection.11.1}%

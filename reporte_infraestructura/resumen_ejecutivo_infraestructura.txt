@@ -1,0 +1,232 @@
+REPORTE DE ANÁLISIS DE INFRAESTRUCTURA DE CONEXIONES DE BASE DE DATOS
+DIRIN - POLICÍA NACIONAL DEL PERÚ
+========================================================================
+
+RESUMEN EJECUTIVO
+================
+
+Este reporte analiza la infraestructura de conexiones de base de datos de los sistemas 
+de la Dirección de Inteligencia de la Policía Nacional del Perú (DIRIN-PNP) basado en 
+archivos de configuración encontrados.
+
+HALLAZGOS PRINCIPALES:
+- 2 servidores principales de base de datos identificados
+- 15+ bases de datos diferentes en uso
+- Múltiples vulnerabilidades de seguridad críticas
+- 4 tipos de conexión (MySQL, ODBC/SQL Server)
+- Credenciales hardcodeadas en archivos de configuración
+
+========================================================================
+
+SERVIDORES DE BASE DE DATOS IDENTIFICADOS
+==========================================
+
+1. SERVIDOR PRINCIPAL DIRIN (192.168.10.201)
+   =============================================
+   - Base de datos: bd_dirin
+     * Usuario: hera / Contraseña: Edison831.1
+     * Usuario: user55 / Contraseña: bdDirinS3rpol
+     * Sistemas: DIRIN principal, Laravel RENIEC, SuperBuho, COIND
+   
+   - Base de datos: bd_referencias
+     * Usuario: hera / Contraseña: Edison831.1
+     * Sistema: Referencias
+   
+   - Base de datos: sagitario
+     * Usuario: hera / Contraseña: Edison831.1
+     * Sistema: Sagitario
+
+2. SERVIDOR DE APLICACIONES (192.168.15.23)
+   ===========================================
+   - bd_entidades: prueba/vehiculos123@.
+   - bd_reniec: prueba/vehiculos123@. y user55/4rt3m1saS3rpol
+   - bd_ig: prueba/vehiculos123@.
+   - bd_saga: prueba/vehiculos123@.
+   - bd_dircri: prueba/vehiculos123@.
+   - serpol: prueba/vehiculos123@.
+   - orion: prueba/vehiculos123@.
+   - bd_personalpnp: dbcocor/dbcocor
+   - bd_evento_elecciones: user55/4rt3m1saS3rpol
+   - bd_evento_conflicto: user55/4rt3m1saS3rpol
+   - proyecto_maguy: user55/4rt3m1saS3rpol
+   - recuperacelularya: user55/4rt3m1saS3rpol
+
+========================================================================
+
+CONEXIONES ODBC/SQL SERVER
+===========================
+
+1. MSSQLTest
+   - Usuario: usuario_DIRIN
+   - Contraseña: Edison831.1
+   - Sistema: DIPER
+
+2. MSSQLDIRTELNEW
+   - Usuario: usuario_bedoya
+   - Contraseña: EdisonMasp0l831.1.....
+   - Sistema: DIPER DIRTEL Nuevo
+
+3. MSSQLDIPER_DIRTEL
+   - Usuario: usuario_bedoya
+   - Contraseña: Masp0l195.
+   - Sistema: DIPER DIRTEL
+
+4. MySDNNAME
+   - Usuario: usuario_bedoya
+   - Contraseña: Edison831.1
+   - Sistema: Denuncias
+
+5. MSSQLCENOPOL_DIRTEL
+   - Usuario: usuario_esalas
+   - Contraseña: CenoP0L195......
+   - Sistema: CENOPOL
+
+6. MyDSNName
+   - Usuario: usuario_esalas
+   - Contraseña: Denuncia.195
+   - Sistema: SIDPOL
+
+========================================================================
+
+APLICACIONES LARAVEL ANALIZADAS
+================================
+
+1. SISTEMA RENIEC (/laravel_sistema-reniec/)
+   - Principal: 192.168.15.23:3306/bd_reniec (user55)
+   - Secundaria: 192.168.10.201:3306/bd_dirin (user55)
+
+2. SUPERBUHO (/laravel_superbuho/)
+   - Local: 127.0.0.1:3306/bd_saga (root)
+   - DIRIN: 192.168.10.201:3306/bd_dirin (user55)
+   - Agente: 192.168.15.23:3306/bd_evento_elecciones (user55)
+   - MAGUY: 192.168.15.23:3306/proyecto_maguy (user55)
+
+3. COIND (/laravel_coind/)
+   - Principal: 192.168.15.23:3306/bd_evento_conflicto (user55)
+   - DIRIN: 192.168.10.201:3306/bd_dirin (user55)
+   - MAGUY: 192.168.15.23:3306/proyecto_maguy (user55)
+
+========================================================================
+
+VULNERABILIDADES DE SEGURIDAD CRÍTICAS
+=======================================
+
+CRÍTICAS:
+1. *** Credenciales hardcodeadas en archivos de configuración accesibles
+2. *** Contraseñas reutilizadas entre múltiples sistemas
+3. *** Archivos .env expuestos con información sensible
+4. *** Contraseñas débiles como "prueba", "dbcocor"
+
+ALTAS:
+1. ** Múltiples usuarios con acceso a la misma base de datos
+2. ** Configuración de depuración activada en producción
+3. ** Conexiones sin cifrado explícito configurado
+
+MEDIAS:
+1. * Falta de documentación de conexiones
+2. * Inconsistencias en nomenclatura de bases de datos
+3. * Configuraciones duplicadas entre aplicaciones
+
+========================================================================
+
+SISTEMAS IDENTIFICADOS
+=======================
+
+SISTEMAS CORE:
+- DIRIN: Sistema principal de inteligencia
+- RENIEC: Integración con Registro Nacional de Identificación
+- SERPOL: Sistema de servicios policiales
+- SAGA: Sistema de gestión administrativa
+
+SISTEMAS ESPECIALIZADOS:
+- DIRCRI: Dirección de Criminalística
+- CENOPOL: Centro de Operaciones Policiales
+- DIPER: Sistema DIPER/DIRTEL
+- SuperBuho: Sistema de inteligencia avanzada
+
+SISTEMAS DE APOYO:
+- RecuperaCelularYa: Sistema de recuperación de dispositivos
+- Proyecto MAGUY: Sistema especializado
+- ORION: Sistema de monitoreo
+- SAGITARIO: Sistema complementario
+
+========================================================================
+
+CONFIGURACIONES DE CORREO SMTP
+===============================
+
+- RENIEC: smtp.gmail.com:587 (72752496@continental.edu.pe)
+- SuperBuho: smtp.gmail.com:587 (buho.unintec@gmail.com)
+- General: smtp.gmail.com:465 (luisantonyhg@gmail.com)
+- COIND: mailhog:1025 (Local desarrollo)
+
+========================================================================
+
+RECOMENDACIONES DE SEGURIDAD INMEDIATAS
+========================================
+
+CRÍTICAS (1-2 semanas):
+1. Migrar credenciales a variables de entorno o gestores de secretos
+2. Cambiar TODAS las contraseñas hardcodeadas identificadas
+3. Implementar rotación de credenciales automática
+4. Restringir acceso a archivos de configuración
+5. Desactivar modo debug en entornos de producción
+
+ALTAS (1-2 meses):
+1. Implementar cifrado en conexiones de base de datos
+2. Auditar permisos de usuarios de base de datos
+3. Segmentar red con firewalls entre servidores
+4. Implementar monitoring de conexiones
+5. Documentar oficialmente toda la infraestructura
+
+========================================================================
+
+PLAN DE REMEDIACIÓN
+====================
+
+FASE 1: SEGURIDAD INMEDIATA (1-2 semanas)
+- Inventario completo de credenciales expuestas
+- Cambio masivo de contraseñas
+- Implementación de variables de entorno
+- Restricción de acceso a archivos críticos
+
+FASE 2: FORTALECIMIENTO (1-2 meses)
+- Implementación de gestor de secretos
+- Configuración de conexiones cifradas
+- Auditoría de permisos de base de datos
+- Implementación de monitoreo básico
+
+FASE 3: OPTIMIZACIÓN (3-6 meses)
+- Centralización de configuraciones
+- Automatización de despliegues
+- Implementación de CI/CD seguro
+- Documentación completa de procesos
+
+========================================================================
+
+MÉTRICAS CLAVE
+==============
+
+- Servidores de BD identificados: 2 principales + servicios locales
+- Bases de datos catalogadas: 15+
+- Vulnerabilidades críticas: 4
+- Sistemas afectados: 10+ aplicaciones
+- Tipos de conexión: MySQL, ODBC/SQL Server
+
+========================================================================
+
+CONCLUSIÓN
+==========
+
+La infraestructura presenta SERIOS RIESGOS DE SEGURIDAD debido a la exposición 
+de credenciales y configuraciones inseguras. La implementación INMEDIATA de las 
+recomendaciones de seguridad es CRÍTICA para proteger los sistemas de la DIRIN-PNP.
+
+PRIORIDAD: Remediar vulnerabilidades críticas y establecer un programa continuo 
+de gestión de seguridad de la infraestructura de base de datos.
+
+========================================================================
+
+Documento generado: Septiembre 2025
+Clasificación: CONFIDENCIAL - Solo personal autorizado
+Distribución: Dirección de Inteligencia - PNP

@@ -1,0 +1,40 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Resumen Ejecutivo}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Introducción}{4}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Alcance del Análisis}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Principales Hallazgos}{4}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Riesgo General del Sistema}{4}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Recomendaciones Inmediatas}{4}{subsection.1.5}%
+\contentsline {section}{\numberline {2}Análisis Detallado de Vulnerabilidades}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}VULNERABILIDAD CRÍTICA 001: Credenciales Expuestas en Configuración}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}VULNERABILIDAD CRÍTICA 002: Control de Acceso Débil}{6}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}VULNERABILIDAD CRÍTICA 003: Falta de Validación en Endpoints}{6}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}VULNERABILIDAD CRÍTICA 004: Token Hardcodeado en Helper}{7}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}VULNERABILIDAD CRÍTICA 005: Generación Insegura de PDFs}{8}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}VULNERABILIDAD CRÍTICA 006: Falta de Autenticación 2FA}{9}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}VULNERABILIDAD CRÍTICA 007: Dependencias Desactualizadas Críticas}{9}{subsection.2.7}%
+\contentsline {subsection}{\numberline {2.8}VULNERABILIDAD CRÍTICA 008: Falta de Rate Limiting}{10}{subsection.2.8}%
+\contentsline {section}{\numberline {3}Vulnerabilidades de Nivel Alto}{11}{section.3}%
+\contentsline {subsection}{\numberline {3.1}VULNERABILIDAD ALTA 009: Validación Insuficiente en CRUD}{11}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}VULNERABILIDAD ALTA 010: Exposición de Información en Excepciones}{11}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}VULNERABILIDAD ALTA 011: Autorización Horizontal Débil}{12}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}VULNERABILIDAD ALTA 012-022: [Otras vulnerabilidades altas]}{12}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Matriz de Riesgos y Recomendaciones}{12}{section.4}%
+\contentsline {section}{\numberline {5}Plan de Remediación}{13}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Fase 1: Mitigación Inmediata (24-48 horas)}{13}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Fase 2: Correcciones Críticas (1-2 semanas)}{13}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Fase 3: Endurecimiento Completo (3-4 semanas)}{13}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Conclusiones}{13}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Anexos}{14}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Anexo A: Matriz de Riesgos Detallada}{14}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Anexo B: Código de Ejemplo para Correcciones}{15}{subsection.6.3}%
+\contentsline {subsubsection}{\numberline {6.3.1}Configuración Segura de Entorno}{15}{subsubsection.6.3.1}%
+\contentsline {subsubsection}{\numberline {6.3.2}Middleware de Autorización Robusto}{15}{subsubsection.6.3.2}%
+\contentsline {subsubsection}{\numberline {6.3.3}Validación Segura en Controladores}{16}{subsubsection.6.3.3}%
+\contentsline {subsubsection}{\numberline {6.3.4}Gestión Segura de Mensajería}{18}{subsubsection.6.3.4}%
+\contentsline {subsubsection}{\numberline {6.3.5}Generación Segura de PDFs}{19}{subsubsection.6.3.5}%
+\contentsline {subsection}{\numberline {6.4}Anexo C: Lista de Verificación de Seguridad}{20}{subsection.6.4}%
+\contentsline {subsubsection}{\numberline {6.4.1}Configuración del Sistema}{20}{subsubsection.6.4.1}%
+\contentsline {subsubsection}{\numberline {6.4.2}Autenticación y Autorización}{21}{subsubsection.6.4.2}%
+\contentsline {subsubsection}{\numberline {6.4.3}Validación y Sanitización}{21}{subsubsection.6.4.3}%
+\contentsline {subsection}{\numberline {6.5}Anexo D: Referencias y Recursos}{21}{subsection.6.5}%

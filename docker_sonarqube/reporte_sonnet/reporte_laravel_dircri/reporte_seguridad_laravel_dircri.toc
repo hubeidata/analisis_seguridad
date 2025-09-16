@@ -1,0 +1,44 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Resumen Ejecutivo}{5}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Hallazgos Principales}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Nivel de Riesgo General}{5}{subsection.1.2}%
+\contentsline {section}{\numberline {2}Metodolog\'ia de An\'alisis}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Alcance del An\'alisis}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Categor\'ias Evaluadas}{6}{subsection.2.2}%
+\contentsline {section}{\numberline {3}An\'alisis Detallado de Vulnerabilidades}{6}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Vulnerabilidades Cr\'iticas}{6}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}VULN-001: Exposici\'on Masiva de Credenciales de Base de Datos}{6}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}VULN-002: Credenciales de Gmail Expuestas}{7}{subsubsection.3.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.3}VULN-003: Claves reCAPTCHA Expuestas}{8}{subsubsection.3.1.3}%
+\contentsline {subsubsection}{\numberline {3.1.4}VULN-004: URLs de Servicios Web Externos Inseguros}{8}{subsubsection.3.1.4}%
+\contentsline {subsubsection}{\numberline {3.1.5}VULN-005: Validaci\'on Inadecuada en Servicios Web}{9}{subsubsection.3.1.5}%
+\contentsline {subsection}{\numberline {3.2}Vulnerabilidades Altas}{10}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}VULN-006: Sistema 2FA con Vulnerabilidades}{10}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}VULN-007: Auditoría de Ingreso Incompleta}{11}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}VULN-008: Manejo Inseguro de Archivos PDF}{12}{subsubsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.3}Vulnerabilidades Medias}{13}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}VULN-009: Configuración de Sesión Permisiva}{13}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}VULN-010: Dependencias con Vulnerabilidades Conocidas}{14}{subsubsection.3.3.2}%
+\contentsline {section}{\numberline {4}Análisis de Configuración de Seguridad}{15}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Configuración de Middleware}{15}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}VULN-011: Middleware de Seguridad Personalizado}{15}{subsubsection.4.1.1}%
+\contentsline {section}{\numberline {5}Análisis de APIs y Endpoints}{16}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Seguridad en Consultas Externas}{16}{subsection.5.1}%
+\contentsline {subsubsection}{\numberline {5.1.1}VULN-012: Exposición de Endpoints Sensibles}{16}{subsubsection.5.1.1}%
+\contentsline {section}{\numberline {6}Protecciones Específicas de Laravel}{17}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Implementación de Fortify}{17}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}VULN-013: Configuración de Laravel Fortify}{17}{subsubsection.6.1.1}%
+\contentsline {section}{\numberline {7}Recomendaciones de Seguridad}{17}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Medidas Inmediatas (0-7 días)}{17}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Medidas a Mediano Plazo (7-30 días)}{18}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Medidas a Largo Plazo (30+ días)}{18}{subsection.7.3}%
+\contentsline {section}{\numberline {8}Plan de Remediación Priorizado}{18}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Cronograma de Implementación}{18}{subsection.8.1}%
+\contentsline {section}{\numberline {9}Anexos}{19}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Anexo A: Matriz de Riesgos}{19}{subsection.9.1}%
+\contentsline {section}{\numberline {10}C\'odigo Ejemplo para Correcciones}{19}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Validaci\'on Segura para Servicios Web}{19}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Sistema 2FA Mejorado}{21}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Generaci\'on Segura de PDFs}{21}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Configuraci\'on de Produccion Segura}{22}{subsection.10.4}%
+\contentsline {section}{\numberline {11}Referencias Adicionales}{23}{section.11}%

@@ -1,0 +1,11 @@
+sonar.exclusions=**/vendor/**,**/node_modules/**,**/storage/**,**/bootstrap/cache/**,**/*.min.js,**/*.min.css,**/demo1/dist/**/*.html,**/demo1/dist/crud/**,**/demo1/dist/features/**,**/demo1/dist/custom/**,**/demo1/dist/layout/**,**/demo1/dist/assets/**,**/*.bundle.js,**/*.bundle.css,**/*.map,**/dist/**/*.js,**/dist/**/*.css
+sonar.php.file.suffixes=.php,.phtml,.inc
+
+# Configuraciones adicionales para reducir duplicados y falsos positivos
+sonar.cpd.exclusions=**/demo1/dist/**
+sonar.coverage.exclusions=**/tests/**,**/*.spec.js,**/*.test.js,**/demo1/**
+sonar.tests.inclusions=**/tests/**,**/*.spec.js,**/*.test.js
+
+# Configuración del servidor SonarQube
+sonar.host.url=http://sonarqube:9000
+sonar.token=squ_bb568416e0480dda18176606abf2a44371dc4994

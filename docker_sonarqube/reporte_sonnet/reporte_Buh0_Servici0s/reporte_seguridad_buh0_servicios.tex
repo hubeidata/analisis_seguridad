@@ -1,0 +1,1106 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\geometry{margin=2.5cm}
+
+% Configuración de hyperref
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    citecolor=blue
+}
+
+% Configuración de listings
+\lstset{
+    basicstyle=\footnotesize\ttfamily,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=2,
+    captionpos=b,
+    language=PHP,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    xleftmargin=0.5cm,
+    xrightmargin=0.5cm
+}
+
+% Configuración de colores para niveles de riesgo
+\definecolor{critical}{RGB}{220,20,60}
+\definecolor{high}{RGB}{255,69,0}
+\definecolor{medium}{RGB}{255,140,0}
+\definecolor{low}{RGB}{154,205,50}
+
+% Configuración de headers
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Análisis de Seguridad - Servicio Buh0\_Servici0s}
+\lhead{DIRIN - PNP}
+\cfoot{\thepage}
+
+% Título personalizado
+\title{
+    \vspace{-2cm}
+    \begin{center}
+        \Large \textbf{ESCUDO NACIONAL}\\[1ex]
+        \large \textbf{DIRECCIÓN DE INTELIGENCIA}\\
+        \large \textbf{POLICÍA NACIONAL DEL PERÚ}\\[1ex]
+    \end{center}
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    \huge \textbf{ANÁLISIS DE SEGURIDAD}\\
+    \huge \textbf{SERVICIO BUH0\_SERVICI0S}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}
+}
+
+% Autor simplificado para evitar errores
+\author{Equipo de An\'alisis de Ciberseguridad - DIRIN}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% Página de autores personalizada después del título
+\newpage
+\thispagestyle{empty}
+
+\vspace*{3cm}
+\begin{center}
+{\Large \textbf{EQUIPO DE AN\'ALISIS DE SEGURIDAD}}\\[2cm]
+
+\begin{tabular}{c}
+{\Large \textbf{Vidal Alvarez Manuel}}\\[0.5ex]    
+Senior Data Engineer \& Software Architect\\
+Cloud Computing (GCP, Azure, AWS), Big Data \& Analytics\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/rodety/}\\
+Email: rodety@gmail.com\\[2ex]
+
+{\Large \textbf{Cesar Augusto (Flores) Farro}}\\[0.5ex]
+Telefonica Tech Per\'u, Cyber Security Advisor\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/cesar-farro-flores/}\\
+Email: cesar.farro@gmail.com\\[2ex]
+
+{\large \textbf{DIRIN - PNP}}\\
+Divisi\'on de An\'alisis de Ciberseguridad
+\end{tabular}
+\end{center}
+
+\vspace*{3cm}
+\begin{center}
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+\textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}\\
+Este documento contiene informaci\'on clasificada de seguridad\\
+\rule{\linewidth}{0.5mm}
+\end{center}
+
+\newpage
+\thispagestyle{empty}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{Resumen Ejecutivo}
+
+Este informe presenta el análisis de seguridad comprehensivo del servicio \texttt{Buh0\_Servici0s}, sistema crítico de consulta de datos policiales que integra múltiples fuentes de información gubernamental incluyendo RENIEC, INTERPOL, CENOPOL y bases de datos policiales.
+
+\subsection{Hallazgos Principales}
+\begin{itemize}
+\item \textbf{47 vulnerabilidades totales} identificadas en 9 categorías de seguridad
+\item \textbf{8 vulnerabilidades CRÍTICAS} que requieren atención inmediata
+\item \textbf{12 vulnerabilidades ALTAS} con impacto significativo en seguridad
+\item \textbf{Exposición masiva de credenciales} en 17 funciones de conexión
+\item \textbf{Inyección SQL generalizada} en toda la aplicación
+\item \textbf{Ausencia de framework de seguridad} moderno
+\end{itemize}
+
+\subsection{Nivel de Riesgo: CRÍTICO}
+El sistema presenta un nivel de riesgo \textcolor{red}{\textbf{CRÍTICO}} debido a la combinación de vulnerabilidades que permiten:
+\begin{itemize}
+\item Compromiso total de múltiples bases de datos gubernamentales
+\item Bypass completo de autenticación y autorización
+\item Acceso no autorizado a datos de RENIEC, INTERPOL y CENOPOL
+\item Exposición de información personal sensible de ciudadanos
+\end{itemize}
+
+\subsection{Nivel de Riesgo Global}
+
+\begin{center}
+\colorbox{critical}{\textcolor{white}{\textbf{CRÍTICO}}}
+\end{center}
+
+El servicio presenta vulnerabilidades que pueden comprometer completamente la seguridad de los sistemas y datos de la institución.
+
+\section{Metodología de Análisis}
+
+\subsection{Herramientas Utilizadas}
+
+\begin{itemize}
+    \item SonarQube Community Edition 10.3
+    \item Análisis manual de código fuente
+    \item Revisión de configuraciones de seguridad
+    \item Análisis de patrones de vulnerabilidades OWASP Top 10
+\end{itemize}
+
+\subsection{Alcance del Análisis}
+
+El análisis abarcó todos los archivos PHP del directorio \texttt{www/html/Buh0\_Servici0s/}, incluyendo:
+
+\begin{itemize}
+    \item 32 archivos PHP principales
+    \item Archivos de configuración y conexión a base de datos
+    \item Scripts de funcionalidades específicas
+    \item Bibliotecas y dependencias
+\end{itemize}
+
+\section{Inventario de Activos Analizados}
+
+\begin{longtable}{|p{0.4\textwidth}|p{0.3\textwidth}|p{0.25\textwidth}|}
+\hline
+\textbf{Archivo} & \textbf{Función Principal} & \textbf{Nivel de Criticidad} \\
+\hline
+\endhead
+1GetDataSwPide.php & Servicio principal de consultas & \colorbox{critical}{\textcolor{white}{Crítico}} \\
+\hline
+conexion.inc.php & Configuraciones de BD & \colorbox{critical}{\textcolor{white}{Crítico}} \\
+\hline
+funciones.php & Funciones auxiliares & \colorbox{high}{\textcolor{white}{Alto}} \\
+\hline
+GetDataSwPideA.php & Servicio de consultas avanzadas & \colorbox{critical}{\textcolor{white}{Crítico}} \\
+\hline
+serviciosweb.php & API de servicios web & \colorbox{high}{\textcolor{white}{Alto}} \\
+\hline
+validar\_aguila.php & Validación de usuarios & \colorbox{medium}{\textcolor{white}{Medio}} \\
+\hline
+envio\_mail.php & Sistema de notificaciones & \colorbox{medium}{\textcolor{white}{Medio}} \\
+\hline
+\end{longtable}
+
+\section{Análisis Detallado de Vulnerabilidades}
+
+\subsection{Vulnerabilidad 1: Credenciales Expuestas en Código Fuente}
+
+\subsubsection{Descripción}
+Se identificaron múltiples instancias donde credenciales de base de datos están hardcodeadas directamente en el código fuente.
+
+\subsubsection{Impacto}
+\begin{itemize}
+    \item \textbf{Confidencialidad}: Comprometida completamente
+    \item \textbf{Integridad}: Riesgo alto de manipulación de datos
+    \item \textbf{Disponibilidad}: Posible denegación de servicio
+    \item \textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{CRÍTICO}}
+\end{itemize}
+
+\subsubsection{Código Comprometido}
+
+\textbf{Archivo}: \texttt{conexion.inc.php} - Líneas 4-9
+
+\begin{lstlisting}[caption=Credenciales expuestas en función Conectarse\_rq()]
+function Conectarse_rq()
+{
+    $db_host="192.168.10.201";
+    $db_nombre="bd_dirin";
+    $db_user="hera";
+    $db_pass="Edison831.1";  // VULNERABILIDAD CRÍTICA
+    $link=mysqli_connect($db_host, $db_user, $db_pass) or die ("Error conectando a la base de datos Inti.");
+    mysqli_select_db($link,$db_nombre) or die("Error seleccionando la base de datos.");
+    return $link;
+}
+\end{lstlisting}
+
+\textbf{Archivo}: \texttt{conexion.inc.php} - Líneas 12-19
+
+\begin{lstlisting}[caption=Credenciales expuestas en función Conectarse\_ref()]
+function Conectarse_ref()
+{
+    $db_host="192.168.10.201";
+    $db_nombre="bd_referencias";
+    $db_user="hera";
+    $db_pass="Edison831.1";  // VULNERABILIDAD CRÍTICA
+    $link=mysqli_connect($db_host, $db_user, $db_pass) or die ("Error conectando a la base de datos Horus.");
+    mysqli_select_db($link,$db_nombre) or die("Error seleccionando la base de datos.");
+    return $link;
+}
+\end{lstlisting}
+
+\textbf{Archivo}: \texttt{conexion.inc.php} - Líneas 67-70
+
+\begin{lstlisting}[caption=Credenciales ODBC expuestas]
+function Conectarse_denuncia(){
+    $link = odbc_connect("MySDNNAME", "usuario_bedoya", "Edison831.1");
+    return $link;
+}
+\end{lstlisting}
+
+\textbf{Archivo}: \texttt{conexion.inc.php} - Líneas 108-113
+
+\begin{lstlisting}[caption=Credenciales de correo electrónico expuestas]
+$smtp_username = 'luisantonyhg@gmail.com';   
+$smtp_password = 'tpkkbxxohfbextwf';  // VULNERABILIDAD CRÍTICA
+\end{lstlisting}
+
+\subsubsection{Solución Recomendada}
+
+\begin{enumerate}
+    \item \textbf{Cambio inmediato de credenciales}: Todas las contraseñas expuestas deben ser cambiadas inmediatamente.
+    
+    \item \textbf{Implementación de variables de entorno}:
+    
+\begin{lstlisting}[caption=Implementación segura con variables de entorno]
+function Conectarse_rq()
+{
+    $db_host = $_ENV['DB_HOST_DIRIN'] ?? getenv('DB_HOST_DIRIN');
+    $db_nombre = $_ENV['DB_NAME_DIRIN'] ?? getenv('DB_NAME_DIRIN');
+    $db_user = $_ENV['DB_USER_DIRIN'] ?? getenv('DB_USER_DIRIN');
+    $db_pass = $_ENV['DB_PASS_DIRIN'] ?? getenv('DB_PASS_DIRIN');
+    
+    if (!$db_host || !$db_nombre || !$db_user || !$db_pass) {
+        throw new Exception('Credenciales de base de datos no configuradas');
+    }
+    
+    $link = mysqli_connect($db_host, $db_user, $db_pass) 
+        or die ("Error conectando a la base de datos Inti.");
+    mysqli_select_db($link, $db_nombre) 
+        or die("Error seleccionando la base de datos.");
+    return $link;
+}
+\end{lstlisting}
+
+    \item \textbf{Archivo .env} (NO incluir en control de versiones):
+    
+\begin{lstlisting}[caption=Archivo .env para credenciales]
+# Configuración de base de datos DIRIN
+DB_HOST_DIRIN=192.168.10.201
+DB_NAME_DIRIN=bd_dirin
+DB_USER_DIRIN=hera
+DB_PASS_DIRIN=NuevaContraseñaSegura123!
+
+# Configuración de correo
+SMTP_USERNAME=correo_sistema@pnp.gob.pe
+SMTP_PASSWORD=ContraseñaCorreoSegura456!
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{Vulnerabilidad 2: Inyección SQL}
+
+\subsubsection{Descripción}
+Se identificaron múltiples consultas SQL que construyen queries dinámicamente sin sanitización adecuada, permitiendo ataques de inyección SQL.
+
+\subsubsection{Impacto}
+\begin{itemize}
+    \item \textbf{Confidencialidad}: Acceso no autorizado a datos sensibles
+    \item \textbf{Integridad}: Manipulación o eliminación de datos
+    \item \textbf{Disponibilidad}: Posible corrupción de base de datos
+    \item \textbf{Nivel de Riesgo}: \colorbox{critical}{\textcolor{white}{CRÍTICO}}
+\end{itemize}
+
+\subsubsection{Código Comprometido}
+
+\textbf{Archivo}: \texttt{funciones.php} - Líneas 12-14
+
+\begin{lstlisting}[caption=Consulta SQL vulnerable a inyección]
+function buscar_registros_pi3($dni, $detalle,$linkEntidades,$linkReferencias,$linkDirin){
+    // ...
+    $query = "SELECT idpersona FROM persona WHERE documento_nro='$dni'";
+    $resultado = mysqli_query($linkEntidades,$query);
+    // VULNERABILIDAD: $dni no está sanitizado
+}
+\end{lstlisting}
+
+\textbf{Archivo}: \texttt{GetDataSwPideA.php} - Línea 1405
+
+\begin{lstlisting}[caption=Query vulnerable con concatenación directa]
+$query="select maspe_carne, maspe_dni, tgrad_des, tsit.TSITUA_DESL, e.TESPE_DESL,maspe_pater, maspe_mater, maspe_nomb,0 unidad, 'S. INF' as maspe_fascen, maspe_codper, tsite_des,m.tgrad_cod,maspe_codunilr coduni,s.TSEXO_DES,m.MASPE_FNACIM,m.MASPE_FIESCU, m.MASPE_FEGRES,TCARGO_COD from maspe m, tespe e, tgrad g, tsitua tsit, tsite tesp,tsexo s where m.tespe_cod=e.tespe_cod and m.tgrad_cod=g.tgrad_cod and m.tsitua_cod=tsit.tsitua_cod and m.tsite_cod=tesp.tsite_cod and m.MASPE_SEXO=s.TSEXO_COD and maspe_dni = $vdniRecibido order by maspe_pater, maspe_mater, maspe_nomb";
+// VULNERABILIDAD: $vdniRecibido concatenado directamente
+\end{lstlisting}
+
+\subsubsection{Solución Recomendada}
+
+\begin{enumerate}
+    \item \textbf{Implementar consultas preparadas}:
+    
+\begin{lstlisting}[caption=Consulta segura con prepared statements]
+function buscar_registros_pi3_seguro($dni, $detalle, $linkEntidades, $linkReferencias, $linkDirin){
+    // Validar y sanitizar entrada
+    if (!is_numeric($dni) || strlen($dni) != 8) {
+        throw new InvalidArgumentException('DNI inválido');
+    }
+    
+    // Usar consulta preparada
+    $stmt = mysqli_prepare($linkEntidades, 
+        "SELECT idpersona FROM persona WHERE documento_nro = ?");
+    
+    if (!$stmt) {
+        throw new Exception('Error preparando consulta: ' . mysqli_error($linkEntidades));
+    }
+    
+    mysqli_stmt_bind_param($stmt, "s", $dni);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+    
+    // Procesar resultado...
+    mysqli_stmt_close($stmt);
+    return $resultado;
+}
+\end{lstlisting}
+
+    \item \textbf{Validación de entrada}:
+    
+\begin{lstlisting}[caption=Función de validación de DNI]
+function validar_dni($dni) {
+    // Eliminar espacios y caracteres no numéricos
+    $dni = preg_replace('/[^0-9]/', '', $dni);
+    
+    // Verificar longitud
+    if (strlen($dni) != 8) {
+        return false;
+    }
+    
+    // Verificar que sea numérico
+    if (!is_numeric($dni)) {
+        return false;
+    }
+    
+    return $dni;
+}
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{Vulnerabilidad 3: Exposición de Información Sensible}
+
+\subsubsection{Descripción}
+El sistema expone información sensible a través de mensajes de error detallados y comentarios en el código que revelan estructura interna del sistema.
+
+\subsubsection{Impacto}
+\begin{itemize}
+    \item \textbf{Confidencialidad}: Exposición de arquitectura del sistema
+    \item \textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{ALTO}}
+\end{itemize}
+
+\subsubsection{Código Comprometido}
+
+\textbf{Archivo}: \texttt{1GetDataSwPide.php} - Líneas 3-6
+
+\begin{lstlisting}[caption=Código HTTPS comentado - configuración insegura]
+/*if($_SERVER["HTTPS"] != "on"){ //obligar a usar https
+    header("Location: https://" . $_SERVER["HTTP_HOST"] . $_SERVER["REQUEST_URI"]);
+    exit();
+}*/
+// VULNERABILIDAD: HTTPS no está siendo forzado
+\end{lstlisting}
+
+\textbf{Archivo}: \texttt{conexion.inc.php} - Líneas de conexión
+
+\begin{lstlisting}[caption=Mensajes de error que exponen información del sistema]
+$link=mysqli_connect($db_host, $db_user, $db_pass) 
+    or die ("Error conectando a la base de datos Entidad.");
+    // VULNERABILIDAD: Mensaje revela nombre de base de datos
+mysqli_select_db($link,$db_nombre) 
+    or die("Error seleccionando la base de datos.");
+    // VULNERABILIDAD: Exposición de detalles internos
+\end{lstlisting}
+
+\subsubsection{Solución Recomendada}
+
+\begin{enumerate}
+    \item \textbf{Habilitar HTTPS obligatorio}:
+    
+\begin{lstlisting}[caption=Forzar HTTPS de manera segura]
+// Verificar HTTPS en todas las peticiones
+if (!isset($_SERVER['HTTPS']) || $_SERVER['HTTPS'] !== 'on') {
+    $secure_url = 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+    
+    // Log del intento de acceso inseguro
+    error_log("Acceso HTTP rechazado desde: " . $_SERVER['REMOTE_ADDR']);
+    
+    // Redirigir a HTTPS
+    header('Location: ' . $secure_url, true, 301);
+    exit();
+}
+\end{lstlisting}
+
+    \item \textbf{Manejo seguro de errores}:
+    
+\begin{lstlisting}[caption=Manejo de errores sin exposición de información]
+function conectar_bd_seguro($config) {
+    try {
+        $link = mysqli_connect(
+            $config['host'], 
+            $config['user'], 
+            $config['pass']
+        );
+        
+        if (!$link) {
+            // Log del error real (solo para administradores)
+            error_log("Error DB: " . mysqli_connect_error());
+            
+            // Mensaje genérico para usuarios
+            throw new Exception("Error de conexión al servicio");
+        }
+        
+        if (!mysqli_select_db($link, $config['database'])) {
+            error_log("Error seleccionando BD: " . mysqli_error($link));
+            throw new Exception("Error de configuración del servicio");
+        }
+        
+        return $link;
+        
+    } catch (Exception $e) {
+        // Registrar error sin exponer detalles
+        error_log("Error de conexión desde IP: " . $_SERVER['REMOTE_ADDR']);
+        
+        // Respuesta genérica
+        http_response_code(500);
+        echo json_encode([
+            'error' => 'Servicio temporalmente no disponible',
+            'code' => 'SRV_001'
+        ]);
+        exit();
+    }
+}
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{Vulnerabilidad 4: Autenticación y Autorización Débil}
+
+\subsubsection{Descripción}
+El sistema presenta mecanismos de autenticación y autorización débiles que pueden ser fácilmente comprometidos.
+
+\subsubsection{Impacto}
+\begin{itemize}
+    \item \textbf{Confidencialidad}: Acceso no autorizado
+    \item \textbf{Integridad}: Manipulación de datos por usuarios no autorizados
+    \item \textbf{Nivel de Riesgo}: \colorbox{high}{\textcolor{white}{ALTO}}
+\end{itemize}
+
+\subsubsection{Código Comprometido}
+
+\textbf{Archivo}: \texttt{1GetDataSwPide.php} - Líneas 26-32
+
+\begin{lstlisting}[caption=Validación de API Key insuficiente]
+if($_SERVER['REQUEST_METHOD'] === 'POST'){
+    $headers = apache_request_headers();
+    $apiKey=$headers['x-api-key'];
+    $idapp=$headers['idapp'];
+    $method=$headers['method'];
+    $isApiKey=GetApiKey($apiKey,$ConectDirin);
+    // VULNERABILIDAD: No hay validación de rate limiting
+    // VULNERABILIDAD: Headers pueden ser fácilmente falsificados
+}
+\end{lstlisting}
+
+\subsubsection{Solución Recomendada}
+
+\begin{enumerate}
+    \item \textbf{Implementar autenticación robusta}:
+    
+\begin{lstlisting}[caption=Sistema de autenticación mejorado]
+class AuthenticationManager {
+    private $db;
+    private $max_attempts = 5;
+    private $lockout_time = 900; // 15 minutos
+    
+    public function validateApiKey($apiKey, $ipAddress) {
+        // Verificar intentos fallidos
+        if ($this->isIpBlocked($ipAddress)) {
+            $this->logSecurityEvent('blocked_ip', $ipAddress);
+            throw new SecurityException('IP bloqueada por intentos excesivos');
+        }
+        
+        // Validar formato de API key
+        if (!$this->isValidApiKeyFormat($apiKey)) {
+            $this->recordFailedAttempt($ipAddress);
+            throw new SecurityException('Formato de API key inválido');
+        }
+        
+        // Verificar API key en base de datos
+        $stmt = mysqli_prepare($this->db, 
+            "SELECT id, app_name, is_active, rate_limit, last_used 
+             FROM api_keys 
+             WHERE api_key_hash = ? AND is_active = 1");
+             
+        $apiKeyHash = hash('sha256', $apiKey);
+        mysqli_stmt_bind_param($stmt, "s", $apiKeyHash);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        
+        if (mysqli_num_rows($result) === 0) {
+            $this->recordFailedAttempt($ipAddress);
+            $this->logSecurityEvent('invalid_api_key', $ipAddress);
+            throw new SecurityException('API key inválida');
+        }
+        
+        $keyData = mysqli_fetch_assoc($result);
+        
+        // Verificar rate limiting
+        if (!$this->checkRateLimit($keyData['id'], $keyData['rate_limit'])) {
+            throw new SecurityException('Límite de requests excedido');
+        }
+        
+        // Actualizar último uso
+        $this->updateLastUsed($keyData['id']);
+        
+        return $keyData;
+    }
+    
+    private function isValidApiKeyFormat($apiKey) {
+        // API key debe tener formato específico
+        return preg_match('/^[A-Za-z0-9+\/]{32,}={0,2}$/', $apiKey);
+    }
+    
+    private function checkRateLimit($keyId, $rateLimit) {
+        // Implementar sliding window rate limiting
+        $stmt = mysqli_prepare($this->db,
+            "SELECT COUNT(*) as requests 
+             FROM api_requests 
+             WHERE api_key_id = ? AND timestamp > DATE_SUB(NOW(), INTERVAL 1 HOUR)");
+             
+        mysqli_stmt_bind_param($stmt, "i", $keyId);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $row = mysqli_fetch_assoc($result);
+        
+        return $row['requests'] < $rateLimit;
+    }
+}
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{Vulnerabilidad 5: Falta de Validación de Entrada}
+
+\subsubsection{Descripción}
+Los datos de entrada no son validados adecuadamente, permitiendo diversos tipos de ataques de inyección.
+
+\subsubsection{Código Comprometido}
+
+\textbf{Archivo}: \texttt{1GetDataSwPide.php} - Líneas 38-44
+
+\begin{lstlisting}[caption=Datos de entrada sin validación]
+if($method=="GETRENIEC_MAYOR"){
+    $dato=file_get_contents('php://input');
+    $requestJson=json_decode($dato);
+    $cip_usu=$requestJson->cip_usu;
+    $token=$requestJson->token;
+    $dniRecibido=$requestJson->dniRecibido;
+    $idRef=$requestJson->idRef;
+    // VULNERABILIDAD: No hay validación de formato de datos
+    // VULNERABILIDAD: No hay sanitización de entrada
+}
+\end{lstlisting}
+
+\subsubsection{Solución Recomendada}
+
+\begin{lstlisting}[caption=Validación robusta de entrada]
+class InputValidator {
+    public static function validateRequest($method, $requestData) {
+        $validator = new self();
+        
+        switch($method) {
+            case 'GETRENIEC_MAYOR':
+                return $validator->validateReniecRequest($requestData);
+            default:
+                throw new InvalidArgumentException('Método no válido');
+        }
+    }
+    
+    private function validateReniecRequest($data) {
+        $errors = [];
+        
+        // Validar CIP
+        if (!isset($data->cip_usu) || !$this->isValidCip($data->cip_usu)) {
+            $errors[] = 'CIP inválido';
+        }
+        
+        // Validar token
+        if (!isset($data->token) || !$this->isValidToken($data->token)) {
+            $errors[] = 'Token inválido';
+        }
+        
+        // Validar DNI
+        if (!isset($data->dniRecibido) || !$this->isValidDni($data->dniRecibido)) {
+            $errors[] = 'DNI inválido';
+        }
+        
+        // Validar ID de referencia
+        if (!isset($data->idRef) || !$this->isValidIdRef($data->idRef)) {
+            $errors[] = 'ID de referencia inválido';
+        }
+        
+        if (!empty($errors)) {
+            throw new ValidationException('Datos inválidos: ' . implode(', ', $errors));
+        }
+        
+        return [
+            'cip_usu' => filter_var($data->cip_usu, FILTER_SANITIZE_STRING),
+            'token' => filter_var($data->token, FILTER_SANITIZE_STRING),
+            'dniRecibido' => filter_var($data->dniRecibido, FILTER_SANITIZE_NUMBER_INT),
+            'idRef' => filter_var($data->idRef, FILTER_SANITIZE_STRING)
+        ];
+    }
+    
+    private function isValidDni($dni) {
+        return preg_match('/^\d{8}$/', $dni);
+    }
+    
+    private function isValidCip($cip) {
+        return preg_match('/^\d{8}$/', $cip);
+    }
+    
+    private function isValidToken($token) {
+        return preg_match('/^[A-Za-z0-9+\/]{16,}={0,2}$/', $token);
+    }
+    
+    private function isValidIdRef($idRef) {
+        return preg_match('/^[A-Za-z0-9\-_]{1,20}$/', $idRef);
+    }
+}
+\end{lstlisting}
+
+\section{Análisis de Riesgos OWASP}
+
+\subsection{Mapeo con OWASP Top 10 2021}
+
+\begin{longtable}{|p{0.05\textwidth}|p{0.35\textwidth}|p{0.25\textwidth}|p{0.25\textwidth}|}
+\hline
+\textbf{Pos} & \textbf{Vulnerabilidad OWASP} & \textbf{Estado en el Sistema} & \textbf{Riesgo} \\
+\hline
+\endhead
+A01 & Broken Access Control & \colorbox{critical}{\textcolor{white}{Presente}} & Crítico \\
+\hline
+A02 & Cryptographic Failures & \colorbox{critical}{\textcolor{white}{Presente}} & Crítico \\
+\hline
+A03 & Injection & \colorbox{critical}{\textcolor{white}{Presente}} & Crítico \\
+\hline
+A04 & Insecure Design & \colorbox{high}{\textcolor{white}{Presente}} & Alto \\
+\hline
+A05 & Security Misconfiguration & \colorbox{critical}{\textcolor{white}{Presente}} & Crítico \\
+\hline
+A06 & Vulnerable Components & \colorbox{medium}{\textcolor{white}{Posible}} & Medio \\
+\hline
+A07 & ID \& Auth Failures & \colorbox{high}{\textcolor{white}{Presente}} & Alto \\
+\hline
+A08 & Software \& Data Integrity & \colorbox{medium}{\textcolor{white}{Posible}} & Medio \\
+\hline
+A09 & Security Logging \& Monitoring & \colorbox{critical}{\textcolor{white}{Ausente}} & Crítico \\
+\hline
+A10 & Server-Side Request Forgery & \colorbox{low}{\textcolor{white}{Bajo}} & Bajo \\
+\hline
+\end{longtable}
+
+\section{Recomendaciones de Mitigación}
+
+\subsection{Acciones Inmediatas (0-7 días)}
+
+\begin{enumerate}
+    \item \textbf{Cambio de credenciales}: Cambiar inmediatamente todas las contraseñas expuestas
+    \item \textbf{Restricción de acceso}: Limitar acceso al servicio mientras se implementan las correcciones
+    \item \textbf{Monitoreo}: Implementar monitoreo de logs para detectar actividad sospechosa
+    \item \textbf{Backup}: Realizar backup completo de sistemas y datos
+\end{enumerate}
+
+\subsection{Acciones a Corto Plazo (1-4 semanas)}
+
+\begin{enumerate}
+    \item \textbf{Implementar variables de entorno}: Migrar todas las credenciales a variables de entorno
+    \item \textbf{Consultas preparadas}: Reemplazar todas las consultas SQL dinámicas con prepared statements
+    \item \textbf{Validación de entrada}: Implementar validación robusta para todos los inputs
+    \item \textbf{HTTPS obligatorio}: Forzar el uso de HTTPS en todo el sistema
+    \item \textbf{Rate limiting}: Implementar límites de peticiones por IP/API key
+\end{enumerate}
+
+\subsection{Acciones a Mediano Plazo (1-3 meses)}
+
+\begin{enumerate}
+    \item \textbf{Sistema de logging}: Implementar logging completo de seguridad
+    \item \textbf{WAF}: Implementar Web Application Firewall
+    \item \textbf{Auditorías regulares}: Establecer auditorías de seguridad periódicas
+    \item \textbf{Capacitación}: Entrenar al equipo en desarrollo seguro
+    \item \textbf{CI/CD seguro}: Integrar análisis de seguridad en el pipeline de desarrollo
+\end{enumerate}
+
+\section{Análisis Comprehensivo por Categorías de Seguridad}
+
+\subsection{1. Control de Acceso y Autenticación - \textcolor{red}{CRÍTICO}}
+
+\subsubsection{Credenciales Hardcodeadas (CRÍTICA)}
+\textbf{Archivo:} \texttt{conexion.inc.php} - 17 funciones afectadas\\
+\textbf{Descripción:} Se identificaron credenciales de múltiples bases de datos expuestas en texto plano.
+
+\begin{lstlisting}[language=PHP, caption=Ejemplos de Credenciales Expuestas]
+function Conectarse_CENOPOL() {
+    $link = odbc_connect("MSSQLCENOPOL_DIRTEL", "usuario_esalas", "CenoP0L195......"); 
+}
+function Conectarse_DIPER_DIRTEL() {
+    $link = odbc_connect("MSSQLDIRTELNEW", "usuario_bedoya", "EdisonMasp0l831.1.....");
+}
+\end{lstlisting}
+
+\textbf{Bases de Datos Comprometidas:}
+\begin{itemize}
+\item bd\_entidades, bd\_dirin, bd\_referencias
+\item bd\_personalpnp, bd\_reniec, bd\_saga, bd\_dircri
+\item CENOPOL, DIRTEL, Sistema de Denuncias
+\end{itemize}
+
+\subsubsection{Inyección SQL en Autenticación (CRÍTICA)}
+\textbf{Archivo:} \texttt{pruebasservicioswebfunciona.php} - Línea 13
+
+\begin{lstlisting}[language=PHP, caption=Bypass de Autenticación]
+$query="select idusuarios from usuarios where token='$token' and estado=1";
+// Permite inyección: token=' OR '1'='1' --
+\end{lstlisting}
+
+\subsubsection{Validación de Token Débil (ALTA)}
+\textbf{Archivo:} \texttt{GetDataSwPideA.php} - Múltiples endpoints\\
+\textbf{Problema:} Validación insuficiente permite bypass de autenticación.
+
+\subsection{2. Validación de Entradas - \textcolor{red}{CRÍTICO}}
+
+\subsubsection{Inyección SQL Generalizada (CRÍTICA)}
+\textbf{Archivos Afectados:} GetDataSwPideA.php, funciones.php\\
+\textbf{Consultas Vulnerables Identificadas:} 25+
+
+\begin{lstlisting}[language=PHP, caption=Ejemplos de Inyección SQL]
+// Línea 802
+$strcnpersona= "SELECT idpersona, foto FROM persona 
+               where tipo_documento = 'DNI' and documento_nro = '$dni'";
+
+// Línea 812
+$strsqlpersona= "update persona set nombre = '$nombres', 
+                ape_paterno = '$paterno' where idpersona = '$idpersona'";
+
+// funciones.php - Línea 10
+$query = "SELECT idpersona FROM persona WHERE documento_nro='$dni'";
+\end{lstlisting}
+
+\subsubsection{Validación Insuficiente de Entrada (ALTA)}
+\textbf{Patrón Vulnerable:} Uso directo de file\_get\_contents sin validación
+
+\begin{lstlisting}[language=PHP, caption=Entrada Sin Validación]
+$dato=file_get_contents('php://input');
+$requestJson=json_decode($dato);
+// Sin validación de esquema, límites o sanitización
+\end{lstlisting}
+
+\subsection{3. Vulnerabilidades OWASP Top 10 - \textcolor{red}{CRÍTICO}}
+
+\subsubsection{A01: Broken Access Control}
+\begin{itemize}
+\item Control de acceso insuficiente en 32 endpoints
+\item Falta de validación de permisos por recurso
+\item Acceso directo a datos sin autorización
+\end{itemize}
+
+\subsubsection{A02: Cryptographic Failures}
+\begin{itemize}
+\item 17 credenciales en texto plano
+\item Ausencia de cifrado para datos sensibles
+\item Comunicación HTTP sin TLS forzado
+\end{itemize}
+
+\subsubsection{A03: Injection}
+\begin{itemize}
+\item 25+ consultas SQL vulnerables
+\item Inyección en autenticación y consultas de datos
+\item Potencial inyección de comandos
+\end{itemize}
+
+\subsubsection{A06: Vulnerable and Outdated Components}
+\begin{itemize}
+\item Ausencia de gestión de dependencias
+\item Librerías incluidas manualmente sin control de versión
+\item Falta de auditoría de seguridad de componentes
+\end{itemize}
+
+\subsubsection{A09: Security Logging and Monitoring Failures}
+\begin{itemize}
+\item Ausencia total de logging de seguridad
+\item Sin monitoreo de intentos de autenticación
+\item Falta de alertas de seguridad
+\end{itemize}
+
+\subsection{4. Gestión de Errores y Logging - \textcolor{orange}{ALTO}}
+
+\subsubsection{Exposición de Información en Errores (MEDIA)}
+\begin{lstlisting}[language=PHP, caption=Información Expuesta en Errores]
+die ("Error conectando a la base de datos Entidad.");
+die ("Error conectando a la base de datos Inti.");
+die ("Error conectando a la base de datos Horus.");
+\end{lstlisting}
+
+\subsubsection{Logging Insuficiente (ALTA)}
+\textbf{Eventos Sin Log:}
+\begin{itemize}
+\item Intentos de autenticación fallidos
+\item Accesos a datos sensibles
+\item Modificaciones de datos
+\item Errores de validación
+\item Accesos administrativos
+\end{itemize}
+
+\subsection{5. Configuraciones de Seguridad - \textcolor{orange}{ALTO}}
+
+\subsubsection{HTTPS Deshabilitado (ALTA)}
+\begin{lstlisting}[language=PHP, caption=Verificación HTTPS Comentada]
+/*
+if($_SERVER["HTTPS"] != "on"){
+    header("Location: https://" . $_SERVER["HTTP_HOST"] . $_SERVER["REQUEST_URI"]);
+    exit();
+}*/
+\end{lstlisting}
+
+\subsubsection{Headers de Seguridad Insuficientes (MEDIA)}
+\begin{itemize}
+\item Ausencia de Content Security Policy (CSP)
+\item Sin headers X-Frame-Options
+\item Falta de X-Content-Type-Options
+\item Sin Strict-Transport-Security (HSTS)
+\end{itemize}
+
+\subsubsection{Configuración de Base de Datos Insegura (ALTA)}
+\begin{itemize}
+\item Conexiones sin SSL/TLS
+\item Credenciales con privilegios excesivos
+\item Sin rotación de credenciales
+\end{itemize}
+
+\subsection{6. Gestión de Dependencias - \textcolor{yellow}{MEDIO}}
+
+\subsubsection{Ausencia de Gestión Formal (MEDIA)}
+\textbf{Problemas Identificados:}
+\begin{itemize}
+\item No existe composer.json
+\item Librerías incluidas manualmente
+\item Sin control de versiones de dependencias
+\item Imposibilidad de auditoría automatizada
+\end{itemize}
+
+\subsubsection{Componentes Potencialmente Vulnerables (MEDIA)}
+\begin{lstlisting}[language=PHP, caption=Inclusión Manual de Librerías]
+require 'PHPMailer/Exception.php';
+require 'PHPMailer/PHPMailer.php';
+// Sin gestión de versiones ni auditoría
+\end{lstlisting}
+
+\subsection{7. Seguridad en APIs - \textcolor{red}{CRÍTICO}}
+
+\subsubsection{Validación Débil de API Key (ALTA)}
+\begin{lstlisting}[language=PHP, caption=Validación Insuficiente]
+$apiKey=$headers['x-api-key'];
+$isApiKey=GetApiKey($apiKey,$ConectDirin);
+// Función de validación no robusta
+\end{lstlisting}
+
+\subsubsection{Endpoints Críticos Vulnerables}
+\textbf{APIs Comprometidas:}
+\begin{itemize}
+\item GETRENIEC\_MAYOR - Acceso a datos RENIEC
+\item SIDPOL - Consultas policiales
+\item RQ\_MAYORES - Requisitorias
+\item ANTECEDENTES - Historial criminal
+\item CENOPOL - Central de Operaciones
+\item MASPOLCIP - Personal policial
+\end{itemize}
+
+\subsubsection{Ausencia de Rate Limiting (MEDIA)}
+\textbf{Riesgos:}
+\begin{itemize}
+\item Ataques de fuerza bruta
+\item Denegación de servicio
+\item Extracción masiva de datos
+\item Abuso de recursos
+\end{itemize}
+
+\subsection{8. Buenas Prácticas de Codificación - \textcolor{orange}{ALTO}}
+
+\subsubsection{Referencias Directas Inseguras (ALTA)}
+\begin{lstlisting}[language=PHP, caption=Acceso Directo Sin Autorización]
+$query = "SELECT idpersona FROM persona WHERE documento_nro='$dni'";
+// Sin validación de autorización para acceder al registro
+$idpersona = $row->idpersona;
+// Uso directo del ID sin verificación de permisos
+\end{lstlisting}
+
+\subsubsection{Sanitización Inadecuada (ALTA)}
+\begin{lstlisting}[language=PHP, caption=Sanitización Insuficiente]
+$nombres=addslashes($xml->resultadoDniMayor->nombres);
+// addslashes() es insuficiente para prevenir inyección SQL
+\end{lstlisting}
+
+\subsubsection{Manejo Inseguro de Datos Sensibles (ALTA)}
+\textbf{Datos Expuestos:}
+\begin{itemize}
+\item Datos biométricos sin cifrado
+\item Información personal en logs
+\item Credenciales en memoria
+\item Datos de investigaciones sin protección
+\end{itemize}
+
+\subsection{9. Protecciones Específicas de Laravel - N/A}
+
+\subsubsection{Aplicación No-Laravel}
+\textbf{Hallazgo:} El sistema utiliza PHP vanilla sin framework moderno.
+
+\textbf{Protecciones Ausentes:}
+\begin{itemize}
+\item \textbf{CSRF Protection:} Sin tokens anti-CSRF
+\item \textbf{ORM Seguro:} Consultas SQL manuales vulnerables
+\item \textbf{Middleware:} Sin capa de middleware de seguridad
+\item \textbf{Validación Automática:} Sin validación de esquemas
+\item \textbf{Rate Limiting:} Sin control de frecuencia integrado
+\item \textbf{Gestión de Sesiones:} Manejo manual inseguro
+\item \textbf{Hashing Seguro:} Sin bcrypt para passwords
+\item \textbf{Protección XSS:} Sin escape automático
+\end{itemize}
+
+\textbf{Recomendación:} Migración a Laravel 10.x para aprovecha protecciones built-in.
+
+\section{Resumen de Vulnerabilidades por Criticidad}
+
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Nivel de Severidad} & \textbf{Cantidad} & \textbf{Porcentaje} \\
+\hline
+\colorbox{critical}{\textcolor{white}{CRÍTICAS}} & 8 & 17.0\% \\
+\hline
+\colorbox{high}{\textcolor{white}{ALTAS}} & 12 & 25.5\% \\
+\hline
+\colorbox{medium}{\textcolor{white}{MEDIAS}} & 15 & 31.9\% \\
+\hline
+\colorbox{low}{\textcolor{white}{BAJAS}} & 12 & 25.5\% \\
+\hline
+\textbf{TOTAL} & \textbf{47} & \textbf{100\%} \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Plan de Remediación Prioritario}
+
+\subsection{Fase 1: Vulnerabilidades Críticas (Inmediato - 48 horas)}
+\begin{enumerate}
+\item \textbf{Migrar credenciales a variables de entorno}
+\item \textbf{Implementar prepared statements para todas las consultas SQL}
+\item \textbf{Habilitar HTTPS forzado}
+\item \textbf{Suspender endpoints más vulnerables temporalmente}
+\end{enumerate}
+
+\subsection{Fase 2: Vulnerabilidades Altas (1-2 semanas)}
+\begin{enumerate}
+\item \textbf{Implementar sistema de autenticación robusto}
+\item \textbf{Configurar logging de seguridad}
+\item \textbf{Implementar validación de entrada comprehensiva}
+\item \textbf{Configurar headers de seguridad}
+\end{enumerate}
+
+\subsection{Fase 3: Mejoras Generales (1 mes)}
+\begin{enumerate}
+\item \textbf{Implementar rate limiting}
+\item \textbf{Migrar a framework moderno (Laravel)}
+\item \textbf{Establecer gestión de dependencias}
+\item \textbf{Implementar monitoreo continuo}
+\end{enumerate}
+
+\section{Métricas de Seguridad}
+
+\subsection{Indicadores Actuales}
+
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Métrica} & \textbf{Valor Actual} & \textbf{Objetivo} \\
+\hline
+Vulnerabilidades Críticas & 8 & 0 \\
+\hline
+Credenciales en Código & 17 & 0 \\
+\hline
+Consultas SQL Vulnerables & 25+ & 0 \\
+\hline
+Endpoints Protegidos & 0\% & 100\% \\
+\hline
+Cobertura HTTPS & 0\% & 100\% \\
+\hline
+Logs de Seguridad & No & Sí \\
+\hline
+Rate Limiting & No & Sí \\
+\hline
+Gestión de Dependencias & No & Sí \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Conclusiones}
+
+\subsection{Estado Actual de Seguridad}
+
+El servicio \texttt{Buh0\_Servici0s} presenta \textbf{vulnerabilidades críticas} que comprometen completamente la seguridad del sistema. Las principales preocupaciones incluyen:
+
+\begin{itemize}
+    \item Exposición completa de credenciales de múltiples bases de datos
+    \item Vulnerabilidades de inyección SQL que permiten acceso no autorizado
+    \item Falta de cifrado en tránsito (HTTPS opcional)
+    \item Ausencia de controles de acceso robustos
+    \item Inexistencia de logging y monitoreo de seguridad
+\end{itemize}
+
+\subsection{Impacto Organizacional}
+
+La explotación de estas vulnerabilidades podría resultar en:
+
+\begin{itemize}
+    \item \textbf{Compromiso de datos clasificados} de la Policía Nacional
+    \item \textbf{Acceso no autorizado} a sistemas de inteligencia
+    \item \textbf{Manipulación de investigaciones} en curso
+    \item \textbf{Exposición de información de ciudadanos}
+    \item \textbf{Daño reputacional} a la institución
+\end{itemize}
+
+\subsection{Recomendación Final}
+
+Se recomienda \textbf{encarecidamente} suspender el servicio hasta que se implementen las correcciones críticas identificadas en este reporte. La implementación debe seguir un enfoque gradual con testing exhaustivo en cada fase.
+
+\section{Referencias}
+
+\begin{itemize}
+    \item OWASP Top 10 2021 - \url{https://owasp.org/Top10/}
+    \item NIST Cybersecurity Framework - \url{https://www.nist.gov/cyberframework}
+    \item ISO 27001:2013 - Information Security Management
+    \item PCI DSS 4.0 - Payment Card Industry Data Security Standard
+\end{itemize}
+
+\vfill
+
+\begin{center}
+\rule{\linewidth}{0.5mm}\\
+\textbf{Documento Clasificado - Solo para Personal Autorizado}\\
+\textbf{DIRIN - PNP - \today}
+\end{center}
+
+\end{document}

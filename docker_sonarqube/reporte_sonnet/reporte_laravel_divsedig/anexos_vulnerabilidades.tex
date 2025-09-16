@@ -1,0 +1,390 @@
+\subsection{Anexo A: Matriz de Riesgos Detallada}
+
+\begin{longtable}{|p{1.5cm}|p{2.5cm}|p{3cm}|p{2cm}|p{2cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{Vulnerabilidad} & \textbf{Archivo/Ubicación} & \textbf{Criticidad} & \textbf{CVSS} & \textbf{Descripción} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Vulnerabilidad} & \textbf{Archivo/Ubicación} & \textbf{Criticidad} & \textbf{CVSS} & \textbf{Descripción} \\
+\hline
+\endhead
+
+VULN-001 & Credenciales Expuestas & .env (1-45) & \textcolor{critical}{CRÍTICO} & 9.3 & APP\_DEBUG=true y credenciales en texto plano \\
+\hline
+VULN-002 & Control Acceso Débil & AdminIsValid.php (18-22) & \textcolor{critical}{CRÍTICO} & 8.8 & Validación insuficiente de roles y privilegios \\
+\hline
+VULN-003 & Sin Validación Endpoints & ReporteController.php (51-62) & \textcolor{critical}{CRÍTICO} & 8.5 & Parámetros sin validar en filtrado de datos \\
+\hline
+VULN-004 & Token Hardcodeado & GenerarMensajesTexto.php (7-8) & \textcolor{critical}{CRÍTICO} & 9.1 & Token SMS expuesto en código fuente \\
+\hline
+VULN-005 & PDFs Inseguros & ReporteController.php (64-82) & \textcolor{critical}{CRÍTICO} & 8.2 & Path traversal en generación de reportes \\
+\hline
+VULN-006 & Sin Autenticación 2FA & LoginController.php (1-35) & \textcolor{critical}{CRÍTICO} & 8.0 & Solo autenticación básica implementada \\
+\hline
+VULN-007 & Dependencias Obsoletas & composer.json (15-25) & \textcolor{critical}{CRÍTICO} & 8.7 & Laravel 8.x con vulnerabilidades conocidas \\
+\hline
+VULN-008 & Sin Rate Limiting & routes/web.php (40-75) & \textcolor{critical}{CRÍTICO} & 7.8 & Endpoints sin protección contra abuso \\
+\hline
+VULN-009 & Validación CRUD Débil & ProyectoController.php (15-35) & \textcolor{high}{ALTO} & 7.5 & XSS potencial en campos de texto \\
+\hline
+VULN-010 & Excepciones Expuestas & ProyectoController.php (30-32) & \textcolor{high}{ALTO} & 7.2 & Stack traces revelados al usuario \\
+\hline
+VULN-011 & Autorización Horizontal & EquipoProyectoController.php (20-30) & \textcolor{high}{ALTO} & 7.8 & Acceso a datos de otras divisiones \\
+\hline
+VULN-012 & Sin Logging Seguridad & Global & \textcolor{high}{ALTO} & 7.0 & Ausencia de auditoría de acciones \\
+\hline
+VULN-013 & CORS Inseguro & Kernel.php & \textcolor{high}{ALTO} & 6.8 & Configuración permisiva de CORS \\
+\hline
+VULN-014 & Headers Seguridad & Global & \textcolor{medium}{MEDIO} & 6.5 & Falta CSP, HSTS, X-Frame-Options \\
+\hline
+VULN-015 & Upload Sin Validar & Multiple & \textcolor{medium}{MEDIO} & 6.8 & Archivos sin verificación de tipo \\
+\hline
+VULN-016 & Gestión Sesiones & config/session.php & \textcolor{medium}{MEDIO} & 6.2 & Configuración insegura de sesiones \\
+\hline
+VULN-017 & CSRF Faltante & routes/web.php & \textcolor{medium}{MEDIO} & 6.9 & Algunos endpoints sin protección \\
+\hline
+VULN-018 & SSL/TLS Débil & .env & \textcolor{medium}{MEDIO} & 6.1 & Configuración HTTPS insuficiente \\
+\hline
+
+\end{longtable}
+
+\subsection{Anexo B: Código de Ejemplo para Correcciones}
+
+\subsubsection{Configuración Segura de Entorno}
+
+\begin{lstlisting}[caption={Configuración segura .env}]
+# Configuración de producción segura
+APP_NAME="Division de Seguridad Digital"
+APP_ENV=production
+APP_KEY=base64:NewSecureKeyGeneratedRandomly123456789
+APP_DEBUG=false                    # CORREGIDO: Debug desactivado
+APP_URL=https://dirin.policia.gob.pe:8081/divsedig-app
+
+# Base de datos con credenciales rotadas
+DB_CONNECTION=mysql
+DB_HOST=${DB_HOST}                 # CORREGIDO: Variable de entorno
+DB_PORT=3306
+DB_DATABASE=${DB_DATABASE}         # CORREGIDO: Variable de entorno  
+DB_USERNAME=${DB_USERNAME}         # CORREGIDO: Variable de entorno
+DB_PASSWORD=${DB_PASSWORD}         # CORREGIDO: Variable de entorno
+
+# Configuración de logging segura
+LOG_CHANNEL=stack
+LOG_LEVEL=error                    # CORREGIDO: Sin información debug
+
+# Configuración de correo segura
+MAIL_MAILER=smtp
+MAIL_HOST=${MAIL_HOST}
+MAIL_PORT=587
+MAIL_USERNAME=${MAIL_USERNAME}
+MAIL_PASSWORD=${MAIL_PASSWORD}
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+\end{lstlisting}
+
+\subsubsection{Middleware de Autorización Robusto}
+
+\begin{lstlisting}[caption={Control de acceso mejorado}]
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+
+class AdminIsValid
+{
+    public function handle(Request $request, Closure $next)
+    {
+        $user = Auth::user();
+        
+        // Validación robusta de usuario autenticado
+        if (!$user || !$user->isActive()) {
+            Log::warning('Acceso denegado: Usuario inactivo', [
+                'user_id' => $user?->id,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent()
+            ]);
+            return redirect()->route('login')->with('error', 'Acceso denegado');
+        }
+        
+        // Validación de roles específicos con enum
+        $allowedRoles = ['admin', 'supervisor', 'jefe_division'];
+        
+        if (!in_array($user->role->name, $allowedRoles)) {
+            Log::warning('Acceso denegado: Rol insuficiente', [
+                'user_id' => $user->id,
+                'role' => $user->role->name,
+                'ip' => $request->ip(),
+                'route' => $request->route()->getName()
+            ]);
+            return redirect()->back()->with('error', 'Permisos insuficientes');
+        }
+        
+        // Registro de acceso exitoso
+        Log::info('Acceso administrativo autorizado', [
+            'user_id' => $user->id,
+            'role' => $user->role->name,
+            'ip' => $request->ip(),
+            'route' => $request->route()->getName()
+        ]);
+        
+        return $next($request);
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Validación Segura en Controladores}
+
+\begin{lstlisting}[caption={Validación robusta en ReporteController}]
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Http\Requests\FiltrarEfectivosRequest;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
+
+class ReporteController extends Controller
+{
+    public function filtrarEfectivos(FiltrarEfectivosRequest $request)
+    {
+        // Validación de autorización
+        Gate::authorize('view-personal');
+        
+        $validated = $request->validated();
+        
+        $query = User::where('estado', 1);
+        
+        // Filtrado seguro basado en rol del usuario
+        $user = auth()->user();
+        switch ($user->role->name) {
+            case 'jefe_division':
+                $query->where('id_division', $user->id_division);
+                break;
+            case 'jefe_departamento':
+                $query->where('id_departamento', $user->id_departamento);
+                break;
+            case 'admin':
+                // Admin puede ver todo
+                break;
+            default:
+                abort(403, 'Rol no autorizado');
+        }
+        
+        // Aplicar filtros validados
+        if (!empty($validated['id_departamento'])) {
+            $query->where('id_departamento', $validated['id_departamento']);
+        }
+        
+        if (!empty($validated['id_seccion'])) {
+            $query->where('id_seccion', $validated['id_seccion']);
+        }
+        
+        // Solo campos necesarios (principio menor privilegio)
+        $data = $query->select([
+            'id', 'nombres', 'apellidos', 'id_grado', 
+            'id_departamento', 'id_seccion', 'estado'
+        ])->with(['grado:id,descripcion', 'departamento:id,nombre'])
+          ->get();
+        
+        // Logging de consulta
+        Log::info('Consulta de personal realizada', [
+            'user_id' => $user->id,
+            'filters' => $validated,
+            'results_count' => $data->count()
+        ]);
+        
+        return response()->json($data);
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Gestión Segura de Mensajería}
+
+\begin{lstlisting}[caption={Helper seguro para mensajes SMS}]
+<?php
+
+namespace App\Helpers;
+
+use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Config;
+
+class GenerarMensajesTexto 
+{
+    private $client;
+    private $token;
+    private $baseUrl;
+    
+    public function __construct()
+    {
+        $this->client = new Client([
+            'timeout' => 30,
+            'verify' => true,  // Verificar certificados SSL
+            'headers' => [
+                'User-Agent' => 'DIVSEDIG-SMS/1.0'
+            ]
+        ]);
+        
+        // Token desde variable de entorno
+        $this->token = config('services.sms.token');
+        $this->baseUrl = config('services.sms.url');
+        
+        if (!$this->token || !$this->baseUrl) {
+            throw new \Exception('Configuración SMS incompleta');
+        }
+    }
+    
+    public function enviarMensaje(string $nroCelular, string $mensaje): bool
+    {
+        try {
+            // Validación de número de celular peruano
+            if (!preg_match('/^9[0-9]{8}$/', $nroCelular)) {
+                throw new \InvalidArgumentException('Número de celular inválido');
+            }
+            
+            // Sanitización del mensaje
+            $mensaje = strip_tags($mensaje);
+            $mensaje = substr($mensaje, 0, 160); // Límite SMS
+            
+            $params = [
+                'access_token' => $this->token,
+                'to' => $nroCelular,
+                'message' => $mensaje
+            ];
+            
+            $response = $this->client->request('POST', $this->baseUrl, [
+                'form_params' => $params,
+                'timeout' => 30
+            ]);
+            
+            $result = json_decode($response->getBody(), true);
+            
+            Log::info('SMS enviado exitosamente', [
+                'numero' => substr($nroCelular, -4), // Solo últimos 4 dígitos
+                'response_status' => $response->getStatusCode()
+            ]);
+            
+            return $response->getStatusCode() === 200;
+            
+        } catch (\Exception $e) {
+            Log::error('Error enviando SMS', [
+                'numero' => substr($nroCelular, -4),
+                'error' => $e->getMessage()
+            ]);
+            
+            throw new \Exception('Error en servicio de mensajería');
+        }
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Generación Segura de PDFs}
+
+\begin{lstlisting}[caption={PDF generation con validaciones}]
+public function descargarPDF(Request $request)
+{
+    // Validación de entrada
+    $request->validate([
+        'id' => 'required|integer|exists:users,id'
+    ]);
+    
+    $userId = (int) $request->id;
+    
+    // Verificar autorización para ver este usuario
+    Gate::authorize('view-user-report', $userId);
+    
+    $efectivo = User::where('id', $userId)
+        ->where('estado', 1)
+        ->with(['perfil', 'grado', 'cursosInstitucionales', 'cursosExtrainstitucionales'])
+        ->first();
+        
+    if (!$efectivo) {
+        abort(404, 'Usuario no encontrado');
+    }
+    
+    // Manejo seguro de foto
+    $foto = '';
+    if ($efectivo->foto && file_exists(public_path($efectivo->foto))) {
+        // Validar que el archivo está en directorio permitido
+        $realPath = realpath(public_path($efectivo->foto));
+        $allowedPath = realpath(public_path('uploads/fotos/'));
+        
+        if ($realPath && str_starts_with($realPath, $allowedPath)) {
+            $foto = base64_encode(file_get_contents($realPath));
+        } else {
+            $foto = base64_encode(file_get_contents(public_path('assets/images/agente.png')));
+        }
+    } else {
+        $foto = base64_encode(file_get_contents(public_path('assets/images/agente.png')));
+    }
+    
+    $pdf = PDF::loadView('pdf.reporte-usuario', compact('efectivo', 'foto'));
+    
+    // Nombre de archivo sanitizado
+    $filename = sprintf(
+        '%s_%s_%s.pdf',
+        $efectivo->perfil->cip,
+        Str::slug($efectivo->grado->descripcion),
+        Str::slug($efectivo->apellidos . ' ' . $efectivo->nombres)
+    );
+    
+    // Logging de generación
+    Log::info('Reporte PDF generado', [
+        'user_id' => auth()->id(),
+        'target_user' => $efectivo->id,
+        'filename' => $filename
+    ]);
+    
+    return $pdf->setPaper('a4')->stream($filename);
+}
+\end{lstlisting}
+
+\subsection{Anexo C: Lista de Verificación de Seguridad}
+
+\subsubsection{Configuración del Sistema}
+\begin{itemize}
+    \item[$\square$] APP\_DEBUG configurado como false en producción
+    \item[$\square$] Credenciales movidas a variables de entorno
+    \item[$\square$] HTTPS configurado correctamente
+    \item[$\square$] Headers de seguridad implementados
+    \item[$\square$] Rate limiting configurado en endpoints críticos
+    \item[$\square$] Logging de seguridad implementado
+    \item[$\square$] Backup y recovery configurado
+    \item[$\square$] Monitoreo de seguridad activo
+\end{itemize}
+
+\subsubsection{Autenticación y Autorización}
+\begin{itemize}
+    \item[$\square$] Sistema 2FA implementado
+    \item[$\square$] Políticas de contraseñas robustas
+    \item[$\square$] Validación de roles mejorada
+    \item[$\square$] Sesiones seguras configuradas
+    \item[$\square$] Timeout de sesión apropiado
+    \item[$\square$] Auditoría de accesos implementada
+\end{itemize}
+
+\subsubsection{Validación y Sanitización}
+\begin{itemize}
+    \item[$\square$] Validación de entrada en todos los endpoints
+    \item[$\square$] Sanitización de salida implementada
+    \item[$\square$] Protección contra XSS configurada
+    \item[$\square$] Validación de archivos upload
+    \item[$\square$] Protección CSRF implementada
+    \item[$\square$] SQL injection prevention verificado
+\end{itemize}
+
+\subsection{Anexo D: Referencias y Recursos}
+
+\begin{itemize}
+    \item OWASP Top 10 2021, \url{https://owasp.org/www-project-top-ten/}
+    \item Laravel Security Best Practices, \url{https://laravel.com/docs/security}
+    \item PHP Security Cheat Sheet, \url{https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html}
+    \item CWE/SANS Top 25, \url{https://cwe.mitre.org/top25/}
+    \item NIST Cybersecurity Framework, \url{https://www.nist.gov/cyberframework}
+\end{itemize}

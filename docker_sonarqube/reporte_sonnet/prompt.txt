@@ -1,0 +1,16 @@
+Actua como analista de seguridad para analizar el servicio: www/html/RecuperaTuCelularYa y genera un reporte de seguridad profundo a todo nivel y detallado en latex y ponerlo en la carpeta: reporte_sonnet/www/html/RecuperaTuCelularYa
+usar listing para citar las partes de codigo comprometidas por cada incidencia de seguridad detallar la incidencia y proponer la solucion el reporte debe ser extenso, poner como analista de seguridad cloud senior: Vidal Alvarez Manuel
+
+explorar mas a detalle buscando vulnerabilidades tales como:
+✅ 1. Control de Acceso y Autenticación
+✅ 2. Validación de Entradas
+✅ 3. Prevención de Vulnerabilidades Comunes (OWASP Top 10)
+✅ 4. Gestión de Errores y Logging
+✅ 5. Configuraciones de Seguridad
+✅ 6. Gestión de Dependencias
+✅ 7. Seguridad en APIs (si aplica)
+✅ 8. Buenas Prácticas de Codificación Segura
+✅ 9. Protecciones Específicas de Laravel
+
+mantener el estilo del reporte previamente generado:
+reporte_sonnet/reporte_laravel_dircri 

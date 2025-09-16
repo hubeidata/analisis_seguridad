@@ -1,0 +1,274 @@
+% Anexo con códigos vulnerables detallados
+\section{Anexo A: Código Vulnerable Detallado}
+
+\subsection{A.1 Credenciales Hardcodeadas - Archivo conexion.inc.php}
+
+\subsubsection{Función Conectarse() - Líneas 2-8}
+\begin{lstlisting}[language=PHP, caption=BD Entidades - Credenciales Expuestas]
+function Conectarse()
+{
+    $db_host="192.168.15.23";
+    $db_nombre="bd_entidades";
+    $db_user="prueba";
+    $db_pass="vehiculos123@.";  // CRÍTICO: Contraseña expuesta
+    $link=mysqli_connect($db_host, $db_user, $db_pass) or die ("Error conectando a la base de datos Entidad.");
+    mysqli_select_db($link,$db_nombre) or die("Error seleccionando la base de datos.");
+    return $link;
+}
+\end{lstlisting}
+
+\subsubsection{Función Conectarse\_CENOPOL() - Líneas 100-103}
+\begin{lstlisting}[language=PHP, caption=CENOPOL - Credenciales ODBC Expuestas]
+function Conectarse_CENOPOL()
+{
+    $link = odbc_connect("MSSQLCENOPOL_DIRTEL", "usuario_esalas", "CenoP0L195......"); 
+    // CRÍTICO: Credenciales CENOPOL expuestas
+    return $link;
+}
+\end{lstlisting}
+
+\subsection{A.2 Inyección SQL Crítica}
+
+\subsubsection{Consulta Vulnerable - GetDataSwPideA.php Línea 802}
+\begin{lstlisting}[language=PHP, caption=Inyección SQL en Consulta de Persona]
+$strcnpersona= "SELECT idpersona, foto FROM persona where tipo_documento = 'DNI' and documento_nro = '$dni'"; 
+// CRÍTICO: Variable $dni no sanitizada permite inyección SQL
+// Payload ejemplo: ' OR '1'='1' UNION SELECT user,password FROM mysql.user--
+\end{lstlisting}
+
+\subsection{A.3 Autenticación Vulnerable}
+
+\subsubsection{Bypass de Autenticación - pruebasservicioswebfunciona.php Línea 13}
+\begin{lstlisting}[language=PHP, caption=Inyección SQL en Validación de Token]
+$query="select idusuarios from usuarios where token='$token' and estado=1";
+// CRÍTICO: $token no validado permite bypass completo de autenticación
+\end{lstlisting}
+
+\section{Anexo B: Inventario de Bases de Datos Comprometidas}
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Base de Datos} & \textbf{Usuario} & \textbf{Contraseña Expuesta} \\
+\hline
+bd\_entidades & prueba & vehiculos123@. \\
+bd\_dirin & hera & Edison831.1 \\
+bd\_referencias & hera & Edison831.1 \\
+bd\_personalpnp & dbcocor & dbcocor \\
+bd\_reniec & prueba & vehiculos123@. \\
+CENOPOL & usuario\_esalas & CenoP0L195...... \\
+DIRTEL & usuario\_bedoya & EdisonMasp0l831.1..... \\
+\hline
+\end{tabular}
+\end{center}
+error_reporting(E_ALL);
+// VULNERABILIDAD: Debug habilitado en producción
+\end{lstlisting}
+
+\subsection{Vulnerabilidad 8: Inyección SQL Directa}
+
+\textbf{Archivo}: \texttt{pruebasservicioswebfunciona.php} - Línea 13
+
+\begin{lstlisting}[caption=Inyección SQL con token desde GET]
+$token=$_GET["tk"];  // Token desde URL sin validación
+$query="select idusuarios from usuarios where token='$token' and estado=1";
+// VULNERABILIDAD CRÍTICA: SQL injection via GET parameter
+\end{lstlisting}
+
+\subsection{Vulnerabilidad 9: URLs Hardcodeadas con IPs Internas}
+
+\textbf{Archivo}: \texttt{pruebasservicioswebfunciona.php} - Líneas 46-49
+
+\begin{lstlisting}[caption=URLs internas expuestas]
+//$url = "http://dirin.policia.gob.pe/Buh0_Servici0s/GetDataSwPideA.php";
+//$url = "http://192.168.15.22/Buh0_Servici0s/GetDataSwPideA.php";
+//$url = "https://192.168.15.22/Buh0_Servici0s/phpinfo2.php";
+$url = "http://192.168.15.22/Buh0_Servici0s/GetDataSwPideA.php";
+// VULNERABILIDAD: Exposición de arquitectura de red interna
+\end{lstlisting}
+
+\section{Anexo B: Análisis de Conexiones ODBC}
+
+\subsection{Credenciales ODBC Múltiples Expuestas}
+
+\textbf{Archivo}: \texttt{conexion.inc.php} - Múltiples funciones
+
+\begin{lstlisting}[caption=Múltiples credenciales ODBC comprometidas]
+function Conectarse_DIPER() {
+    $link = odbc_connect("MSSQLTest", "usuario_DIRIN", "Edison831.1");
+    return $link;  // CREDENCIAL EXPUESTA #1
+}
+
+function Conectarse_DIPER_DIRTEL() {
+    $link = odbc_connect("MSSQLDIRTELNEW", "usuario_bedoya", "EdisonMasp0l831.1.....");
+    return $link;  // CREDENCIAL EXPUESTA #2
+}
+
+function Conectarse_diper_new() {
+    $link = odbc_connect("MSSQLDIRTELNEW", "usuario_bedoya", "EdisonMasp0l831.1.....");
+    return $link;  // CREDENCIAL DUPLICADA
+}
+
+function Conectarse_CENOPOL() {
+    $link = odbc_connect("MSSQLCENOPOL_DIRTEL", "usuario_esalas", "CenoP0L195......"); 
+    return $link;  // CREDENCIAL EXPUESTA #3
+}
+\end{lstlisting}
+
+\section{Anexo C: Análisis de Funciones de Autenticación}
+
+\subsection{Función GetApiKey Insegura}
+
+Aunque no tenemos el código completo de la función \texttt{GetApiKey}, por el análisis de su uso, presenta las siguientes vulnerabilidades potenciales:
+
+\begin{itemize}
+    \item No implementa rate limiting
+    \item No registra intentos de autenticación fallidos
+    \item No valida el formato de la API key
+    \item No verifica la fecha de expiración de las claves
+\end{itemize}
+
+\subsection{Función tokenIsValid Débil}
+
+La función \texttt{tokenIsValid} presenta las siguientes vulnerabilidades:
+
+\begin{itemize}
+    \item No verifica la fecha de expiración del token
+    \item No implementa rotación automática de tokens
+    \item No registra el uso de tokens para auditoría
+    \item Vulnerable a ataques de replay si los tokens son reutilizables
+\end{itemize}
+
+\section{Anexo D: Matriz de Riesgos Detallada}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{|p{0.15\textwidth}|p{0.25\textwidth}|p{0.15\textwidth}|p{0.15\textwidth}|p{0.25\textwidth}|}
+\hline
+\textbf{Vulnerabilidad} & \textbf{Descripción} & \textbf{Probabilidad} & \textbf{Impacto} & \textbf{Riesgo Global} \\
+\hline
+\endhead
+Credenciales Expuestas & 15+ credenciales en código & Muy Alta & Crítico & \colorbox{critical}{\textcolor{white}{Crítico}} \\
+\hline
+Inyección SQL & 20+ consultas vulnerables & Alta & Crítico & \colorbox{critical}{\textcolor{white}{Crítico}} \\
+\hline
+API Key Expuesta & Clave de acceso hardcodeada & Muy Alta & Alto & \colorbox{critical}{\textcolor{white}{Crítico}} \\
+\hline
+Debug Habilitado & Información sensible expuesta & Alta & Medio & \colorbox{high}{\textcolor{white}{Alto}} \\
+\hline
+HTTPS Opcional & Tráfico sin cifrar & Alta & Alto & \colorbox{critical}{\textcolor{white}{Crítico}} \\
+\hline
+Sin Rate Limiting & Ataques de fuerza bruta & Media & Alto & \colorbox{high}{\textcolor{white}{Alto}} \\
+\hline
+Logs Inexistentes & Sin trazabilidad & Alta & Medio & \colorbox{medium}{\textcolor{white}{Medio}} \\
+\hline
+URLs Internas & Arquitectura expuesta & Media & Bajo & \colorbox{low}{\textcolor{white}{Bajo}} \\
+\hline
+\end{longtable}
+\end{center}
+
+\section{Anexo E: Checklist de Seguridad}
+
+\subsection{Checklist de Implementación Inmediata}
+
+\begin{itemize}
+    \item[$\square$] Cambiar todas las contraseñas expuestas
+    \item[$\square$] Revocar API keys comprometidas
+    \item[$\square$] Deshabilitar debug en producción
+    \item[$\square$] Implementar HTTPS obligatorio
+    \item[$\square$] Crear archivo .env para credenciales
+    \item[$\square$] Añadir .env a .gitignore
+    \item[$\square$] Implementar logging básico
+    \item[$\square$] Crear backup de sistemas actuales
+\end{itemize}
+
+\subsection{Checklist de Implementación a Corto Plazo}
+
+\begin{itemize}
+    \item[$\square$] Migrar todas las consultas a prepared statements
+    \item[$\square$] Implementar validación de entrada
+    \item[$\square$] Añadir rate limiting
+    \item[$\square$] Implementar sistema de tokens JWT
+    \item[$\square$] Configurar WAF básico
+    \item[$\square$] Establecer monitoreo de logs
+    \item[$\square$] Crear procedimientos de respuesta a incidentes
+    \item[$\square$] Documentar arquitectura de seguridad
+\end{itemize}
+
+\section{Anexo F: Scripts de Implementación}
+
+\subsection{Script de Migración de Credenciales}
+
+\begin{lstlisting}[caption=Script bash para migrar credenciales]
+#!/bin/bash
+# migrate_credentials.sh
+
+echo "=== Migración de Credenciales ==="
+echo "1. Creando archivo .env..."
+
+cat > .env << 'EOF'
+# Configuración de Base de Datos - DIRIN
+DB_HOST_DIRIN=192.168.10.201
+DB_NAME_DIRIN=bd_dirin
+DB_USER_DIRIN=hera
+DB_PASS_DIRIN=NUEVA_CONTRASEÑA_SEGURA_1
+
+# Configuración de Base de Datos - Entidades
+DB_HOST_ENTIDADES=192.168.15.23
+DB_NAME_ENTIDADES=bd_entidades
+DB_USER_ENTIDADES=prueba
+DB_PASS_ENTIDADES=NUEVA_CONTRASEÑA_SEGURA_2
+
+# Configuración SMTP
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USERNAME=sistema@pnp.gob.pe
+SMTP_PASSWORD=NUEVA_CONTRASEÑA_SMTP
+
+# API Configuration
+API_KEY_SECRET=NUEVA_CLAVE_API_SUPER_SECRETA
+JWT_SECRET=CLAVE_SECRETA_JWT_256_BITS
+EOF
+
+echo "2. Configurando permisos..."
+chmod 600 .env
+
+echo "3. Añadiendo .env a .gitignore..."
+echo ".env" >> .gitignore
+echo "*.env" >> .gitignore
+
+echo "4. Creando archivo de ejemplo..."
+cp .env .env.example
+sed -i 's/=.*/=CONFIGURAR_AQUI/g' .env.example
+
+echo "=== Migración completada ==="
+echo "IMPORTANTE: Cambiar las contraseñas en los servidores"
+\end{lstlisting}
+
+\section{Anexo G: Contactos de Emergencia}
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Rol} & \textbf{Contacto} \\
+\hline
+Analista de Seguridad Senior & Vidal Alvarez Manuel \\
+\hline
+Administrador de Sistemas & [A DEFINIR] \\
+\hline
+Responsable de Base de Datos & [A DEFINIR] \\
+\hline
+Oficial de Seguridad de la Información & [A DEFINIR] \\
+\hline
+Coordinador Técnico DIRIN & [A DEFINIR] \\
+\hline
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+\rule{\linewidth}{0.5mm}\\
+\textbf{FIN DEL REPORTE}\\
+\textbf{Clasificación: RESERVADO}\\
+\textbf{DIRIN - PNP - \today}
+\end{center}

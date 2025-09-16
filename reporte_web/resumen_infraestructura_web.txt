@@ -1,0 +1,300 @@
+REPORTE DE INFRAESTRUCTURA WEB - DIRIN-PNP
+=====================================================
+
+RESUMEN EJECUTIVO
+================
+
+Análisis exhaustivo de la infraestructura web en /ant/www/html
+Fecha de análisis: Septiembre 2025
+Total de aplicaciones identificadas: 8
+Vulnerabilidades críticas detectadas: 6
+
+INVENTARIO DE APLICACIONES WEB
+=============================
+
+1. APLICACIONES LARAVEL (5 aplicaciones)
+----------------------------------------
+
+1.1 Laravel COIND - Gestión de Conflictos
+- Ubicación: /laravel_coind/
+- Framework: Laravel 8.12+
+- PHP: 7.3|8.0
+- URL: /pi3-coin
+- Frontend: Vue.js 2.7.15, Bootstrap 5.3.2, Google Maps
+- Base de datos: bd_evento_conflicto, bd_dirin, proyecto_maguy
+- Servidor BD: 192.168.15.23
+- Estado de seguridad: RIESGO ALTO (APP_DEBUG=true)
+
+1.2 Laravel DIRCRI - Sistema de Criminalística
+- Ubicación: /laravel_dircri/
+- Framework: Laravel 8.40+
+- PHP: 7.3|8.0
+- URL: /dircri-cims
+- Autenticación: Laravel Fortify
+- Servicios: MASPOL, RENIEC, reCAPTCHA
+- Base de datos: bd_dircri, bd_serpol
+- Servidor BD: 192.168.15.23
+- Estado de seguridad: BUENO (configuraciones correctas)
+
+1.3 Laravel DIVSEDIG - División Seguridad Digital
+- Ubicación: /laravel_divsedig/
+- Framework: Laravel 8.0+
+- PHP: 7.3+
+- URL: /divsedig-app
+- Base de datos: bd_divsedig
+- Servidor BD: 192.168.15.23
+- Estado de seguridad: CRÍTICO (APP_DEBUG=true, auth básico)
+
+1.4 Laravel RENIEC - Sistema RENIEC
+- Ubicación: /laravel_sistema-reniec/
+- Framework: Laravel 8.12+
+- PHP: 7.3|8.0
+- URL: /sistema-reniec
+- Base de datos: bd_reniec, bd_dirin
+- Servidor BD: 192.168.15.23
+- Estado de seguridad: CRÍTICO (APP_DEBUG=true, credenciales expuestas)
+
+1.5 Laravel SuperBuho - Sistema de Inteligencia
+- Ubicación: /laravel_superbuho/
+- Framework: Laravel 8.12+
+- PHP: 7.3|8.0
+- URL: /superbuho
+- Frontend: Vue.js 2.6.12, Leaflet, QR Generator
+- Base de datos: bd_saga (local), bd_dirin, bd_evento_elecciones
+- Servidor BD: 192.168.10.201
+- Estado de seguridad: BUENO (APP_DEBUG=false, auth completo)
+
+2. APLICACIÓN NODE.JS (1 aplicación)
+-----------------------------------
+
+2.1 Topic Subscriber Node.js
+- Ubicación: /topic-subscriber-node/
+- Tecnología: Node.js con Express
+- Puerto: 3001
+- Propósito: Notificaciones Firebase push
+- Dependencias: firebase-admin, express, cors
+- Estado de seguridad: RIESGO MEDIO (serviceAccountKey.json expuesto)
+
+3. APLICACIONES PHP PURAS (2 aplicaciones)
+------------------------------------------
+
+3.1 RecuperaTuCelularYa
+- Ubicación: /RecuperaTuCelularYa/
+- Tecnología: PHP puro
+- Base de datos: recuperacelularya
+- Servidor BD: 192.168.15.23
+- Frontend: JavaScript custom, CSS custom
+- Estado de seguridad: RIESGO MEDIO (configuraciones básicas)
+
+3.2 Buh0_Servici0s - Servicios Web
+- Ubicación: /Buh0_Servici0s/
+- Tecnología: PHP Web Services
+- Servicios principales:
+  * GetDataSwPide.php - Consultas principales
+  * serviciosweb.php - APIs policiales
+  * servicioswebdenuncia.php - Manejo denuncias
+  * servicioswebRQVehiculo.php - Consultas vehiculares
+  * ValidarAguila.php - Validaciones sistema Águila
+- Estado de seguridad: CRÍTICO (APIs sin autenticación)
+
+ANÁLISIS DE TECNOLOGÍAS
+=======================
+
+FRAMEWORKS BACKEND:
+- Laravel 8.x: 5 aplicaciones (62.5%)
+- Node.js/Express: 1 aplicación (12.5%)
+- PHP Puro: 2 aplicaciones (25%)
+
+FRAMEWORKS FRONTEND:
+- Vue.js 2.x: 3 aplicaciones
+- Bootstrap 4/5: 4 aplicaciones
+- jQuery: 5 aplicaciones
+- Google Maps API: 2 aplicaciones
+- Leaflet: 1 aplicación
+
+BASES DE DATOS:
+- MySQL: Todas las aplicaciones
+- Total de BDs identificadas: 12
+- Servidores principales: 192.168.15.23, 192.168.10.201
+
+DEPENDENCIAS CRÍTICAS:
+- Composer (PHP): 26 dependencias backend promedio
+- NPM (Node.js): 20 dependencias frontend promedio
+- APIs externas: Google Maps, Firebase, RENIEC, MASPOL
+
+ANÁLISIS DE SEGURIDAD
+====================
+
+VULNERABILIDADES CRÍTICAS (6 identificadas):
+
+1. CREDENCIALES HARDCODEADAS
+   - Aplicaciones afectadas: COIND, DIRCRI, DIVSEDIG, RENIEC, SuperBuho
+   - Riesgo: CRÍTICO
+   - Descripción: Archivos .env con credenciales en texto plano
+
+2. DEBUG ACTIVADO EN PRODUCCIÓN
+   - Aplicaciones afectadas: COIND, DIVSEDIG, RENIEC
+   - Riesgo: ALTO
+   - Descripción: APP_DEBUG=true expone información sensible
+
+3. CONTRASEÑAS REUTILIZADAS
+   - Aplicaciones afectadas: DIRCRI, RENIEC, SuperBuho
+   - Riesgo: CRÍTICO
+   - Descripción: Mismas credenciales en múltiples sistemas
+
+4. ARCHIVOS SENSIBLES EXPUESTOS
+   - Aplicaciones afectadas: Todas
+   - Riesgo: ALTO
+   - Descripción: Archivos .env accesibles desde web
+
+5. APIS SIN AUTENTICACIÓN
+   - Aplicaciones afectadas: Buh0_Servici0s
+   - Riesgo: CRÍTICO
+   - Descripción: Servicios web sin validación de acceso
+
+6. CONFIGURACIONES INSEGURAS
+   - Aplicaciones afectadas: Node.js, SMTP configs
+   - Riesgo: ALTO
+   - Descripción: serviceAccountKey.json y credenciales SMTP expuestas
+
+ESTADO DE CONFIGURACIONES:
+==========================
+
+Aplicación       | APP_DEBUG | HTTPS | Auth      | Estado
+-----------------|-----------|-------|-----------|----------
+Laravel COIND    | true      | ✓     | Laravel UI| ⚠️ Alto
+Laravel DIRCRI   | false     | ✓     | Fortify   | ✓ Bueno
+Laravel DIVSEDIG | true      | ✓     | Básico    | ❌ Crítico
+Laravel RENIEC   | true      | ✓     | Básico    | ❌ Crítico
+Laravel SuperBuho| false     | ✓     | Completo  | ✓ Bueno
+Node.js App      | N/A       | ✓     | N/A       | ⚠️ Medio
+RecuperaCelular  | N/A       | ✓     | Básico    | ⚠️ Medio
+Buh0_Servici0s   | N/A       | ✓     | Ninguno   | ❌ Crítico
+
+SERVICIOS EXTERNOS
+==================
+
+GOOGLE SERVICES:
+- Google Maps API: COIND, SuperBuho
+- Google reCAPTCHA: DIRCRI
+
+FIREBASE:
+- Firebase Admin SDK: Node.js application
+- Notificaciones push configuradas
+
+SMTP CONFIGURATIONS:
+- Gmail SMTP: DIRCRI (buho.unintec@gmail.com)
+- Gmail SMTP: RENIEC (72752496@continental.edu.pe)
+- Mailhog: COIND (desarrollo local)
+- Mailtrap: DIVSEDIG (testing)
+
+APIS POLICIALES:
+- Servicios MASPOL: DIRCRI
+- Servicios RENIEC: DIRCRI, RENIEC
+- Sistema Águila: Buh0_Servici0s
+
+MÉTRICAS DE INFRAESTRUCTURA
+===========================
+
+LÍNEAS DE CÓDIGO ESTIMADAS:
+- Laravel applications: ~45,000 líneas
+- Node.js application: ~500 líneas
+- PHP applications: ~5,000 líneas
+- Total estimado: ~50,500 líneas
+
+ARCHIVOS DE CONFIGURACIÓN:
+- Archivos .env: 5
+- Archivos composer.json: 5
+- Archivos package.json: 2
+- Archivos SQL: 15+
+
+DEPENDENCIAS EXTERNAS:
+- Paquetes Composer: 130+ total
+- Paquetes NPM: 40+ total
+- APIs externas: 6
+
+RECOMENDACIONES PRIORITARIAS
+============================
+
+ACCIÓN INMEDIATA (0-1 semana):
+🔴 CRÍTICO
+1. Desactivar APP_DEBUG en COIND, DIVSEDIG, RENIEC
+2. Mover credenciales .env a variables de entorno seguras
+3. Cambiar contraseñas reutilizadas entre aplicaciones
+4. Proteger serviceAccountKey.json de acceso web
+5. Restringir acceso a archivos .env con .htaccess
+6. Implementar autenticación en APIs de Buh0_Servici0s
+
+PRIORIDAD ALTA (1-2 semanas):
+🟡 ALTO
+1. Implementar autenticación robusta en DIVSEDIG y RENIEC
+2. Configurar CORS adecuadamente en todas las APIs
+3. Actualizar dependencias con vulnerabilidades conocidas
+4. Implementar logs de auditoría para acceso a APIs
+5. Configurar rate limiting en servicios web
+6. Establecer políticas de contraseñas fuertes
+
+PRIORIDAD MEDIA (1-2 meses):
+🟢 MEDIO
+1. Migrar aplicaciones a Laravel 10/11 LTS
+2. Actualizar Node.js a versión LTS actual
+3. Implementar CI/CD para despliegues seguros
+4. Documentar APIs y endpoints existentes
+5. Optimizar performance de aplicaciones frontend
+6. Implementar monitoreo de aplicaciones
+
+PLAN DE MODERNIZACIÓN
+=====================
+
+FASE 1 - ESTABILIZACIÓN (1-3 meses):
+- Corregir todas las vulnerabilidades críticas
+- Estandarizar configuraciones de seguridad
+- Implementar backups automáticos de BD
+- Documentar infraestructura actual completa
+- Establecer entornos de desarrollo y staging
+
+FASE 2 - OPTIMIZACIÓN (3-6 meses):
+- Migrar a Laravel 10/11 LTS
+- Actualizar dependencias frontend (Vue 3, Bootstrap 5)
+- Implementar containerización con Docker
+- Configurar monitoreo y alertas
+- Optimizar consultas de base de datos
+
+FASE 3 - EXPANSIÓN (6-12 meses):
+- Implementar arquitectura de microservicios
+- Integrar API Gateway centralizado
+- Migrar a arquitectura en la nube
+- Implementar DevOps completo con GitLab CI/CD
+- Establecer disaster recovery
+
+CONCLUSIONES
+============
+
+FORTALEZAS:
+✓ Uso de frameworks modernos y mantenidos (Laravel 8.x)
+✓ Arquitectura modular y bien estructurada
+✓ Integración efectiva con APIs externas
+✓ Frontend interactivo con mapas y componentes avanzados
+✓ Diversidad tecnológica apropiada para diferentes necesidades
+
+DEBILIDADES CRÍTICAS:
+❌ Múltiples vulnerabilidades de seguridad críticas
+❌ Configuraciones de producción inseguras
+❌ Credenciales expuestas en múltiples aplicaciones
+❌ Falta de autenticación en servicios web críticos
+❌ Ausencia de monitoreo y logs de seguridad
+
+RECOMENDACIÓN GENERAL:
+La infraestructura web presenta una base tecnológica sólida pero requiere 
+atención INMEDIATA en aspectos de seguridad. Se recomienda priorizar la 
+corrección de vulnerabilidades críticas antes de cualquier desarrollo nuevo.
+
+NIVEL DE RIESGO ACTUAL: ALTO
+TIEMPO ESTIMADO PARA ESTABILIZACIÓN: 1-3 meses
+INVERSIÓN RECOMENDADA: Alta prioridad en seguridad
+
+=======================================================================
+Documento generado automáticamente - Septiembre 2025
+Clasificación: CONFIDENCIAL - Solo personal autorizado
+Distribución: Dirección de Inteligencia - PNP
+=======================================================================

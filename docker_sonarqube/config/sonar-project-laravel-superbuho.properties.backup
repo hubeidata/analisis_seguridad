@@ -1,0 +1,11 @@
+sonar.projectKey=laravel-superbuho
+sonar.projectName=Laravel Super Buho
+sonar.projectVersion=1.0
+sonar.sources=/usr/src/code/laravel_superbuho
+sonar.sourceEncoding=UTF-8
+sonar.language=php
+
+# Incluir archivo de configuraciones base y exclusiones
+sonar.projectBaseDir=/usr/src
+@/usr/src/docker_sonarqube/config/sonar-project-base.properties
+@/usr/src/docker_sonarqube/config/sonar-exclusions.properties

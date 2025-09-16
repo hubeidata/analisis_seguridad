@@ -1,0 +1,15 @@
+sonar.projectKey=buh0-servicios
+sonar.projectName=Buh0 Servicios Web
+sonar.projectVersion=1.0
+sonar.sources=/usr/src/www/html/Buh0_Servici0s
+sonar.sourceEncoding=UTF-8
+sonar.language=php
+
+# Incluir archivo de configuraciones base y exclusiones
+sonar.projectBaseDir=/usr/src
+@/usr/src/docker_sonarqube/config/sonar-project-base.properties
+@/usr/src/docker_sonarqube/config/sonar-exclusions.properties
+
+# Exclusiones específicas para este proyecto
+sonar.exclusions+=**/GetDataSwPide*.php,**/conexion*.php
+sonar.cpd.exclusions+=**/GetDataSwPide*.php,**/conexion*.php

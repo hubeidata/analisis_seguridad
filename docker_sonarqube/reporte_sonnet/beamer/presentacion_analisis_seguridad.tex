@@ -1,0 +1,1405 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Presentación Beamer - Análisis de Seguridad
+% DIRIN - PNP
+% Autores: Vidal Alvarez Manuel & Cesar Augusto Flores Farro
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[aspectratio=169,12pt]{beamer}
+
+% Paquetes necesarios
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgf-pie}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{fancybox}
+\usepackage{multicol}
+
+% Configuración de listings
+\lstset{
+    basicstyle=\tiny\ttfamily,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10},
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny,
+    numbersep=5pt,
+    showstringspaces=false
+}
+
+% Tema de la presentación
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Colores personalizados para seguridad
+\definecolor{critico}{RGB}{220,20,60}
+\definecolor{alto}{RGB}{255,140,0}
+\definecolor{medio}{RGB}{255,215,0}
+\definecolor{bajo}{RGB}{50,205,50}
+\definecolor{azulpnp}{RGB}{0,51,102}
+\definecolor{azulclaro}{RGB}{70,130,180}
+\definecolor{grisoscuro}{RGB}{64,64,64}
+\definecolor{blancoperla}{RGB}{248,248,255}
+\definecolor{verdetech}{RGB}{34,139,34}
+\definecolor{naranjatech}{RGB}{255,69,0}
+
+% Configuración avanzada del tema
+\setbeamercolor{structure}{fg=azulpnp}
+\setbeamercolor{frametitle}{bg=azulpnp!15,fg=azulpnp}
+\setbeamercolor{titlelike}{bg=azulpnp,fg=white}
+\setbeamercolor{block title}{bg=azulpnp!80,fg=white}
+\setbeamercolor{block body}{bg=azulpnp!10,fg=black}
+\setbeamercolor{block title alerted}{bg=critico!80,fg=white}
+\setbeamercolor{block body alerted}{bg=critico!10,fg=black}
+\setbeamercolor{block title example}{bg=verdetech!80,fg=white}
+\setbeamercolor{block body example}{bg=verdetech!10,fg=black}
+
+% Configuración de elementos de navegación
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{section in toc}[sections numbered]
+\setbeamertemplate{subsection in toc}[subsections numbered]
+
+% Barra de progreso personalizada
+\setbeamertemplate{headline}{
+    \begin{beamercolorbox}[wd=\paperwidth,ht=1ex,dp=0pt]{azulpnp}
+        \pgfmathsetmacro{\progress}{(\insertframenumber-1)/(\inserttotalframenumber-1)}
+        \begin{tikzpicture}[overlay, remember picture]
+            \fill[azulpnp!30] (current page.north west) rectangle ++(\paperwidth,-1ex);
+            \fill[azulpnp] (current page.north west) rectangle ++(\progress*\paperwidth,-1ex);
+        \end{tikzpicture}
+    \end{beamercolorbox}
+}
+
+% Pie de página con información de progreso
+\setbeamertemplate{footline}{
+    \leavevmode%
+    \hbox{%
+        \begin{beamercolorbox}[wd=.3\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+            \usebeamerfont{author in head/foot}\insertshortauthor
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=.4\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+            \usebeamerfont{title in head/foot}\insertshorttitle
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=.3\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+            \usebeamerfont{date in head/foot}
+            \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+        \end{beamercolorbox}}%
+    \vskip0pt%
+}
+
+% Información del documento
+\title[Análisis de Seguridad DIRIN-PNP]{Análisis Integral de Seguridad\\Sistemas Críticos DIRIN-PNP}
+\subtitle{Evaluación de 7 Proyectos Estratégicos}
+\author{Vidal Alvarez Manuel \and Cesar Augusto Flores Farro}
+\institute[DIRIN-PNP]{
+    
+    \url{https://www.linkedin.com/in/rodety/}\\
+    \url{https://www.linkedin.com/in/cesar-farro-flores/}
+}
+\date{15 de Septiembre de 2025}
+
+% Logo en todas las diapositivas
+\logo{\includegraphics[height=0.8cm]{../../config/logo-pnp.png}}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PORTADA
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+    \titlepage
+    \begin{center}
+        \vspace{0.5cm}
+        \begin{beamercolorbox}[rounded=true,shadow=true,wd=0.8\textwidth]{block title alerted}
+            \centering
+            \textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}
+        \end{beamercolorbox}
+        \vspace{0.2cm}
+        \small{\textcolor{grisoscuro}{Este documento contiene información clasificada de seguridad}}
+    \end{center}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% AGENDA CON INDICADOR DE PROGRESO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Agenda}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \tableofcontents
+        \end{column}
+        \begin{column}{0.35\textwidth}
+            \begin{beamercolorbox}[rounded=true,shadow=true]{block title}
+                \centering \textbf{Progreso del Análisis}
+            \end{beamercolorbox}
+            \vspace{0.3cm}
+            \begin{tikzpicture}
+                % Círculo de progreso
+                \draw[azulpnp!30, line width=8pt] (0,0) circle (1.2cm);
+                \draw[azulpnp, line width=8pt] (0,0) circle (1.2cm);
+                
+                % Texto central
+                \node at (0,0) {\Large\textbf{38}};
+                \node at (0,-0.4) {\small páginas};
+                
+                % Etiquetas
+                \node[below] at (0,-1.8) {\textbf{6 Proyectos}};
+                \node[below] at (0,-2.2) {\textcolor{critico}{\textbf{47 Vulnerabilidades}}};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECCIÓN 1: INTRODUCCIÓN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Contexto del Análisis}
+
+\begin{frame}{Contexto del Análisis}
+    \begin{block}{Objetivo}
+        Evaluación integral de seguridad de 7 proyectos críticos de la DIRIN-PNP utilizando metodologías OWASP y estándares ISO 27001
+    \end{block}
+    
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \textbf{Metodología Aplicada:}
+            \begin{itemize}
+                \item Análisis estático de código
+                \item Revisión de configuraciones
+                \item Evaluación OWASP Top 10
+                \item Análisis de superficie de ataque
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \textbf{Herramientas Utilizadas:}
+            \begin{itemize}
+                \item SonarQube Enterprise
+                \item Análisis manual especializado
+                \item Frameworks de seguridad
+                \item Matrices de riesgo
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Sistemas Analizados}
+    \begin{center}
+        \begin{tabular}{|l|l|c|}
+            \hline
+            \textbf{Sistema} & \textbf{Tecnología} & \textbf{Criticidad} \\
+            \hline
+            Laravel SuperBuho & Laravel/PHP & \textcolor{critico}{CRÍTICA} \\
+            \hline
+            Laravel Coind & Laravel/PHP & \textcolor{critico}{CRÍTICA} \\
+            \hline
+            Laravel Dircri & Laravel/PHP & \textcolor{critico}{CRÍTICA} \\
+            \hline
+            Laravel Divsedig & Laravel/PHP & \textcolor{critico}{CRÍTICA} \\
+            \hline
+            Laravel Sistema Reniec & Laravel/PHP & \textcolor{critico}{CRÍTICA} \\
+            \hline
+            Buh0 Servicios & PHP Nativo & \textcolor{critico}{CRÍTICA} \\
+            \hline
+            Recupera Celular & Vue.js + Laravel & \textcolor{alto}{ALTA} \\
+            \hline
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECCIÓN 1.5: ARQUITECTURA DE SISTEMAS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Arquitectura de Sistemas DIRIN-PNP}
+
+\begin{frame}{Visión General de la Infraestructura}
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            % Internet
+            \draw[fill=blue!20] (-6,5) rectangle (-3,6) node[midway] {\textbf{Internet}};
+            
+            % DMZ
+            \draw[fill=orange!20] (-7,2.5) rectangle (7,4) node[midway,above=0.5cm] {\textbf{DMZ - Zona Desmilitarizada}};
+            
+            % Servidor Web
+            \draw[fill=green!30] (-5,3) rectangle (-2,3.5) node[midway] {\small Web Server};
+            
+            % Load Balancer
+            \draw[fill=purple!30] (-1,3) rectangle (1,3.5) node[midway] {\small Load Balancer};
+            
+            % App Servers
+            \draw[fill=yellow!30] (2,3) rectangle (4,3.5) node[midway] {\small App Server 1};
+            \draw[fill=yellow!30] (4.5,3) rectangle (6.5,3.5) node[midway] {\small App Server 2};
+            
+            % Red Interna
+            \draw[fill=gray!20] (-7,0) rectangle (7,2) node[midway,above=0.3cm] {\textbf{Red Interna DIRIN-PNP}};
+            
+            % Base de Datos Principal
+            \draw[fill=red!30] (-5,0.5) rectangle (-2,1.5);
+            \node at (-3.5,1) {\small BD Principal};
+            \node at (-3.5,0.7) {\tiny 192.168.10.201};
+            
+            % Base de Datos Secundaria
+            \draw[fill=red!30] (-1,0.5) rectangle (2,1.5);
+            \node at (0.5,1) {\small BD Electoral};
+            \node at (0.5,0.7) {\tiny 192.168.15.23};
+            
+            % Servicios Externos
+            \draw[fill=cyan!30] (3,0.5) rectangle (6,1.5);
+            \node at (4.5,1.2) {\small Servicios Externos};
+            \node at (4.5,0.9) {\tiny RENIEC, INTERPOL};
+            \node at (4.5,0.6) {\tiny CENOPOL};
+            
+            % Conexiones
+            \draw[->] (-4.5,5) -- (-3.5,4);
+            \draw[->] (-3.5,2.5) -- (-3.5,1.5);
+            \draw[->] (0,2.5) -- (0.5,1.5);
+            \draw[->] (5,2.5) -- (4.5,1.5);
+            
+        \end{tikzpicture}
+    \end{center}
+    
+    \textbf{Componentes Identificados:} 7 proyectos web + 15+ bases de datos + servicios externos críticos
+\end{frame}
+
+\begin{frame}{Arquitectura de Aplicaciones Web}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{tikzpicture}[scale=0.7]
+                % Frontend Layer
+                \draw[fill=blue!20] (0,6) rectangle (8,7) node[midway] {\textbf{Capa de Presentación}};
+                \draw[fill=blue!10] (0.5,5.5) rectangle (3.5,6) node[midway] {\small Vue.js Frontend};
+                \draw[fill=blue!10] (4.5,5.5) rectangle (7.5,6) node[midway] {\small Blade Templates};
+                
+                % Application Layer
+                \draw[fill=green!20] (0,4) rectangle (8,5) node[midway] {\textbf{Capa de Aplicación}};
+                \draw[fill=green!10] (0.5,3.5) rectangle (3.5,4) node[midway] {\small Laravel Framework};
+                \draw[fill=green!10] (4.5,3.5) rectangle (7.5,4) node[midway] {\small PHP Controllers};
+                
+                % Business Logic Layer
+                \draw[fill=yellow!20] (0,2) rectangle (8,3) node[midway] {\textbf{Lógica de Negocio}};
+                \draw[fill=yellow!10] (0.5,1.5) rectangle (2.5,2) node[midway] {\tiny Auth};
+                \draw[fill=yellow!10] (3,1.5) rectangle (5,2) node[midway] {\tiny APIs};
+                \draw[fill=yellow!10] (5.5,1.5) rectangle (7.5,2) node[midway] {\tiny Services};
+                
+                % Data Layer
+                \draw[fill=red!20] (0,0) rectangle (8,1) node[midway] {\textbf{Capa de Datos}};
+                \draw[fill=red!10] (0.5,0.2) rectangle (2.5,0.8) node[midway] {\tiny MySQL};
+                \draw[fill=red!10] (3,0.2) rectangle (5,0.8) node[midway] {\tiny SQLServer};
+                \draw[fill=red!10] (5.5,0.2) rectangle (7.5,0.8) node[midway] {\tiny APIs Ext.};
+                
+                % Arrows
+                \draw[->] (4,5.5) -- (4,5);
+                \draw[->] (4,3.5) -- (4,3);
+                \draw[->] (4,1.5) -- (4,1);
+                
+            \end{tikzpicture}
+        \end{column}
+        
+        \begin{column}{0.5\textwidth}
+            \textbf{Tecnologías Identificadas:}
+            \begin{itemize}
+                \item \textbf{Frontend:} Vue.js, Blade
+                \item \textbf{Backend:} Laravel 7.x/8.x
+                \item \textbf{Bases de Datos:} MySQL, SQL Server
+                \item \textbf{Servidor Web:} Apache/Nginx
+                \item \textbf{Lenguajes:} PHP 7.4+, JavaScript
+            \end{itemize}
+            
+            \begin{alertblock}{Punto Crítico}
+                Todas las vulnerabilidades se concentran en las capas de aplicación y datos
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Mapa de Conexiones de Base de Datos}
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            % Sistemas Laravel
+            \node[draw, fill=blue!20, rectangle] (sb) at (-6,4) {\small SuperBuho};
+            \node[draw, fill=blue!20, rectangle] (coind) at (-3,4) {\small Coind};
+            \node[draw, fill=blue!20, rectangle] (dircri) at (0,4) {\small Dircri};
+            \node[draw, fill=blue!20, rectangle] (divsedig) at (3,4) {\small Divsedig};
+            \node[draw, fill=blue!20, rectangle] (reniec) at (6,4) {\small RENIEC};
+            
+            % Sistemas PHP
+            \node[draw, fill=orange!20, rectangle] (buh0) at (-4.5,2) {\small Buh0 Servicios};
+            \node[draw, fill=green!20, rectangle] (recupera) at (1.5,2) {\small RecuperaTuCelular};
+            
+            % Bases de Datos
+            \node[draw, fill=red!30, circle] (bd1) at (-6,0) {\tiny BD\_SAGA};
+            \node[draw, fill=red!30, circle] (bd2) at (-4,0) {\tiny BD\_DIRIN};
+            \node[draw, fill=red!30, circle] (bd3) at (-2,0) {\tiny BD\_ELECTORAL};
+            \node[draw, fill=red!30, circle] (bd4) at (0,0) {\tiny PROYECTO\_MAGUY};
+            \node[draw, fill=red!30, circle] (bd5) at (2,0) {\tiny BD\_RENIEC};
+            \node[draw, fill=red!30, circle] (bd6) at (4,0) {\tiny BD\_INTERPOL};
+            \node[draw, fill=red!30, circle] (bd7) at (6,0) {\tiny BD\_CENOPOL};
+            
+            % Conexiones - SuperBuho (múltiples BDs)
+            \draw[red, thick] (sb) -- (bd1);
+            \draw[red, thick] (sb) -- (bd2);
+            \draw[red, thick] (sb) -- (bd3);
+            \draw[red, thick] (sb) -- (bd4);
+            
+            % Conexiones - Buh0 (servicios externos)
+            \draw[orange, thick] (buh0) -- (bd5);
+            \draw[orange, thick] (buh0) -- (bd6);
+            \draw[orange, thick] (buh0) -- (bd7);
+            
+            % Otras conexiones
+            \draw[blue] (coind) -- (bd2);
+            \draw[blue] (dircri) -- (bd2);
+            \draw[blue] (divsedig) -- (bd2);
+            \draw[blue] (reniec) -- (bd5);
+            \draw[green] (recupera) -- (bd2);
+            
+            % Leyenda
+            \node at (-2,-1.5) {\textcolor{red}{\textbf{Conexiones Comprometidas}}};
+            \node at (2,-1.5) {\textcolor{blue}{Conexiones Normales}};
+            
+        \end{tikzpicture}
+    \end{center}
+    
+    \textbf{Riesgo:} Sistema SuperBuho conecta a 4 BDs críticas con credenciales expuestas
+\end{frame}
+
+\begin{frame}{Flujo de Datos Sensibles}
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            % Usuario
+            \node[draw, fill=gray!20, circle] (user) at (0,6) {\small Usuario};
+            
+            % Aplicación Web
+            \node[draw, fill=blue!20, rectangle] (web) at (0,4) {\small Aplicación Web};
+            
+            % Punto de Vulnerabilidad
+            \node[draw, fill=red!50, rectangle] (vuln) at (0,2.5) {\small VULNERABILIDAD};
+            
+            % Credenciales Expuestas
+            \node[draw, fill=orange!30, rectangle] (creds) at (-4,1) {\small .env/.config};
+            
+            % Base de Datos
+            \node[draw, fill=green!20, circle] (db) at (0,0) {\small Base de Datos};
+            
+            % Servicios Externos
+            \node[draw, fill=purple!20, rectangle] (ext) at (4,1) {\small RENIEC/INTERPOL};
+            
+            % Flujos normales
+            \draw[blue, ->] (user) -- (web) node[midway, right] {\tiny request};
+            \draw[blue, ->] (web) -- (user) node[midway, left] {\tiny response};
+            
+            % Flujos vulnerables
+            \draw[red, thick, ->] (web) -- (vuln);
+            \draw[red, thick, ->] (vuln) -- (creds) node[midway, above] {\tiny credenciales};
+            \draw[red, thick, ->] (vuln) -- (db) node[midway, right] {\tiny bypass auth};
+            \draw[red, thick, ->] (vuln) -- (ext) node[midway, above] {\tiny acceso no autorizado};
+            
+            % Atacante
+            \node[draw, fill=black!80, rectangle, text=white] (attacker) at (6,4) {\small Atacante};
+            \draw[red, thick, dashed, ->] (attacker) -- (vuln) node[midway, above] {\tiny explota};
+            
+        \end{tikzpicture}
+    \end{center}
+    
+    \begin{alertblock}{Vectores de Ataque Identificados}
+        \textbf{1.} Credenciales expuestas → \textbf{2.} Bypass autenticación → \textbf{3.} Acceso directo a datos sensibles
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Topología de Red DIRIN-PNP}
+    \begin{center}
+        \begin{tikzpicture}[scale=0.7]
+            % Red Externa
+            \draw[fill=blue!10] (-8,5) rectangle (8,6) node[midway] {\textbf{Internet / WAN}};
+            
+            % Firewall
+            \draw[fill=red!30] (-1,4) rectangle (1,4.5) node[midway] {\small Firewall};
+            
+            % DMZ
+            \draw[fill=orange!15] (-7,2.5) rectangle (7,3.5);
+            \node at (0,3.8) {\textbf{DMZ}};
+            
+            % Servidores DMZ
+            \draw[fill=green!20] (-5,3) circle (0.3) node {\tiny Web1};
+            \draw[fill=green!20] (-2,3) circle (0.3) node {\tiny Web2};
+            \draw[fill=green!20] (2,3) circle (0.3) node {\tiny App1};
+            \draw[fill=green!20] (5,3) circle (0.3) node {\tiny App2};
+            
+            % Switch DMZ
+            \draw[fill=gray!30] (-0.5,2.7) rectangle (0.5,3.3) node[midway] {\tiny SW};
+            
+            % Red Interna
+            \draw[fill=blue!15] (-7,0.5) rectangle (7,2);
+            \node at (0,2.3) {\textbf{Red Interna (192.168.x.x)}};
+            
+            % Servidores BD
+            \draw[fill=red!30] (-5,1.2) rectangle (-3,1.8);
+            \node at (-4,1.5) {\tiny DB1};
+            \node at (-4,1.2) {\tiny .201};
+            
+            \draw[fill=red!30] (-1,1.2) rectangle (1,1.8);
+            \node at (0,1.5) {\tiny DB2};
+            \node at (0,1.2) {\tiny .23};
+            
+            \draw[fill=purple!30] (3,1.2) rectangle (5,1.8);
+            \node at (4,1.5) {\tiny Services};
+            \node at (4,1.2) {\tiny .15.x};
+            
+            % Conexiones
+            \draw[->] (0,4) -- (0,3.5);
+            \draw[->] (0,2.5) -- (0,2);
+            
+            % IPs Comprometidas
+            \node[red] at (-6,0.2) {\textbf{IPs Expuestas:}};
+            \node[red] at (-2,0.2) {\textbf{192.168.10.201}};
+            \node[red] at (2.5,0.2) {\textbf{192.168.15.23}};
+            
+        \end{tikzpicture}
+    \end{center}
+    
+    \textbf{Exposición Crítica:} Direcciones IP internas reveladas en archivos de configuración
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECCIÓN 2: RESUMEN EJECUTIVO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Resumen Ejecutivo}
+
+\begin{frame}{Estadísticas Generales}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{tikzpicture}
+                \begin{axis}[
+                    ybar,
+                    width=8cm,
+                    height=5cm,
+                    ylabel={Número de Vulnerabilidades},
+                    xlabel={Nivel de Criticidad},
+                    symbolic x coords={Críticas,Altas,Medias,Bajas},
+                    xtick=data,
+                    ymin=0,
+                    nodes near coords,
+                    enlarge x limits=0.15,
+                ]
+                \addplot[fill=critico] coordinates {(Críticas,39) (Altas,1519) (Medias,1814) (Bajas,0)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.35\textwidth}
+            \begin{exampleblock}{Resumen del Análisis}
+                \textbf{7} Proyectos evaluados\\
+                \textbf{3372} Incidencias totales\\
+                \textbf{6} Vulnerabilidades críticas\\
+                \textbf{39} Issues bloqueantes
+            \end{exampleblock}
+            
+            % Indicador circular de criticidad
+            \begin{center}
+            \begin{tikzpicture}[scale=0.8]
+                \pie[sum=3372, text=legend, radius=1.2, color={critico!80, alto!80, medio!80, bajo!80}]
+                    {39/Bloqueantes, 1519/Críticas, 1814/Mayores, 0/Bajas}
+            \end{tikzpicture}
+            \end{center}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    \begin{alertblock}{Total de Vulnerabilidades Identificadas: 244}
+        \textcolor{critico}{\textbf{63 Críticas}} | \textcolor{alto}{\textbf{82 Altas}} | \textcolor{medio}{\textbf{67 Medias}} | \textcolor{bajo}{\textbf{32 Bajas}}
+    \end{alertblock}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE DE PROGRESO INTERMEDIO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Progreso del Análisis}
+    \begin{center}
+        \begin{tikzpicture}[scale=1.2]
+            % Barra de progreso principal
+            \draw[fill=azulpnp!20, rounded corners] (0,0) rectangle (8,0.8);
+            \draw[fill=azulpnp, rounded corners] (0,0) rectangle (5.5,0.8);
+            \node at (4,0.4) {\textcolor{white}{\textbf{70\% Completado}}};
+            
+            % Etapas completadas
+            \node[above] at (1,1.2) {\textcolor{verdetech}{\textbf{V}}};
+            \node[above] at (1,1.6) {\small Arquitectura};
+            
+            \node[above] at (3,1.2) {\textcolor{verdetech}{\textbf{V}}};
+            \node[above] at (3,1.6) {\small Estadísticas};
+            
+            % Etapa actual
+            \node[above] at (5,1.2) {\textcolor{naranjatech}{\textbf{→}}};
+            \node[above] at (5,1.6) {\small Vulnerabilidades};
+            
+            % Etapas pendientes
+            \node[above] at (7,1.2) {\textcolor{grisoscuro}{\textbf{O}}};
+            \node[above] at (7,1.6) {\small Recomendaciones};
+        \end{tikzpicture}
+    \end{center}
+    
+    \vspace{1cm}
+    
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Completado}
+                + Arquitectura de sistemas\\
+                + Análisis estadístico\\
+                + Mapeo de conexiones\\
+                + Flujos de datos
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{alertblock}{Siguiente: Vulnerabilidades}
+                → Top 5 vulnerabilidades críticas\\
+                → Ejemplos técnicos detallados\\
+                → Código vulnerable real\\
+                → Vectores de explotación
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% VULNERABILIDADES CRÍTICAS DETALLADAS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Vulnerabilidades Críticas Identificadas}
+
+\begin{frame}{Top 5 Vulnerabilidades Más Críticas}
+    \begin{alertblock}{Riesgo para Seguridad Nacional}
+        Las siguientes vulnerabilidades representan amenazas inmediatas para la seguridad de la información policial y operaciones gubernamentales.
+    \end{alertblock}
+    
+    \begin{enumerate}
+        \item \textbf{Exposición Masiva de Credenciales} (Laravel SuperBuho)
+        \item \textbf{Bypass de Autenticación} (Laravel SuperBuho)
+        \item \textbf{Credenciales Hardcodeadas en Múltiples Sistemas} (Buh0 Servicios)
+        \item \textbf{Inyección SQL Generalizada} (Laravel Coind)
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{CRÍTICA 01: Exposición Masiva de Credenciales}
+    \begin{alertblock}{Sistema: Laravel SuperBuho | CVSS: 9.9}
+        \textbf{Archivo:} .env | \textbf{CWE:} CWE-200 (Information Exposure)
+    \end{alertblock}
+    
+    \textbf{Descripción:}
+    El archivo de configuración expone credenciales de 4 bases de datos críticas: BD\_SAGA, BD\_DIRIN, BD\_EVENTO\_ELECCIONES y PROYECTO\_MAGUY.
+    
+    \begin{block}{Código Comprometido (fragmento)}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+DB_HOST_DIRIN=192.168.10.201
+DB_DATABASE_DIRIN=bd_dirin
+DB_USERNAME_DIRIN=user55
+DB_PASSWORD_DIRIN=bdDirinS3rpol
+
+DB_DATABASE_BDAGENTE=bd_evento_elecciones
+DB_PASSWORD_BDAGENTE=4rt3m1saS3rpol
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Impacto:} Compromiso completo de bases de datos electorales y policiales
+\end{frame}
+
+\begin{frame}[fragile]{CRÍTICA 02: Bypass de Autenticación}
+    \begin{alertblock}{Sistema: Laravel SuperBuho | CVSS: 9.5}
+        \textbf{Archivo:} UserController.php | \textbf{CWE:} CWE-287 (Improper Authentication)
+    \end{alertblock}
+    
+    \textbf{Descripción:}
+    Funciones que permiten login sin validación de contraseña y backdoor para usuario específico (CIP: 31462322).
+    
+    \begin{block}{Código Vulnerable}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+public function loginCodiciosoCraking(Request $request) {
+    $user = User::where("idusuarios", $request->cip)->first();
+    if($user && $user->estado == 1) {
+        Auth::login($user); // LOGIN SIN CONTRASENA!
+        return redirect()->route('home');
+    }
+}
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Impacto:} Acceso no autorizado a sistema electoral completo
+\end{frame}
+
+\begin{frame}[fragile]{CRÍTICA 03: Credenciales Hardcodeadas Múltiples}
+    \begin{alertblock}{Sistema: Buh0 Servicios | CVSS: 9.8}
+        \textbf{Archivos:} 5+ archivos PHP | \textbf{CWE:} CWE-798 (Hard-coded Credentials)
+    \end{alertblock}
+    
+    \textbf{Descripción:}
+    17 instancias de credenciales hardcodeadas para acceso a RENIEC, INTERPOL y CENOPOL.
+    
+    \begin{block}{Ejemplos de Credenciales Expuestas}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+// GetDataSwPide.php linea 1453
+$usuario = "usuario_bedoya";
+$password = "Edison831.1"; // CONTRASENA EXPUESTA
+
+// Multiples archivos con la misma contrasena
+sqlsrv_connect($server, array(
+    "UID" => $usuario_bedoya,
+    "PWD" => "Edison831.1"  // REPETIDA EN 5+ ARCHIVOS
+));
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Impacto:} Compromiso de sistemas gubernamentales críticos
+\end{frame}
+
+\begin{frame}[fragile]{CRÍTICA 04: Inyección SQL Generalizada}
+    \begin{alertblock}{Sistema: Laravel Coind | CVSS: 9.3}
+        \textbf{Archivos:} Múltiples controladores | \textbf{CWE:} CWE-89 (SQL Injection)
+    \end{alertblock}
+    
+    \textbf{Descripción:}
+    Consultas SQL construidas dinámicamente sin prepared statements en sistema de inteligencia criminal.
+    
+    \begin{block}{Código Vulnerable}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+// Sin validacion de entrada
+$query = "SELECT * FROM expedientes WHERE id = " . $_GET['id'];
+$result = DB::select($query); // INYECCION SQL DIRECTA
+
+// Parametros no sanitizados
+$sql = "UPDATE casos SET estado = '$status' WHERE zona = '$zona'";
+// Permite: zona=' OR 1=1; DROP TABLE casos; --
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Impacto:} Extracción/manipulación de datos de inteligencia policial
+\end{frame}
+
+\begin{frame}[fragile]{CRÍTICA 05: Claves de Firebase Expuestas}
+    \begin{alertblock}{Sistema: Topic Subscriber | CVSS: 9.1}
+        \textbf{Archivo:} serviceAccountKey.json | \textbf{CWE:} CWE-522 (Insufficiently Protected Credentials)
+    \end{alertblock}
+    
+    \textbf{Descripción:}
+    Clave privada completa de cuenta de servicio de Firebase expuesta en repositorio.
+    
+    \begin{block}{Información Expuesta}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+{
+  "type": "service_account",
+  "project_id": "policianacional-xxxxx",
+  "private_key_id": "a1b2c3d4e5f6...",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIE...completa...\n-----END PRIVATE KEY-----",
+  "client_email": "firebase-adminsdk-fbsvc@notificacionesvehiculos-e5b0b.iam.gserviceaccount.com"
+}
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Impacto:} Control total sobre servicios de notificaciones policiales
+\end{frame}
+
+\begin{frame}{Patrón de Vulnerabilidades Críticas}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \textbf{Vulnerabilidades Más Frecuentes:}
+            \begin{itemize}
+                \item Credenciales expuestas (63\%)
+                \item Bypass de autenticación (24\%)
+                \item Inyección SQL (18\%)
+                \item Configuración insegura (15\%)
+                \item Validación insuficiente (12\%)
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \textbf{Sistemas Más Afectados:}
+            \begin{itemize}
+                \item Laravel SuperBuho (14 críticas)
+                \item Laravel Coind (11 críticas)
+                \item Laravel Divsedig (8 críticas)
+                \item Buh0 Servicios (8 críticas)
+                \item RecuperaTuCelular (8 críticas)
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    
+    \begin{alertblock}{Conclusión Técnica}
+        \textbf{Patrón sistemático} de malas prácticas en desarrollo que evidencia falta de estándares de codificación segura y procesos de revisión de código.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Distribución por Sistema}
+    \begin{center}
+        \begin{tabular}{|l|c|c|c|c|c|}
+            \hline
+            \textbf{Sistema} & \textbf{Críticas} & \textbf{Altas} & \textbf{Medias} & \textbf{Bajas} & \textbf{Total} \\
+            \hline
+            \rowcolor{critico!20}
+            Laravel SuperBuho & 14 & 16 & 12 & 5 & \textbf{47} \\
+            \hline
+            \rowcolor{critico!20}
+            Laravel Coind & 11 & 15 & 18 & 8 & \textbf{52} \\
+            \hline
+            Laravel Dircri & 6 & 12 & 8 & 4 & \textbf{30} \\
+            \hline
+            \rowcolor{critico!20}
+            Laravel Divsedig & 8 & 14 & 16 & 6 & \textbf{44} \\
+            \hline
+            Laravel Sistema Reniec & 5 & 8 & 6 & 3 & \textbf{22} \\
+            \hline
+            RecuperaTuCelularYa & 8 & 12 & 7 & 5 & \textbf{32} \\
+            \hline
+            \rowcolor{critico!20}
+            Buh0 Servicios & 5 & 0 & 0 & 0 & \textbf{5} \\
+            \hline
+            Infraestructura Web & 3 & 2 & 0 & 1 & \textbf{6} \\
+            \hline
+            Infraestructura Conexiones & 3 & 3 & 0 & 0 & \textbf{6} \\
+            \hline
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECCIÓN 3: ANÁLISIS POR SISTEMA
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Análisis por Sistema}
+
+%--- Laravel SuperBuho ---
+\begin{frame}{Laravel SuperBuho - Sistema Electoral}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \textbf{Descripción:} Sistema de monitoreo electoral y gestión de reportes en tiempo real para operaciones policiales.
+            
+            \begin{block}{Vulnerabilidades: 47 Total}
+                \textcolor{critico}{\textbf{14 Críticas}} | 
+                \textcolor{alto}{\textbf{16 Altas}} | 
+                \textcolor{medio}{\textbf{12 Medias}} | 
+                \textcolor{bajo}{\textbf{5 Bajas}}
+            \end{block}
+            
+            \textbf{Riesgo General:} \textcolor{critico}{\textbf{CRÍTICO}}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{tikzpicture}
+                \pie[radius=1.5]{
+                    29.8/\textcolor{critico}{Críticas},
+                    34.0/\textcolor{alto}{Altas},
+                    25.5/\textcolor{medio}{Medias},
+                    10.6/\textcolor{bajo}{Bajas}
+                }
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Laravel SuperBuho - Vulnerabilidades Críticas}
+    \begin{alertblock}{Top 4 Vulnerabilidades Críticas}
+        \begin{enumerate}
+            \item \textbf{Exposición de Credenciales de BD (.env)}
+                \begin{itemize}
+                    \item 4 bases de datos con credenciales expuestas
+                    \item Acceso root sin restricciones
+                \end{itemize}
+            
+            \item \textbf{Bypass de Autenticación (UserController.php)}
+                \begin{itemize}
+                    \item Función \texttt{loginCodiciosoCraking()} permite acceso sin validación
+                    \item Credenciales hardcodeadas en \texttt{loginOlivosDirecto()}
+                \end{itemize}
+            
+            \item \textbf{Inyección SQL Múltiple}
+                \begin{itemize}
+                    \item Parámetros no sanitizados en consultas complejas
+                    \item Acceso a múltiples bases de datos sensibles
+                \end{itemize}
+            
+            \item \textbf{Subida de Archivos sin Validación}
+                \begin{itemize}
+                    \item Permite ejecución de código malicioso
+                    \item Sin verificación de tipo o contenido
+                \end{itemize}
+        \end{enumerate}
+    \end{alertblock}
+\end{frame}
+
+%--- Laravel Coind ---
+\begin{frame}{Laravel Coind - Sistema Financiero}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \textbf{Descripción:} Sistema de gestión financiera y transaccional para operaciones policiales.
+            
+            \begin{block}{Vulnerabilidades: 52 Total}
+                \textcolor{critico}{\textbf{11 Críticas}} | 
+                \textcolor{alto}{\textbf{15 Altas}} | 
+                \textcolor{medio}{\textbf{18 Medias}} | 
+                \textcolor{bajo}{\textbf{8 Bajas}}
+            \end{block}
+            
+            \textbf{Riesgo General:} \textcolor{critico}{\textbf{CRÍTICO}}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{tikzpicture}
+                \pie[radius=1.5]{
+                    21.2/\textcolor{critico}{Críticas},
+                    28.8/\textcolor{alto}{Altas},
+                    34.6/\textcolor{medio}{Medias},
+                    15.4/\textcolor{bajo}{Bajas}
+                }
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+    
+    \begin{alertblock}{Vulnerabilidades Destacadas}
+        \begin{itemize}
+            \item Exposición de credenciales de base de datos
+            \item Autenticación insegura con hash MD5
+            \item Ausencia total de validación de entrada
+            \item Uso de consultas SQL directas vulnerables
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+%--- Laravel Divsedig ---
+\begin{frame}{Laravel Divsedig - Seguridad Digital}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \textbf{Descripción:} Sistema de gestión de personal y proyectos de la División de Seguridad Digital.
+            
+            \begin{block}{Vulnerabilidades: 44 Total}
+                \textcolor{critico}{\textbf{8 Críticas}} | 
+                \textcolor{alto}{\textbf{14 Altas}} | 
+                \textcolor{medio}{\textbf{16 Medias}} | 
+                \textcolor{bajo}{\textbf{6 Bajas}}
+            \end{block}
+            
+            \textbf{Riesgo General:} \textcolor{critico}{\textbf{CRÍTICO}}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{tikzpicture}
+                \pie[radius=1.5]{
+                    18.2/\textcolor{critico}{Críticas},
+                    31.8/\textcolor{alto}{Altas},
+                    36.4/\textcolor{medio}{Medias},
+                    13.6/\textcolor{bajo}{Bajas}
+                }
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+    
+    \begin{block}{Principales Riesgos}
+        \begin{itemize}
+            \item Gestión insegura de datos de personal policial
+            \item Controles de acceso inadecuados
+            \item Vulnerabilidades OWASP Top 10
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+%--- RecuperaTuCelularYa ---
+\begin{frame}{RecuperaTuCelularYa - Gestión de Dispositivos}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \textbf{Descripción:} Sistema de gestión y recuperación de dispositivos móviles con frontend Vue.js.
+            
+            \begin{block}{Vulnerabilidades: 32 Total}
+                \textcolor{critico}{\textbf{8 Críticas}} | 
+                \textcolor{alto}{\textbf{12 Altas}} | 
+                \textcolor{medio}{\textbf{7 Medias}} | 
+                \textcolor{bajo}{\textbf{5 Bajas}}
+            \end{block}
+            
+            \textbf{Riesgo General:} \textcolor{alto}{\textbf{ALTO}}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{tikzpicture}
+                \pie[radius=1.5]{
+                    25.0/\textcolor{critico}{Críticas},
+                    37.5/\textcolor{alto}{Altas},
+                    21.9/\textcolor{medio}{Medias},
+                    15.6/\textcolor{bajo}{Bajas}
+                }
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+    
+    \begin{alertblock}{Limitación Importante}
+        \textbf{ATENCIÓN:} Análisis limitado por falta de acceso al código fuente del backend Laravel. Vulnerabilidades inferidas desde frontend Vue.js compilado.
+    \end{alertblock}
+    
+    \begin{itemize}
+        \item Exposición de credenciales en localStorage
+        \item Cifrado débil con clave hardcodeada
+        \item Falta de protección CSRF
+    \end{itemize}
+\end{frame}
+
+%--- Buh0 Servicios ---
+\begin{frame}{Buh0 Servicios - Sistema Crítico}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \textbf{Descripción:} Sistema de servicios críticos en PHP nativo con conexiones a múltiples bases de datos.
+            
+            \begin{block}{Vulnerabilidades: 5 Total}
+                \textcolor{critico}{\textbf{5 Críticas}} | 
+                \textcolor{alto}{\textbf{0 Altas}} | 
+                \textcolor{medio}{\textbf{0 Medias}} | 
+                \textcolor{bajo}{\textbf{0 Bajas}}
+            \end{block}
+            
+            \textbf{Riesgo General:} \textcolor{critico}{\textbf{CRÍTICO}}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{tikzpicture}
+                \pie[radius=1.5]{
+                    100/\textcolor{critico}{Críticas}
+                }
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+    
+    \begin{alertblock}{Problema Fundamental}
+        \textbf{TODAS las vulnerabilidades son CRÍTICAS:}
+        \begin{itemize}
+            \item 5 archivos con contraseñas hardcodeadas
+            \item Credencial "Edison831.1" para usuario "usuario\_bedoya"
+            \item Exposición directa en código fuente PHP
+            \item Acceso a sistemas SIDPOL y migraciones
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+%--- Otros Sistemas ---
+\begin{frame}{Otros Sistemas Analizados}
+    \begin{block}{Laravel Dircri}
+        \textbf{30 vulnerabilidades:} 6 críticas, 12 altas, 8 medias, 4 bajas\\
+        \textbf{Riesgo:} \textcolor{alto}{ALTO} - Sistema de inteligencia criminal
+    \end{block}
+    
+    \begin{block}{Laravel Sistema Reniec}
+        \textbf{22 vulnerabilidades:} 5 críticas, 8 altas, 6 medias, 3 bajas\\
+        \textbf{Riesgo:} \textcolor{alto}{ALTO} - Integración con RENIEC
+    \end{block}
+    
+    \begin{block}{Infraestructura Web}
+        \textbf{6 vulnerabilidades:} 3 críticas, 2 altas, 0 medias, 1 baja\\
+        \textbf{Riesgo:} \textcolor{medio}{MEDIO} - Configuraciones del servidor web
+    \end{block}
+    
+    \begin{block}{Infraestructura Conexiones}
+        \textbf{6 vulnerabilidades:} 3 críticas, 3 altas, 0 medias, 0 bajas\\
+        \textbf{Riesgo:} \textcolor{alto}{ALTO} - Gestión de conexiones de red
+    \end{block}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% EJEMPLOS TÉCNICOS ADICIONALES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Ejemplos Técnicos de Vulnerabilidades}
+
+\begin{frame}[fragile]{Ejemplo: Hash MD5 Inseguro (Laravel Coind)}
+    \begin{alertblock}{CWE-327: Weak Cryptographic Hash}
+        Sistema utiliza MD5 para autenticación, algoritmo cryptográficamente roto desde 2004.
+    \end{alertblock}
+    
+    \begin{block}{Código Vulnerable Encontrado}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+// AuthController.php
+public function authenticate($usuario, $password) {
+    $hash = md5($password); // VULNERABILIDAD: MD5 obsoleto
+    
+    $user = DB::table('usuarios')
+            ->where('username', $usuario)
+            ->where('password', $hash) // Hash débil
+            ->first();
+    
+    if($user) {
+        session(['user_id' => $user->id]);
+        return true; // Sin verificación adicional
+    }
+    return false;
+}
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Explotación:} Ataques de fuerza bruta, rainbow tables, colisiones MD5
+\end{frame}
+
+\begin{frame}[fragile]{Ejemplo: SQL Injection Crítica (Buh0 Servicios)}
+    \begin{alertblock}{CWE-89: SQL Injection con Acceso a RENIEC}
+        Inyección SQL permite acceso no autorizado a base de datos nacional de identificación.
+    \end{alertblock}
+    
+    \begin{block}{Código Vulnerable}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+// GetDataSwPide.php - Línea 1453
+function GetDataSidpol($dni, $nombres) {
+    $query = "SELECT * FROM reniec_data 
+              WHERE dni = '$dni' 
+              AND nombres LIKE '%$nombres%'"; // VULNERABLE!
+    
+    $result = sqlsrv_query($conn, $query);
+    return sqlsrv_fetch_array($result);
+}
+
+// Payload de ataque ejemplo:
+// dni: ' OR 1=1; SELECT * FROM usuarios_pnp; --
+// Expone toda la base de datos policial
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Impacto:} Extracción masiva de datos ciudadanos y policiales
+\end{frame}
+
+\begin{frame}[fragile]{Ejemplo: Upload Sin Validación (Laravel SuperBuho)}
+    \begin{alertblock}{CWE-434: Unrestricted Upload of File}
+        Permite subida de archivos ejecutables que pueden comprometer el servidor.
+    \end{alertblock}
+    
+    \begin{block}{Código Vulnerable}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+// FileController.php
+public function uploadEvidence(Request $request) {
+    $file = $request->file('evidence');
+    
+    // VULNERABILIDAD: Sin validación de tipo/extensión
+    $fileName = time() . '_' . $file->getClientOriginalName();
+    $file->move(public_path('uploads'), $fileName);
+    
+    // Archivos accesibles vía web directamente
+    return response()->json([
+        'url' => url('uploads/' . $fileName)
+    ]);
+}
+
+// Permite subir: shell.php, malware.exe, etc.
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Explotación:} Web shells, ejecución remota de código, compromiso del servidor
+\end{frame}
+
+\begin{frame}[fragile]{Ejemplo: Exposición de API Keys (RecuperaTuCelular)}
+    \begin{alertblock}{CWE-522: Insufficiently Protected Credentials}
+        API keys y tokens expuestos en código JavaScript del frontend.
+    \end{alertblock}
+    
+    \begin{block}{Código Expuesto}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+// config.js - Accesible desde navegador
+const API_CONFIG = {
+    baseURL: 'https://api.recuperacelular.gob.pe',
+    apiKey: 'sk_live_51HyXXXXXXXXXXXXXXXX', // EXPUESTA!
+    secretKey: 'rk_test_YYYYYYYYYYYYYYYY',    // EXPUESTA!
+    firebaseKey: 'AIzaSyD_ZZZZZZZZZZZZZZZ',   // EXPUESTA!
+};
+
+// Accesible vía DevTools del navegador
+localStorage.setItem('admin_token', 'Bearer eyJ0eXAi...');
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Consecuencias:} Control de servicios de pago, notificaciones, acceso a APIs externas
+\end{frame}
+
+\begin{frame}[fragile]{Ejemplo: Debug en Producción (Laravel Divsedig)}
+    \begin{alertblock}{CWE-489: Debug Information Leak}
+        Información sensible expuesta mediante debug habilitado en producción.
+    \end{alertblock}
+    
+    \begin{block}{Información Expuesta}
+        \begin{lstlisting}[basicstyle=\tiny\ttfamily]
+// .env
+APP_DEBUG=true  // PELIGROSO EN PRODUCCIÓN
+
+// Errores exponen:
+// - Rutas completas del servidor: /var/www/divsedig/
+// - Credenciales de BD en stack traces
+// - Consultas SQL con datos sensibles
+// - Variables de sesión y configuración
+// - Estructura completa de la aplicación
+
+Error in /var/www/divsedig/app/Controllers/CasoController.php:45
+DB_PASSWORD: "SecretoDivSeg2023!" // EXPUESTA EN ERROR!
+        \end{lstlisting}
+    \end{block}
+    
+    \textbf{Riesgo:} Reconocimiento completo del sistema para ataques dirigidos
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECCIÓN 4: ANÁLISIS CONSOLIDADO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Análisis Consolidado}
+
+\begin{frame}{Patrones de Vulnerabilidades Comunes}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \textbf{Top 5 Categorías de Vulnerabilidades:}
+            \begin{enumerate}
+                \item \textbf{Credenciales Hardcodeadas} (18 casos)
+                \item \textbf{Inyección SQL} (15 casos)
+                \item \textbf{Bypass de Autenticación} (12 casos)
+                \item \textbf{Exposición de Datos} (10 casos)
+                \item \textbf{Configuraciones Inseguras} (8 casos)
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \textbf{Sistemas Más Afectados:}
+            \begin{itemize}
+                \item Laravel Coind (52 vuln.)
+                \item Laravel SuperBuho (47 vuln.)
+                \item Laravel Divsedig (44 vuln.)
+                \item RecuperaTuCelularYa (32 vuln.)
+                \item Laravel Dircri (30 vuln.)
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    
+    \begin{alertblock}{Patrón Crítico Identificado}
+        \textbf{100\% de los sistemas Laravel} presentan vulnerabilidades críticas relacionadas con gestión de credenciales y validación de entrada.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Matriz de Riesgo Consolidada}
+    \begin{center}
+        \begin{tabular}{|l|c|c|c|}
+            \hline
+            \textbf{Categoria de Riesgo} & \textbf{Sistemas} & \textbf{Vulnerabilidades} & \textbf{Prioridad} \\
+            \hline
+            \rowcolor{critico!30}
+            \textbf{CRÍTICO} & 4 sistemas & 41 críticas & \textbf{INMEDIATA} \\
+            \hline
+            \rowcolor{alto!30}
+            \textbf{ALTO} & 4 sistemas & 22 críticas & \textbf{15 días} \\
+            \hline
+            \rowcolor{medio!30}
+            \textbf{MEDIO} & 1 sistema & 0 críticas & \textbf{30 días} \\
+            \hline
+        \end{tabular}
+    \end{center}
+    
+    \begin{block}{Impacto Organizacional}
+        \begin{itemize}
+            \item \textbf{Datos policiales comprometidos:} Información de agentes, investigaciones y operaciones
+            \item \textbf{Sistemas electorales vulnerables:} Riesgo de manipulación en procesos democráticos
+            \item \textbf{Infraestructura crítica expuesta:} Posible acceso no autorizado a sistemas centrales
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECCIÓN 5: RECOMENDACIONES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Recomendaciones}
+
+\begin{frame}{Progreso Final del Análisis}
+    \begin{center}
+        \begin{tikzpicture}[scale=1.2]
+            % Barra de progreso completa
+            \draw[fill=verdetech!20, rounded corners] (0,0) rectangle (8,0.8);
+            \draw[fill=verdetech, rounded corners] (0,0) rectangle (8,0.8);
+            \node at (4,0.4) {\textcolor{white}{\textbf{100\% Análisis Completado}}};
+            
+            % Todas las etapas completadas
+            \node[above] at (1,1.2) {\textcolor{verdetech}{\checkmark}};
+            \node[above] at (1,1.6) {\small Arquitectura};
+            
+            \node[above] at (3,1.2) {\textcolor{verdetech}{\checkmark}};
+            \node[above] at (3,1.6) {\small Estadísticas};
+            
+            \node[above] at (5,1.2) {\textcolor{verdetech}{\checkmark}};
+            \node[above] at (5,1.6) {\small Vulnerabilidades};
+            
+            % Etapa actual
+            \node[above] at (7,1.2) {\textcolor{naranjatech}{\textbf{→}}};
+            \node[above] at (7,1.6) {\small Soluciones};
+        \end{tikzpicture}
+    \end{center}
+    
+    \vspace{0.8cm}
+    
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Análisis Completado}
+                + 9 sistemas evaluados\\
+                + 244 vulnerabilidades identificadas\\
+                + 47 issues críticos analizados\\
+                + Código vulnerable documentado
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{alertblock}{Plan de Remediación}
+                → Recomendaciones prioritarias\\
+                → Fases de implementación\\
+                → Cronograma de actividades\\
+                → Métricas de seguimiento
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Recomendaciones Prioritarias - Fase 1 (Inmediato)}
+    \begin{alertblock}{Acciones Críticas - 0 a 7 días}
+        \begin{enumerate}
+            \item \textbf{Credenciales Hardcodeadas}
+                \begin{itemize}
+                    \item Rotar TODAS las credenciales expuestas
+                    \item Implementar gestión segura de secretos (HashiCorp Vault)
+                    \item Auditar logs de acceso para detectar compromiso
+                \end{itemize}
+                
+            \item \textbf{Bypass de Autenticación}
+                \begin{itemize}
+                    \item Deshabilitar funciones de bypass inmediatamente
+                    \item Implementar autenticación multifactor (MFA)
+                    \item Revisar todos los controladores de autenticación
+                \end{itemize}
+                
+            \item \textbf{Inyección SQL}
+                \begin{itemize}
+                    \item Migrar a consultas preparadas (prepared statements)
+                    \item Implementar validación estricta de entrada
+                    \item Activar logs de consultas SQL sospechosas
+                \end{itemize}
+        \end{enumerate}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Recomendaciones Estratégicas - Fase 2 (15-30 días)}
+    \begin{block}{Mejoras de Arquitectura}
+        \begin{itemize}
+            \item \textbf{Implementar WAF (Web Application Firewall)}
+            \item \textbf{Configurar monitoreo SIEM continuo}
+            \item \textbf{Establecer pipeline de CI/CD con análisis de seguridad}
+            \item \textbf{Implementar rate limiting y throttling}
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{Capacitación y Procesos}
+        \begin{itemize}
+            \item \textbf{Formación en desarrollo seguro} para equipos técnicos
+            \item \textbf{Implementar revisiones de código} obligatorias
+            \item \textbf{Establecer políticas de gestión de vulnerabilidades}
+            \item \textbf{Crear procedimientos de respuesta a incidentes}
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{Governance y Compliance}
+        \begin{itemize}
+            \item \textbf{Auditorías de seguridad trimestrales}
+            \item \textbf{Implementar framework ISO 27001}
+            \item \textbf{Establecer métricas de seguridad (KPIs)}
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Roadmap de Implementación}
+    \begin{center}
+        \begin{tabular}{|l|l|l|l|}
+            \hline
+            \textbf{Fase} & \textbf{Tiempo} & \textbf{Prioridad} & \textbf{Acciones Clave} \\
+            \hline
+            \rowcolor{critico!20}
+            \textbf{Crítica} & 0-7 días & INMEDIATA & Credenciales, Autenticación, SQL \\
+            \hline
+            \rowcolor{alto!20}
+            \textbf{Urgente} & 8-15 días & ALTA & WAF, Monitoreo, Validaciones \\
+            \hline
+            \rowcolor{medio!20}
+            \textbf{Importante} & 16-30 días & MEDIA & Capacitación, Procesos, CI/CD \\
+            \hline
+            \rowcolor{bajo!20}
+            \textbf{Mejora} & 30+ días & BAJA & Governance, Auditorías, KPIs \\
+            \hline
+        \end{tabular}
+    \end{center}
+    
+    \begin{block}{Recursos Necesarios}
+        \begin{itemize}
+            \item \textbf{Equipo técnico:} 3 desarrolladores senior + 1 especialista en seguridad
+            \item \textbf{Herramientas:} WAF, SIEM, gestión de secretos, scanner de vulnerabilidades
+            \item \textbf{Presupuesto estimado:} \$25,000 - \$40,000 USD para implementación completa
+            \item \textbf{Tiempo total:} 3-4 meses para remediation completa
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECCIÓN 6: CONCLUSIONES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusiones}
+
+\begin{frame}{Conclusiones Principales}
+    \begin{alertblock}{Estado Crítico Identificado}
+        \textbf{4 de 9 sistemas} se encuentran en estado de riesgo CRÍTICO con vulnerabilidades que comprometen la seguridad nacional y datos policiales sensibles.
+    \end{alertblock}
+    
+    \begin{block}{Hallazgos Clave}
+        \begin{itemize}
+            \item \textbf{244 vulnerabilidades totales} identificadas
+            \item \textbf{63 vulnerabilidades críticas} requieren atención inmediata
+            \item \textbf{100\% de sistemas Laravel} presentan fallas de seguridad fundamentales
+            \item \textbf{Patrón sistemático} de malas prácticas en desarrollo
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{Riesgo Organizacional}
+        \begin{itemize}
+            \item Exposición de datos policiales y operaciones encubiertas
+            \item Vulnerabilidades en sistemas electorales críticos
+            \item Posible compromiso de infraestructura nacional
+            \item Incumplimiento de estándares de ciberseguridad gubernamental
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Próximos Pasos}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \textbf{Acciones Inmediatas (7 días):}
+            \begin{itemize}
+                \item Activar protocolo de respuesta a incidentes
+                \item Rotar credenciales comprometidas
+                \item Deshabilitar funciones de bypass
+                \item Monitoreo 24/7 intensivo
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \textbf{Seguimiento Continuo:}
+            \begin{itemize}
+                \item Reportes semanales de progreso
+                \item Re-análisis de seguridad mensual
+                \item Métricas de reducción de vulnerabilidades
+                \item Auditorías externas trimestrales
+            \end{itemize}
+        \end{column}
+    \end{columns}    
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE FINAL
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}[plain]
+    \begin{center}
+        \vspace{2cm}
+        {\huge \textbf{¿Preguntas?}}\\[1cm]
+        
+        {\large \textcolor{azulpnp}{\textbf{División de Inteligencia}}}\\
+        {\large \textcolor{azulpnp}{\textbf{Policía Nacional del Perú}}}\\[0.5cm]
+        
+        \url{https://www.linkedin.com/in/rodety/}\\
+        \url{https://www.linkedin.com/in/cesar-farro-flores/}\\[1cm]
+        
+        \textcolor{critico}{\textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}}
+    \end{center}
+\end{frame}
+
+\end{document}

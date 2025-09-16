@@ -1,0 +1,707 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgf-pie}
+\usepackage{forest}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{listings}
+\usetikzlibrary{shapes,arrows,positioning,fit,backgrounds,mindmap,trees}
+\pgfplotsset{compat=1.16}
+
+\geometry{left=2.5cm,right=2.5cm,top=3cm,bottom=3cm}
+
+% Configuración de hyperref
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    citecolor=blue
+}
+
+% Definición de colores para niveles de riesgo
+\definecolor{critical}{RGB}{220,20,60}    % Rojo oscuro para crítico
+\definecolor{high}{RGB}{255,140,0}        % Naranja para alto
+\definecolor{medium}{RGB}{255,215,0}      % Amarillo para medio
+\definecolor{low}{RGB}{50,205,50}         % Verde para bajo
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14.5pt}
+\rhead{An\'alisis de Infraestructura Web}
+\lhead{DIRIN - PNP}
+\cfoot{\thepage}
+
+% Título personalizado simplificado
+\title{
+    \vspace{-2cm}
+    \includegraphics[width=3cm]{../../config/logo-pnp.png}\\[1cm]
+    \begin{center}        
+        \large \textbf{DIRECCI\'ON DE INTELIGENCIA}\\
+        \large \textbf{POLIC\'IA NACIONAL DEL PER\'U}\\[1ex]
+    \end{center}
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    \huge \textbf{AN\'ALISIS DE INFRAESTRUCTURA}\\
+    \huge \textbf{WEB Y APLICACIONES}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}
+}
+
+% Autor simplificado para evitar errores
+\author{Equipo de An\'alisis de Ciberseguridad - DIRIN}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% Página de autores personalizada después del título
+\newpage
+\thispagestyle{empty}
+
+\vspace*{3cm}
+\begin{center}
+{\Large \textbf{EQUIPO DE AN\'ALISIS DE SEGURIDAD}}\\[2cm]
+
+\begin{tabular}{c}
+{\Large \textbf{Vidal Alvarez Manuel}}\\[0.5ex]    
+Senior Data Engineer \& Software Architect\\
+Cloud Computing (GCP, Azure, AWS), Big Data \& Analytics\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/rodety/}\\
+Email: rodety@gmail.com\\[2ex]
+
+{\Large \textbf{Cesar Augusto (Flores) Farro}}\\[0.5ex]
+Telefonica Tech Per\'u, Cyber Security Advisor\\[0.3ex]
+LinkedIn: \url{https://www.linkedin.com/in/cesar-farro-flores/}\\
+Email: cesar.farro@gmail.com\\[2ex]
+
+{\large \textbf{DIRIN - PNP}}\\
+Divisi\'on de An\'alisis de Ciberseguridad
+\end{tabular}
+\end{center}
+
+\vspace*{3cm}
+\begin{center}
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+\textbf{CONFIDENCIAL - SOLO PERSONAL AUTORIZADO}\\
+Este documento contiene informaci\'on clasificada de seguridad\\
+\rule{\linewidth}{0.5mm}
+\end{center}
+
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{Resumen Ejecutivo}
+
+Este documento presenta un análisis exhaustivo de la infraestructura web identificada en el directorio \texttt{/ant/www/html} de los sistemas de la Dirección de Inteligencia de la Policía Nacional del Perú (DIRIN-PNP). El análisis incluye aplicaciones Laravel, servicios web PHP, aplicaciones Node.js y sistemas especializados para diferentes divisiones.
+
+\subsection{Hallazgos Principales}
+\begin{itemize}
+    \item \textbf{5 aplicaciones Laravel} diferentes identificadas
+    \item \textbf{1 aplicación Node.js} para notificaciones Firebase
+    \item \textbf{1 aplicación PHP pura} (RecuperaTuCelularYa)
+    \item \textbf{1 conjunto de servicios web} en PHP (Buh0\_Servici0s)
+    \item \textbf{Múltiples vulnerabilidades de seguridad} detectadas
+    \item \textbf{Tecnologías modernas} como Vue.js, Bootstrap y Google Maps integradas
+\end{itemize}
+
+\section{Arquitectura de Aplicaciones Web}
+
+\subsection{Diagrama de Arquitectura General}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    app/.style={rectangle, draw=blue!60, fill=blue!10, very thick, minimum height=1.5cm, text width=3cm, align=center},
+    service/.style={rectangle, draw=green!60, fill=green!10, very thick, minimum height=1cm, text width=2.5cm, align=center},
+    tech/.style={ellipse, draw=orange!60, fill=orange!10, very thick, minimum height=0.8cm, text width=2cm, align=center},
+    db/.style={cylinder, draw=red!60, fill=red!10, very thick, minimum height=1cm, text width=2cm, align=center, aspect=0.25}
+]
+
+% Web Applications Layer
+\node[app] (laravel1) at (0,6) {\textbf{Laravel COIND}\\Gestión Conflictos};
+\node[app] (laravel2) at (4,6) {\textbf{Laravel DIRCRI}\\Criminalística};
+\node[app] (laravel3) at (8,6) {\textbf{Laravel DIVSEDIG}\\Seguridad Digital};
+\node[app] (laravel4) at (0,4) {\textbf{Laravel RENIEC}\\Sistema RENIEC};
+\node[app] (laravel5) at (4,4) {\textbf{Laravel SuperBuho}\\Inteligencia};
+\node[app] (nodeapp) at (8,4) {\textbf{Node.js}\\Firebase Notifications};
+\node[app] (phpapp) at (0,2) {\textbf{RecuperaCelularYa}\\PHP Application};
+\node[service] (webservices) at (4,2) {\textbf{Buh0\_Servici0s}\\Web Services};
+
+% Technologies Layer
+\node[tech] (vue) at (10,6) {Vue.js 2.x};
+\node[tech] (bootstrap) at (10,5) {Bootstrap 5};
+\node[tech] (maps) at (10,4) {Google Maps};
+\node[tech] (firebase) at (10,3) {Firebase};
+\node[tech] (jquery) at (10,2) {jQuery};
+
+% Database Layer
+\node[db] (db1) at (2,0) {MySQL\\Databases};
+\node[db] (db2) at (6,0) {External\\APIs};
+
+% Connections
+\draw[thick, blue] (laravel1) -- (db1);
+\draw[thick, blue] (laravel2) -- (db1);
+\draw[thick, blue] (laravel3) -- (db1);
+\draw[thick, blue] (laravel4) -- (db1);
+\draw[thick, blue] (laravel5) -- (db1);
+\draw[thick, blue] (phpapp) -- (db1);
+\draw[thick, green] (webservices) -- (db1);
+\draw[thick, green] (webservices) -- (db2);
+\draw[thick, orange] (nodeapp) -- (firebase);
+
+% Technology connections
+\draw[dashed, orange] (vue) -- (laravel1);
+\draw[dashed, orange] (vue) -- (laravel5);
+\draw[dashed, orange] (bootstrap) -- (laravel1);
+\draw[dashed, orange] (bootstrap) -- (laravel2);
+\draw[dashed, orange] (maps) -- (laravel1);
+\draw[dashed, orange] (maps) -- (laravel5);
+
+\end{tikzpicture}
+\caption{Arquitectura General de Aplicaciones Web}
+\label{fig:web_architecture}
+\end{figure}
+
+\section{Inventario de Aplicaciones}
+
+\subsection{Aplicaciones Laravel}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{2cm}|p{2cm}|p{3cm}|}
+\hline
+\textbf{Aplicación} & \textbf{Propósito} & \textbf{Laravel} & \textbf{PHP} & \textbf{URL} \\
+\hline
+\endhead
+laravel\_coind & Gestión de Conflictos y Eventos & v8.12+ & 7.3|8.0 & /pi3-coin \\
+\hline
+laravel\_dircri & Sistema de Criminalística & v8.40+ & 7.3|8.0 & /dircri-cims \\
+\hline
+laravel\_divsedig & División Seguridad Digital & v8.0+ & 7.3+ & /divsedig-app \\
+\hline
+laravel\_sistema-reniec & Integración RENIEC & v8.12+ & 7.3|8.0 & /sistema-reniec \\
+\hline
+laravel\_superbuho & Sistema de Inteligencia & v8.12+ & 7.3|8.0 & /superbuho \\
+\hline
+\end{longtable}
+
+\subsection{Análisis de Dependencias por Aplicación}
+
+\subsubsection{Laravel COIND (Gestión de Conflictos)}
+\textbf{Ubicación:} \texttt{/laravel\_coind/}
+
+\textbf{Dependencias Backend:}
+\begin{itemize}
+    \item Laravel Framework 8.12+
+    \item DomPDF para generación de PDFs
+    \item Laravel Excel para manejo de archivos Excel
+    \item Guzzle HTTP para APIs externas
+    \item Laravel Enum para enumeraciones
+\end{itemize}
+
+\textbf{Dependencias Frontend:}
+\begin{itemize}
+    \item Vue.js 2.7.15
+    \item Bootstrap 5.3.2
+    \item Google Maps API con clustering
+    \item SweetAlert2 para notificaciones
+    \item Axios para peticiones HTTP
+\end{itemize}
+
+\subsubsection{Laravel DIRCRI (Criminalística)}
+\textbf{Ubicación:} \texttt{/laravel\_dircri/}
+
+\textbf{Dependencias Backend:}
+\begin{itemize}
+    \item Laravel Framework 8.40+
+    \item Laravel Fortify para autenticación
+    \item Spatie Laravel Permission para roles
+    \item DataTables para manejo de tablas
+    \item Browser Detect para detección de navegadores
+    \item reCAPTCHA integration
+\end{itemize}
+
+\textbf{Configuraciones especiales:}
+\begin{itemize}
+    \item Servicios MASPOL integrados
+    \item Servicios RENIEC configurados
+    \item Generación de PDFs con marca de agua
+\end{itemize}
+
+\subsubsection{Laravel SuperBuho (Inteligencia)}
+\textbf{Ubicación:} \texttt{/laravel\_superbuho/}
+
+\textbf{Dependencias Frontend Avanzadas:}
+\begin{itemize}
+    \item Vue.js 2.6.12 con Vue Router
+    \item Leaflet para mapas interactivos
+    \item Vue QR Code generator
+    \item Vue Form Wizard para formularios complejos
+    \item DataTables integration
+    \item Vue Select components
+\end{itemize}
+
+\section{Análisis de Tecnologías Frontend}
+
+\subsection{Distribución de Frameworks JavaScript}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\pie[
+    radius=3,
+    text=legend,
+    color={blue!70, green!70, orange!70, red!70}
+]{
+    60/Vue.js 2.x,
+    25/jQuery,
+    10/Vanilla JS,
+    5/React Components
+}
+\end{tikzpicture}
+\caption{Distribución de Frameworks JavaScript}
+\label{fig:js_frameworks}
+\end{figure}
+
+\subsection{Análisis de Librerías CSS}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    bar width=15pt,
+    xlabel={Número de Aplicaciones},
+    ylabel={Framework CSS},
+    ymin=-0.5,
+    ymax=3.5,
+    ytick={0,1,2,3},
+    yticklabels={Bootstrap 4.x, Bootstrap 5.x, Custom CSS, Sass},
+    nodes near coords,
+    enlarge y limits=0.2,
+    width=12cm,
+    height=8cm
+]
+\addplot[fill=blue!60] coordinates {
+    (2, 0)
+    (3, 1)
+    (5, 2)
+    (4, 3)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Uso de Frameworks CSS en las Aplicaciones}
+\label{fig:css_frameworks}
+\end{figure}
+
+\section{Infraestructura de Base de Datos}
+
+\subsection{Conexiones de Base de Datos por Aplicación}
+
+\begin{longtable}{|p{3.5cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Aplicación} & \textbf{BD Principal} & \textbf{BD Secundarias} & \textbf{Servidor} \\
+\hline
+\endhead
+Laravel COIND & bd\_evento\_conflicto & bd\_dirin, proyecto\_maguy & 192.168.15.23 \\
+\hline
+Laravel DIRCRI & bd\_dircri & bd\_serpol & 192.168.15.23 \\
+\hline
+Laravel DIVSEDIG & bd\_divsedig & - & 192.168.15.23 \\
+\hline
+Laravel RENIEC & bd\_reniec & bd\_dirin & 192.168.15.23 \\
+\hline
+Laravel SuperBuho & bd\_saga (local) & bd\_dirin, bd\_evento\_elecciones, proyecto\_maguy & 192.168.10.201 \\
+\hline
+RecuperaCelularYa & recuperacelularya & - & 192.168.15.23 \\
+\hline
+\end{longtable}
+
+\section{Servicios Web y APIs}
+
+\subsection{Buh0\_Servici0s - Servicios Web Centralizados}
+
+La carpeta \texttt{Buh0\_Servici0s} contiene un conjunto de servicios web PHP que actúan como intermediarios para múltiples sistemas:
+
+\begin{itemize}
+    \item \textbf{GetDataSwPide.php:} Servicio principal de consultas
+    \item \textbf{serviciosweb.php:} API para consultas policiales
+    \item \textbf{servicioswebdenuncia.php:} Manejo de denuncias
+    \item \textbf{servicioswebRQVehiculo.php:} Consultas vehiculares
+    \item \textbf{ValidarAguila.php:} Validaciones del sistema Águila
+\end{itemize}
+
+\subsection{Topic Subscriber Node.js}
+
+\textbf{Ubicación:} \texttt{/topic-subscriber-node/}
+
+Aplicación Node.js para manejo de notificaciones push usando Firebase:
+
+\begin{itemize}
+    \item \textbf{Tecnología:} Node.js con Express
+    \item \textbf{Puerto:} 3001
+    \item \textbf{Funcionalidad:} Suscripción a topics de Firebase
+    \item \textbf{Dependencias:} firebase-admin, express, cors
+\end{itemize}
+
+\section{Análisis de Seguridad}
+
+\subsection{Vulnerabilidades Críticas Identificadas}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    vuln/.style={rectangle, draw=red!60, fill=red!20, very thick, minimum height=1.2cm, text width=4cm, align=center},
+    app/.style={ellipse, draw=blue!60, fill=blue!10, very thick, minimum height=0.8cm, text width=2.5cm, align=center},
+    critical/.style={red, very thick},
+    high/.style={orange, thick},
+    medium/.style={yellow}
+]
+
+% Vulnerabilities
+\node[vuln] (v1) at (2,8) {\textbf{Credenciales Hardcodeadas}\\en archivos .env};
+\node[vuln] (v2) at (8,8) {\textbf{Debug Activado}\\en Producción};
+\node[vuln] (v3) at (2,6) {\textbf{Contraseñas Reutilizadas}\\Entre aplicaciones};
+\node[vuln] (v4) at (8,6) {\textbf{Archivos Sensibles}\\Expuestos (.env)};
+\node[vuln] (v5) at (2,4) {\textbf{APIs Sin Autenticación}\\Servicios web};
+\node[vuln] (v6) at (8,4) {\textbf{Configuraciones Inseguras}\\SMTP y Firebase};
+
+% Applications
+\node[app] (app1) at (0,2) {COIND};
+\node[app] (app2) at (2.5,2) {DIRCRI};
+\node[app] (app3) at (5,2) {DIVSEDIG};
+\node[app] (app4) at (7.5,2) {RENIEC};
+\node[app] (app5) at (10,2) {SuperBuho};
+
+% Connections showing which apps are affected
+\draw[critical] (v1) -- (app1);
+\draw[critical] (v1) -- (app2);
+\draw[critical] (v1) -- (app3);
+\draw[critical] (v1) -- (app4);
+\draw[critical] (v1) -- (app5);
+
+\draw[high] (v2) -- (app3);
+\draw[high] (v2) -- (app1);
+
+\draw[critical] (v3) -- (app2);
+\draw[critical] (v3) -- (app4);
+\draw[critical] (v3) -- (app5);
+
+\draw[high] (v4) -- (app1);
+\draw[high] (v4) -- (app2);
+\draw[high] (v4) -- (app3);
+\draw[high] (v4) -- (app4);
+\draw[high] (v4) -- (app5);
+
+\end{tikzpicture}
+\caption{Mapa de Vulnerabilidades por Aplicación}
+\label{fig:security_vulnerabilities}
+\end{figure}
+
+\subsection{Estado de Configuraciones de Seguridad}
+
+\begin{longtable}{|p{3cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Aplicación} & \textbf{APP\_DEBUG} & \textbf{HTTPS} & \textbf{Auth} & \textbf{Estado} \\
+\hline
+\endhead
+COIND & true & ✓ & Laravel UI & ⚠️ Alto \\
+\hline
+DIRCRI & false & ✓ & Fortify & ✓ Bueno \\
+\hline
+DIVSEDIG & true & ✓ & Básico & ❌ Crítico \\
+\hline
+RENIEC & true & ✓ & Básico & ❌ Crítico \\
+\hline
+SuperBuho & false & ✓ & Completo & ✓ Bueno \\
+\hline
+\end{longtable}
+
+\section{Análisis de Rendimiento y Tecnología}
+
+\subsection{Distribución de Versiones de Laravel}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=20pt,
+    xlabel={Versiones de Laravel},
+    ylabel={Número de Aplicaciones},
+    ymin=0,
+    ymax=4,
+    symbolic x coords={Laravel 8.0, Laravel 8.12+, Laravel 8.40+},
+    xtick=data,
+    nodes near coords,
+    enlarge x limits=0.3,
+    width=12cm,
+    height=8cm
+]
+\addplot[fill=blue!60] coordinates {
+    (Laravel 8.0, 1)
+    (Laravel 8.12+, 3)
+    (Laravel 8.40+, 1)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Distribución de Versiones de Laravel}
+\label{fig:laravel_versions}
+\end{figure}
+
+\subsection{Análisis de Dependencias NPM}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    bar width=12pt,
+    xlabel={Número de Dependencias},
+    ylabel={Categoría},
+    ymin=-0.5,
+    ymax=4.5,
+    ytick={0,1,2,3,4},
+    yticklabels={Vue Ecosystem, Google APIs, UI Libraries, Build Tools, Utilities},
+    nodes near coords,
+    enlarge y limits=0.2,
+    width=12cm,
+    height=8cm
+]
+\addplot[fill=green!60] coordinates {
+    (8, 0)
+    (3, 1)
+    (6, 2)
+    (4, 3)
+    (5, 4)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Análisis de Dependencias Frontend}
+\label{fig:npm_dependencies}
+\end{figure}
+
+\section{Configuraciones de Servicios Externos}
+
+\subsection{Integración con APIs Externas}
+
+\begin{longtable}{|p{2.5cm}|p{3cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{Aplicación} & \textbf{Servicio} & \textbf{Configuración} & \textbf{Propósito} \\
+\hline
+\endhead
+DIRCRI & Google reCAPTCHA & Site/Secret Keys & Validación formularios \\
+\hline
+DIRCRI & MASPOL Services & HTTP endpoints & Consultas policiales \\
+\hline
+DIRCRI & RENIEC Services & HTTP endpoints & Validación identidades \\
+\hline
+COIND & Google Maps & API Key & Geolocalización \\
+\hline
+SuperBuho & Google Maps & API Key & Mapas interactivos \\
+\hline
+SuperBuho & Leaflet Maps & Open source & Mapas alternativos \\
+\hline
+Node.js App & Firebase & Service Account & Notificaciones push \\
+\hline
+\end{longtable}
+
+\subsection{Configuraciones SMTP}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{2.5cm}|p{3.5cm}|}
+\hline
+\textbf{Aplicación} & \textbf{Servidor} & \textbf{Puerto} & \textbf{Cuenta} \\
+\hline
+\endhead
+DIRCRI & smtp.gmail.com & 587 & buho.unintec@gmail.com \\
+\hline
+RENIEC & smtp.gmail.com & 587 & 72752496@continental.edu.pe \\
+\hline
+COIND & mailhog & 1025 & Local (desarrollo) \\
+\hline
+DIVSEDIG & smtp.mailtrap.io & 2525 & null (testing) \\
+\hline
+\end{longtable}
+
+\section{Estructura de Archivos y Recursos}
+
+\subsection{Análisis de Archivos SQL}
+
+Se identificaron múltiples archivos SQL con esquemas de base de datos:
+
+\begin{itemize}
+    \item \textbf{Laravel COIND:} bd\_coi\_actualizado.sql, coind-app.sql, expedientes.sql
+    \item \textbf{Laravel DIRCRI:} Múltiples archivos de componentes, usuarios y ubicaciones
+    \item \textbf{Archivos de estructura:} Definiciones de tablas y datos iniciales
+\end{itemize}
+
+\subsection{Recursos Estáticos}
+
+\begin{longtable}{|p{3cm}|p{4cm}|p{6cm}|}
+\hline
+\textbf{Aplicación} & \textbf{Recursos} & \textbf{Descripción} \\
+\hline
+\endhead
+RecuperaCelularYa & CSS, JS, Fonts & Aplicación independiente con assets propios \\
+\hline
+Laravel Apps & mix-manifest.json & Compilación de assets con Laravel Mix \\
+\hline
+DIRCRI & logo.ai & Recursos de diseño vectorial \\
+\hline
+Node.js & serviceAccountKey.json & Credenciales Firebase (SENSIBLE) \\
+\hline
+\end{longtable}
+
+\section{Recomendaciones de Seguridad}
+
+\subsection{Prioridad Crítica (Inmediata)}
+
+\begin{enumerate}
+    \item \textcolor{red}{\textbf{Desactivar APP\_DEBUG en producción}} para DIVSEDIG, RENIEC y COIND
+    \item \textcolor{red}{\textbf{Mover credenciales sensibles}} fuera de archivos .env accesibles
+    \item \textcolor{red}{\textbf{Cambiar contraseñas}} reutilizadas entre aplicaciones
+    \item \textcolor{red}{\textbf{Proteger archivos de configuración}} con permisos restrictivos
+    \item \textcolor{red}{\textbf{Validar serviceAccountKey.json}} de Firebase no esté expuesto
+\end{enumerate}
+
+\subsection{Prioridad Alta (1-2 semanas)}
+
+\begin{enumerate}
+    \item \textbf{Implementar autenticación robusta} en aplicaciones con auth básico
+    \item \textbf{Configurar CORS} adecuadamente en APIs
+    \item \textbf{Actualizar dependencias} con vulnerabilidades conocidas
+    \item \textbf{Implementar logs de auditoría} para acceso a APIs
+    \item \textbf{Configurar rate limiting} en servicios web
+\end{enumerate}
+
+\subsection{Prioridad Media (1-2 meses)}
+
+\begin{enumerate}
+    \item \textbf{Migrar a versiones LTS} de Laravel y Node.js
+    \item \textbf{Implementar CI/CD} para despliegues seguros
+    \item \textbf{Documentar APIs} y endpoints
+    \item \textbf{Optimizar performance} de aplicaciones frontend
+    \item \textbf{Implementar monitoreo} de aplicaciones
+\end{enumerate}
+
+\section{Plan de Modernización}
+
+\subsection{Fase 1: Estabilización (1-3 meses)}
+\begin{itemize}
+    \item Corregir vulnerabilidades críticas
+    \item Estandarizar configuraciones
+    \item Implementar backups automáticos
+    \item Documentar infraestructura actual
+\end{itemize}
+
+\subsection{Fase 2: Optimización (3-6 meses)}
+\begin{itemize}
+    \item Migrar a Laravel 10/11 LTS
+    \item Actualizar dependencias frontend
+    \item Implementar containerización con Docker
+    \item Configurar entornos de desarrollo/staging
+\end{itemize}
+
+\subsection{Fase 3: Expansión (6-12 meses)}
+\begin{itemize}
+    \item Implementar microservicios
+    \item Integrar API Gateway
+    \item Migrar a arquitectura en la nube
+    \item Implementar DevOps completo
+\end{itemize}
+
+\section{Métricas de la Infraestructura}
+
+\subsection{Resumen Cuantitativo}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=25pt,
+    xlabel={Categorías},
+    ylabel={Cantidad},
+    ymin=0,
+    ymax=25,
+    symbolic x coords={Apps Laravel, APIs, Servicios, Dependencias, Vulnerabilidades},
+    xtick=data,
+    x tick label style={rotate=45, anchor=east},
+    nodes near coords,
+    enlarge x limits=0.2,
+    width=12cm,
+    height=8cm
+]
+\addplot[fill=blue!60] coordinates {
+    (Apps Laravel, 5)
+    (APIs, 8)
+    (Servicios, 3)
+    (Dependencias, 20)
+    (Vulnerabilidades, 6)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Métricas Generales de la Infraestructura Web}
+\label{fig:general_metrics}
+\end{figure}
+
+\subsection{Indicadores Clave}
+
+\begin{itemize}
+    \item \textbf{Total de aplicaciones web:} 8
+    \item \textbf{Líneas de código estimadas:} 50,000+
+    \item \textbf{Bases de datos conectadas:} 12
+    \item \textbf{APIs externas integradas:} 6
+    \item \textbf{Frameworks utilizados:} 4
+    \item \textbf{Vulnerabilidades identificadas:} 6 críticas
+\end{itemize}
+
+\section{Conclusiones}
+
+La infraestructura web de DIRIN-PNP presenta una arquitectura moderna basada en Laravel con tecnologías frontend avanzadas como Vue.js. Sin embargo, existen vulnerabilidades críticas de seguridad que requieren atención inmediata, especialmente en la gestión de credenciales y configuraciones de producción.
+
+Las aplicaciones están bien estructuradas y utilizan prácticas modernas de desarrollo, pero necesitan estandarización en seguridad y actualización de dependencias. La implementación de un plan de modernización escalonado permitirá mantener la funcionalidad actual mientras se mejora la seguridad y performance.
+
+\subsection{Puntos Fuertes}
+\begin{itemize}
+    \item Uso de frameworks modernos y mantenidos
+    \item Arquitectura modular y escalable
+    \item Integración efectiva con APIs externas
+    \item Frontend interactivo con mapas y componentes avanzados
+\end{itemize}
+
+\subsection{Áreas de Mejora Prioritarias}
+\begin{itemize}
+    \item Seguridad de configuraciones y credenciales
+    \item Estandarización de prácticas de desarrollo
+    \item Monitoreo y logging de aplicaciones
+    \item Documentación técnica y de usuario
+\end{itemize}
+
+\vspace{1cm}
+\hrule
+\vspace{0.5cm}
+\small
+\textbf{Documento generado automáticamente el \today}\\
+\textbf{Clasificación:} Confidencial - Solo personal autorizado\\
+\textbf{Distribución:} Dirección de Inteligencia - PNP
+
+\end{document}

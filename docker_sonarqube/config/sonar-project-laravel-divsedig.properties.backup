@@ -1,0 +1,12 @@
+sonar.projectKey=laravel-divsedig
+sonar.projectName=Laravel DIVSEDIG
+sonar.projectVersion=1.0
+sonar.sources=/usr/src/code/laravel_divsedig
+sonar.sourceEncoding=UTF-8
+sonar.language=php
+sonar.php.file.suffixes=.php,.phtml,.inc
+sonar.exclusions=**/vendor/**,**/node_modules/**,**/storage/**,**/bootstrap/cache/**,**/*.min.js,**/*.min.css
+
+# Configuración del servidor SonarQube
+sonar.host.url=http://sonarqube:9000
+sonar.token=squ_bb568416e0480dda18176606abf2a44371dc4994
